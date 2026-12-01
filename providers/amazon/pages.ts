@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { own } from "../../provider/api.js";
 import { cleanText, unescapeHtml } from "./text.js";
 
@@ -161,11 +162,27 @@ export function returnWindow(fragment: string): string | null {
   return RETURN_WINDOW_RE.exec(text)?.[0] ?? null;
 }
 
+/**
+ * The key of a line not yet shipped that carries no line id: its order and its item. Neither its
+ * place on the page nor its place in the order holds: a newer order above it moves the first, and
+ * Amazon reorders an order's lines between reads. A second line with the same title gets `-2`.
+ */
+function unshippedKey(orderId: string, title: string, seen: Map<string, number>): string {
+  const item = createHash("sha256")
+    .update(title.toLowerCase().replace(/\s+/g, " "))
+    .digest("hex")
+    .slice(0, 8);
+  const base = `${orderId}-${item}`;
+  const count = (seen.get(base) ?? 0) + 1;
+  seen.set(base, count);
+  return count === 1 ? base : `${base}-${String(count)}`;
+}
+
 /** Every order line on an orders page, in page order. */
 export function parseOrderTiles(page: string, isStatus: (text: string) => boolean): OrderTile[] {
   const tiles: OrderTile[] = [];
   let position = 0;
-  /** How many lines of each order this page showed so far. */
+  /** How many lines of each order with the same title this page showed so far. */
   const linesSeen = new Map<string, number>();
   const matches = [...page.matchAll(TILE_RE)];
   for (const [index, match] of matches.entries()) {
@@ -182,20 +199,17 @@ export function parseOrderTiles(page: string, isStatus: (text: string) => boolea
       continue;
     }
     const parts = splitLabel(label, isStatus);
-    const line = (linesSeen.get(orderId) ?? 0) + 1;
-    linesSeen.set(orderId, line);
+    const title = parts.title.trim();
     const lineItemId = query.get("lineitemid") ?? "";
-    // A line not yet shipped and without a line id is keyed by its place in its own order, never
-    // by its place on the page: a new order above it would otherwise turn it into a new parcel.
     const shipmentId =
-      query.get("shipmentid") ?? (lineItemId === "" ? `${orderId}-line${String(line)}` : "");
+      query.get("shipmentid") ?? (lineItemId === "" ? unshippedKey(orderId, title, linesSeen) : "");
     tiles.push({
       orderId,
       lineItemId,
       shipmentId,
       packageId: query.get("packageid") ?? "1",
       path,
-      title: parts.title.trim(),
+      title,
       statusText: parts.statusText.trim(),
       note: parts.note,
       placedText: parts.placedText,

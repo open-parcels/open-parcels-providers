@@ -699,18 +699,24 @@ describe("Amazon unshipped lines", () => {
       unshipped("000-0000000-0000003", "Example mug"),
       waiting,
     ]);
-    expect(before).toEqual(["000-0000000-0000002-line1"]);
+    expect(before[0]).toMatch(/^000-0000000-0000002-[0-9a-f]{8}$/);
     expect(after.at(-1)).toBe(before[0]);
   });
 
-  it("keys each unshipped line of one order apart, and leaves shipped lines alone", () => {
-    expect(
-      keys([
-        unshipped("000-0000000-0000003", "Example cable"),
-        { ...unshipped("000-0000000-0000003", "Example lamp"), shipmentId: "Dx0Ex0Ax0Mx0P" },
-        unshipped("000-0000000-0000003", "Example mug"),
-      ]),
-    ).toEqual(["000-0000000-0000003-line1", "Dx0Ex0Ax0Mx0P", "000-0000000-0000003-line3"]);
+  it("keeps a line's parcel when Amazon reorders the order's lines", () => {
+    const cable = unshipped("000-0000000-0000003", "Example cable");
+    const lamp = unshipped("000-0000000-0000003", "Example lamp");
+    const shipped = { ...unshipped("000-0000000-0000003", "Example mug"), shipmentId: "Dx0Ex0P" };
+    const [cableKey, mugKey, lampKey] = keys([cable, shipped, lamp]);
+    expect(keys([shipped, lamp, cable])).toEqual([mugKey, lampKey, cableKey]);
+    expect(new Set([cableKey, mugKey, lampKey]).size).toBe(3);
+    expect(mugKey).toBe("Dx0Ex0P");
+  });
+
+  it("keys two lines with the same title apart", () => {
+    const sock = unshipped("000-0000000-0000003", "Example sock");
+    const [first, second] = keys([sock, sock]);
+    expect(second).toBe(`${String(first)}-2`);
   });
 });
 
