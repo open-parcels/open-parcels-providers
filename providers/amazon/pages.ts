@@ -165,6 +165,8 @@ export function returnWindow(fragment: string): string | null {
 export function parseOrderTiles(page: string, isStatus: (text: string) => boolean): OrderTile[] {
   const tiles: OrderTile[] = [];
   let position = 0;
+  /** How many lines of each order this page showed so far. */
+  const linesSeen = new Map<string, number>();
   const matches = [...page.matchAll(TILE_RE)];
   for (const [index, match] of matches.entries()) {
     // A line's image sits after its link and before the next line; the last line gets a line's
@@ -180,10 +182,17 @@ export function parseOrderTiles(page: string, isStatus: (text: string) => boolea
       continue;
     }
     const parts = splitLabel(label, isStatus);
+    const line = (linesSeen.get(orderId) ?? 0) + 1;
+    linesSeen.set(orderId, line);
+    const lineItemId = query.get("lineitemid") ?? "";
+    // A line not yet shipped and without a line id is keyed by its place in its own order, never
+    // by its place on the page: a new order above it would otherwise turn it into a new parcel.
+    const shipmentId =
+      query.get("shipmentid") ?? (lineItemId === "" ? `${orderId}-line${String(line)}` : "");
     tiles.push({
       orderId,
-      lineItemId: query.get("lineitemid") ?? "",
-      shipmentId: query.get("shipmentid") ?? "",
+      lineItemId,
+      shipmentId,
       packageId: query.get("packageid") ?? "1",
       path,
       title: parts.title.trim(),

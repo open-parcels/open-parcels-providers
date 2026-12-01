@@ -10,7 +10,7 @@ import { authorizationCode, registerDevice, signInUrl } from "../../../src/carri
 import { pastDay } from "../../../src/carriers/amazon/dates.js";
 import { amazonCarrier } from "../../../src/carriers/amazon/index.js";
 import { readLive, stopsFromCallout } from "../../../src/carriers/amazon/live.js";
-import { parseOrderTiles } from "../../../src/carriers/amazon/pages.js";
+import { parseOrderTiles, shipmentKey } from "../../../src/carriers/amazon/pages.js";
 import { STOREFRONTS } from "../../../src/carriers/amazon/storefronts.js";
 import { BUILTIN_CARRIERS } from "../../../src/engine/builtin-carriers.js";
 import {
@@ -677,6 +677,40 @@ describe("Amazon order lines (OP-082)", () => {
       statusText: "Delivered",
       note: "Left at the door",
     });
+  });
+});
+
+describe("Amazon unshipped lines", () => {
+  const isStatus = (text: string): boolean => text.startsWith("Arriving");
+  const keys = (tiles: readonly TileSpec[]): string[] =>
+    parseOrderTiles(ordersPage(tiles), isStatus).map(shipmentKey);
+  const unshipped = (orderId: string, title: string): TileSpec => ({
+    orderId,
+    title,
+    status: "Arriving 18 December",
+  });
+
+  it("keeps a line's parcel when a newer order appears above it", () => {
+    const waiting = unshipped("000-0000000-0000002", "Example shaver head");
+    const before = keys([waiting]);
+    const after = keys([
+      unshipped("000-0000000-0000003", "Example cable"),
+      unshipped("000-0000000-0000003", "Example lamp"),
+      unshipped("000-0000000-0000003", "Example mug"),
+      waiting,
+    ]);
+    expect(before).toEqual(["000-0000000-0000002-line1"]);
+    expect(after.at(-1)).toBe(before[0]);
+  });
+
+  it("keys each unshipped line of one order apart, and leaves shipped lines alone", () => {
+    expect(
+      keys([
+        unshipped("000-0000000-0000003", "Example cable"),
+        { ...unshipped("000-0000000-0000003", "Example lamp"), shipmentId: "Dx0Ex0Ax0Mx0P" },
+        unshipped("000-0000000-0000003", "Example mug"),
+      ]),
+    ).toEqual(["000-0000000-0000003-line1", "Dx0Ex0Ax0Mx0P", "000-0000000-0000003-line3"]);
   });
 });
 
