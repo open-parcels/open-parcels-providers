@@ -116,13 +116,14 @@ export async function readLive(
     method: "POST",
     headers: {
       accept: "application/json",
-      "content-type": "application/json",
+      "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
       "x-requested-with": "XMLHttpRequest",
     },
-    // The page's own map sends every field wrapped in an array under `formData`.
-    body: JSON.stringify({
-      formData: { trackingId: [ref.data.trackingId], csrfToken: [ref.data.csrfToken] },
-    }),
+    // The page's own map posts a form (browsers show it as `formData`), not JSON.
+    body: new URLSearchParams({
+      trackingId: ref.data.trackingId,
+      csrfToken: ref.data.csrfToken,
+    }).toString(),
     jar: session.jar,
     redirect: "manual",
   });
@@ -148,7 +149,9 @@ export async function readLive(
     context.reportUnknown("live_state", details.trackingObjectState);
     throw new UnexpectedResponseError("Amazon's courier map reported a state we do not know.");
   }
-  const fix = state === "en_route" ? (details.transporterDetails?.geoLocation ?? null) : null;
+  // The courier is shown on the last stops too ("You're the next stop").
+  const onRoad = state === "en_route" || state === "next_stop";
+  const fix = onRoad ? (details.transporterDetails?.geoLocation ?? null) : null;
   return {
     state,
     stopsAway: details.stopsRemaining ?? stopsFromCallout(ref.data.callout),

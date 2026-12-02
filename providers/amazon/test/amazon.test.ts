@@ -10,7 +10,7 @@ import { authorizationCode, registerDevice, signInUrl } from "../../../src/carri
 import { pastDay } from "../../../src/carriers/amazon/dates.js";
 import { amazonCarrier } from "../../../src/carriers/amazon/index.js";
 import { readLive, stopsFromCallout } from "../../../src/carriers/amazon/live.js";
-import { parseOrderTiles, shipmentKey } from "../../../src/carriers/amazon/pages.js";
+import { parseOrderTiles, parseTrackPage, shipmentKey } from "../../../src/carriers/amazon/pages.js";
 import { STOREFRONTS } from "../../../src/carriers/amazon/storefronts.js";
 import { BUILTIN_CARRIERS } from "../../../src/engine/builtin-carriers.js";
 import {
@@ -494,6 +494,13 @@ describe("Amazon dates", () => {
 });
 
 describe("Amazon courier map", () => {
+  it("takes the map's own token (window.csrfToken), not another csrfToken on the page", () => {
+    const page =
+      `<script>P.declare("x", {"aapi":{"csrfToken":"2@made-up-aapi-token"}});</script>` +
+      `<script>window.csrfToken = 'made-up-map-token';</script>`;
+    expect(parseTrackPage(page).csrfToken).toBe("made-up-map-token");
+  });
+
   async function seeded(): Promise<unknown> {
     const h = harness(storefront([OWN_FLEET], PAGES));
     await readAccount(h.context, rules);
@@ -530,12 +537,15 @@ describe("Amazon courier map", () => {
     });
   });
 
-  it("reads the map's string stop count and fix time, and posts the page's JSON body", async () => {
+  it("reads the map's string stop count and fix time, and posts the page's form", async () => {
     let sent: unknown = null;
     const h = harness(
       (_url, init) => {
         expect(typeof init.body).toBe("string");
-        sent = JSON.parse(init.body as string);
+        sent = Object.fromEntries(new URLSearchParams(init.body as string));
+        expect(new Headers(init.headers).get("content-type")).toMatch(
+          /^application\/x-www-form-urlencoded/,
+        );
         return json({
           success: true,
           responseCode: "SUCCESS",
@@ -565,18 +575,14 @@ describe("Amazon courier map", () => {
       positionAt: new Date(1_800_000_000_000).toISOString(),
       message: "4 Stopps entfernt",
     });
-    expect(sent).toEqual({
-      formData: { trackingId: ["DE0000000001"], csrfToken: ["made-up-csrf-token"] },
-    });
+    expect(sent).toEqual({ trackingId: "DE0000000001", csrfToken: "made-up-csrf-token" });
   });
 
-  it("never hands out a position once the courier is next", async () => {
+  it("keeps showing the courier once they are next (owner, 2026-12-02)", async () => {
     const h = harness(() => json(answer("YOU_ARE_NEXT", { stopsRemaining: 0 })), await seeded());
     await expect(readLive(h.context, target)).resolves.toMatchObject({
       state: "next_stop",
       stopsAway: 0,
-      latitude: null,
-      longitude: null,
     });
   });
 

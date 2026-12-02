@@ -94,6 +94,9 @@ const EVENT_PART_RE =
 const PASSWORD_FIELD_RE = /<input[^>]+type="password"/i;
 const CAPTCHA_RE = /\/errors\/validateCaptcha|id="captchacharacters"/i;
 const CSRF_INPUT_RE = /<input[^>]*name="csrfToken"[^>]*value="([^"]+)"/;
+/** The courier map's token: `window.csrfToken = '…'` (other csrfToken keys on the page, such as
+ * `"aapi":{"csrfToken":…}`, belong to other calls and are refused by the map). */
+const CSRF_WINDOW_RE = /window\.csrfToken\s*=\s*["']([^"']{8,})["']/;
 const CSRF_SCRIPT_RE = /csrfToken\s*[=:]\s*["']([^"']{8,})["']/;
 const MAP_RE = /map-tracking|package-location/;
 /** The page names the courier plainly, not by its code. */
@@ -388,6 +391,7 @@ export function parseTrackPage(page: string): TrackPage {
   const mapTracking = state["mapTracking"];
   const countdown = state["timeUntilPredictedDeliveryWindowEnd"];
   const csrf =
+    CSRF_WINDOW_RE.exec(page)?.[1] ??
     str(state["csrfToken"]) ??
     CSRF_INPUT_RE.exec(page)?.[1] ??
     CSRF_SCRIPT_RE.exec(page)?.[1] ??
