@@ -92,5 +92,7 @@ export function recallTrack(stored: RememberedShipment["track"]): TrackPage | nu
         csrfToken: null,
         mapShown: false,
         callout: null,
+        // Its address has expired by now; the server kept the photo when it first saw it.
+        deliveryPhotoUrl: null,
       };
 }

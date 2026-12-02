@@ -39,7 +39,12 @@
         "reason": "Account data."
       }
     ],
-    "image_hosts": ["m.media-amazon.com", ".ssl-images-amazon.com", ".images-amazon.com"],
+    "image_hosts": [
+      "m.media-amazon.com",
+      ".ssl-images-amazon.com",
+      ".images-amazon.com",
+      "gb-prod-temp.s3.eu-west-1.amazonaws.com"
+    ],
     "secrets": ["token"],
     "session": true,
     "user_agent": true

@@ -203,6 +203,7 @@ export function buildSnapshot(input: BuildInput): ParcelSnapshot | null {
       carrierCode: track?.carrierCode ?? null,
       orderStatus: lead.statusText === "" ? null : lead.statusText,
     },
+    deliveryPhotoUrl: delivered ? (track?.deliveryPhotoUrl ?? null) : null,
     live:
       trackingId !== null && carrier === AMAZON_ID && !delivered
         ? {

@@ -60,6 +60,8 @@ export interface TrackPage {
   readonly mapShown: boolean;
   /** The map's callout, e.g. "4 stops away", in the account's language. */
   readonly callout: string | null;
+  /** The proof-of-delivery photo once delivered: a presigned link that expires after 3 days. */
+  readonly deliveryPhotoUrl: string | null;
 }
 
 const TILE_RE = /<a class="item-card__link" href="([^"]*)" aria-label="([^"]*)"/g;
@@ -99,6 +101,9 @@ const CSRF_INPUT_RE = /<input[^>]*name="csrfToken"[^>]*value="([^"]+)"/;
 const CSRF_WINDOW_RE = /window\.csrfToken\s*=\s*["']([^"']{8,})["']/;
 const CSRF_SCRIPT_RE = /csrfToken\s*[=:]\s*["']([^"']{8,})["']/;
 const MAP_RE = /map-tracking|package-location/;
+/** The delivery card's photo thumbnail (seen 2026-12-02 on amazon.de). */
+const POD_IMG_RE = /<img\b[^>]*\bphoto-on-delivery-img-thumb\b[^>]*>/;
+const SRC_RE = /\bsrc="(https:\/\/[^"]+)"/;
 /** The page names the courier plainly, not by its code. */
 const CARRIER_ALIASES: Readonly<Record<string, string>> = { DHL: "DHL_CONNECT" };
 
@@ -373,6 +378,13 @@ function parseEvents(page: string): TrackEvent[] {
   return events;
 }
 
+/** The proof-of-delivery photo's address from the delivery card, or null. */
+function deliveryPhoto(page: string): string | null {
+  const tag = POD_IMG_RE.exec(page)?.[0];
+  const src = tag === undefined ? undefined : SRC_RE.exec(tag)?.[1];
+  return src === undefined ? null : unescapeHtml(src);
+}
+
 /** Reads a shipment-tracking page into carrier, tracking id, state and timeline. */
 export function parseTrackPage(page: string): TrackPage {
   const state = pageState(page);
@@ -410,5 +422,6 @@ export function parseTrackPage(page: string): TrackPage {
     mapShown: (mapTracking !== null && typeof mapTracking === "object") || MAP_RE.test(page),
     // Only the callout is read from the map block; its destination coordinates never are.
     callout: str(nested(state, "mapTracking", "calloutMessage")),
+    deliveryPhotoUrl: deliveryPhoto(page),
   };
 }

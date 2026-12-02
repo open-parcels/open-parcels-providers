@@ -104,12 +104,14 @@ export async function readLive(
 ): Promise<LiveReading | null> {
   const ref = liveRefSchema.safeParse(target.ref);
   if (!ref.success || ref.data.csrfToken === null) {
+    context.logger.info({ reason: "no_token" }, "Amazon's courier map: no map token on the page.");
     return null;
   }
   const storefront = STOREFRONTS[context.config.storefront];
   const session = loadSession(context.session.load());
   const origin = storefrontOrigin(storefront);
   if ((await session.jar.getCookies(origin)).length === 0) {
+    context.logger.info({ reason: "no_session" }, "Amazon's courier map: no session cookies.");
     return null;
   }
   const response = await context.http.request(new URL(MAP_PATH, origin), {
@@ -142,6 +144,10 @@ export async function readLive(
   const answer = parseAnswer(response);
   const details = answer.packageLocationDetails ?? null;
   if (!answer.success || details === null) {
+    context.logger.info(
+      { reason: answer.success ? "no_details" : "refused" },
+      "Amazon's courier map answered without a position.",
+    );
     return null;
   }
   const state = own(LIVE_STATES, details.trackingObjectState);

@@ -498,6 +498,17 @@ describe("Amazon dates", () => {
 });
 
 describe("Amazon courier map", () => {
+  it("reads the proof-of-delivery photo from the delivery card", () => {
+    const page =
+      `<span class="a-declarative" data-action="pt-delivery-card-pod-popup">` +
+      `<img alt="" src="https://photos.example.test/imageId-1?X-Amz-Date=1&amp;X-Amz-Signature=a" ` +
+      `class="photo-on-delivery-img-thumb" data-src="x"></span>`;
+    expect(parseTrackPage(page).deliveryPhotoUrl).toBe(
+      "https://photos.example.test/imageId-1?X-Amz-Date=1&X-Amz-Signature=a",
+    );
+    expect(parseTrackPage("<html></html>").deliveryPhotoUrl).toBeNull();
+  });
+
   it("takes the map's own token (window.csrfToken), not another csrfToken on the page", () => {
     const page =
       `<script>P.declare("x", {"aapi":{"csrfToken":"2@made-up-aapi-token"}});</script>` +
