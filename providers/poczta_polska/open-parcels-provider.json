@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "poczta_polska",
   "name": "Poczta Polska",
+  "logo_url": "https://www.poczta-polska.pl/wp-content/uploads/2022/11/pp-logo-svg.svg",
   "countries": ["PL"],
   "aliases": ["Polish Post"],
   "provides": {

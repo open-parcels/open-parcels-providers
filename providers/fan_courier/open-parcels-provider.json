@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "fan_courier",
   "name": "FAN Courier",
+  "logo_url": "https://www.fancourier.ro/wp-content/uploads/2023/03/logo.svg",
   "countries": ["RO"],
   "provides": {
     "connections": ["tracking"],

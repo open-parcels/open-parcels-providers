@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "sameday",
   "name": "Sameday",
+  "logo_url": "https://sameday.ro/app/themes/samedaytwo/public/images/logo/logo-sameday.svg",
   "countries": ["RO", "HU", "BG"],
   "provides": {
     "connections": ["tracking"],

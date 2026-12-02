@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "posta_srbije",
   "name": "Pošta Srbije",
+  "logo_url": "https://www.posta.rs/favicon.svg",
   "countries": ["RS"],
   "aliases": ["Post of Serbia"],
   "provides": {

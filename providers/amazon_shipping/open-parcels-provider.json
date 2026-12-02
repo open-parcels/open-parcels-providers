@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "amazon_shipping",
   "name": "Amazon Shipping",
+  "logo_url": "https://cdn.transportation.brightspotcdn.com/67/74/dcdd57674ad1a06ae440f77eec7f/amazon-shipping-logo.svg",
   "countries": ["GB", "FR", "IT", "ES", "US"],
   "provides": {
     "connections": ["tracking"],

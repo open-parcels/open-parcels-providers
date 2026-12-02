@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "geniki_taxydromiki",
   "name": "Geniki Taxydromiki",
+  "logo_url": "https://taxydromiki.com/wp-content/uploads/2023/01/cropped-taxydromiki-logo.png",
   "countries": ["GR", "CY"],
   "provides": {
     "connections": ["tracking"],

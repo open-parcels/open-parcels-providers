@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "paack",
   "name": "Paack",
+  "logo_url": "https://paack.co/wp-content/themes/paack/dist/images/logo-paack.svg",
   "countries": ["ES", "PT", "FR", "IT"],
   "provides": {
     "connections": ["tracking"],

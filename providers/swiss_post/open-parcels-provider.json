@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "swiss_post",
   "name": "Swiss Post",
+  "logo_url": "https://www.post.ch/-/media/portal-opp/global/logos/logo---die-post_long.svg?vs=1",
   "countries": ["CH", "LI"],
   "aliases": ["Die Post", "La Poste Suisse", "Posta Svizzera"],
   "provides": {

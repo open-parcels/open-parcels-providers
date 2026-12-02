@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "speedee",
   "name": "Spee-Dee Delivery",
+  "logo_url": "https://speedeedelivery.com/safari-pinned-tab.svg",
   "countries": ["US"],
   "provides": {
     "connections": ["tracking"],

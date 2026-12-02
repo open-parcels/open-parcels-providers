@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "ics_courier",
   "name": "ICS Courier",
+  "logo_url": "https://www.icscourier.ca/rcdesign/assets/images/2020/09/cropped-Favicon_ICS-Option1-1-192x192.png",
   "countries": ["CA"],
   "provides": {
     "connections": ["tracking"],

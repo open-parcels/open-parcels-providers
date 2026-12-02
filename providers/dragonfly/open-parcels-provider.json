@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "dragonfly",
   "name": "Dragonfly",
+  "logo_url": "https://dragonflyshipping.com.au/favicon.svg",
   "countries": ["NL", "AU", "CA"],
   "provides": {
     "connections": ["tracking"],

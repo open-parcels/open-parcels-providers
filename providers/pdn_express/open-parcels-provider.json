@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "pdn_express",
   "name": "PDN Express",
+  "logo_url": "https://pdn.express/_astro/logo@2x.B8Nj-zky.png",
   "countries": ["*"],
   "provides": {
     "connections": ["tracking"],

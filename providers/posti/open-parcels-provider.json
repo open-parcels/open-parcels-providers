@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "posti",
   "name": "Posti",
+  "logo_url": "https://images.ctfassets.net/dvxpcmq06s7e/VzW6fLRPD0Hk1ohb5xKCms/85f15dc0b26edb225c359fbcf0dc93f6/logo.png",
   "countries": ["FI"],
   "provides": {
     "connections": ["account", "tracking"],

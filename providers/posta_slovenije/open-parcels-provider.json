@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "posta_slovenije",
   "name": "Pošta Slovenije",
+  "logo_url": "https://www.posta.si/Style%20Library/PostaSI/img/posta-logo.svg",
   "countries": ["SI"],
   "aliases": ["Post of Slovenia"],
   "provides": {

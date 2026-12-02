@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "cargus",
   "name": "Cargus",
+  "logo_url": "https://www.cargus.ro/wp-content/uploads/CG_LOGO_OGB_RGB-1.svg",
   "countries": ["RO"],
   "provides": {
     "connections": ["account", "tracking"],

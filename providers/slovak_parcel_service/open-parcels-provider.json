@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "slovak_parcel_service",
   "name": "Slovak Parcel Service",
+  "logo_url": "https://www.sps-sro.sk/images/logo.svg",
   "countries": ["SK"],
   "provides": {
     "connections": ["tracking"],

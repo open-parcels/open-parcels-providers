@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "dpd",
   "name": "DPD",
+  "logo_url": "https://www.dpd.com/wp-content/themes/DPD_NoLogin/images/DPD_logo_redgrad_rgb_responsive.svg",
   "countries": ["DE"],
-  "logo": "dpd.svg",
   "provides": {
     "connections": ["account", "tracking"],
     "live": false,

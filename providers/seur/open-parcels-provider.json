@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "seur",
   "name": "SEUR",
+  "logo_url": "https://www.seur.com/images/logo.png",
   "countries": ["ES"],
   "provides": {
     "connections": ["account"],

@@ -2,9 +2,9 @@
   "schema": 1,
   "id": "hermes",
   "name": "Hermes",
+  "logo_url": "https://www.myhermes.de/assets/touchicons/favicon.svg",
   "countries": ["DE"],
   "aliases": ["myHermes"],
-  "logo": "hermes.svg",
   "provides": {
     "connections": ["account", "tracking"],
     "live": false,

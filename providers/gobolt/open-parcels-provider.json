@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "gobolt",
   "name": "GoBolt",
+  "logo_url": "https://www.gobolt.com/wp-content/uploads/2022/07/Logo-Icon_GoBolt-final.png",
   "countries": ["CA"],
   "provides": {
     "connections": ["tracking"],

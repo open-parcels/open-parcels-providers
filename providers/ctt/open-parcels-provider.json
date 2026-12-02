@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "ctt",
   "name": "CTT",
+  "logo_url": "https://www.ctt.pt/application/themes/images/logo-ctt.svg",
   "countries": ["PT", "ES"],
   "provides": {
     "connections": ["tracking"],

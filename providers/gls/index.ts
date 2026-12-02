@@ -97,6 +97,7 @@ function deliveryCountry(context: ProviderContext<Config, Secret>): (typeof COUN
   if (home === undefined) {
     throw new InvalidConfigError(
       "GLS's tracking needs the delivery country: set it on the connection, or Home's in Settings.",
+      "country_missing",
     );
   }
   return home;

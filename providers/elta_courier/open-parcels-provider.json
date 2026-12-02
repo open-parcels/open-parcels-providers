@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "elta_courier",
   "name": "ELTA Courier",
+  "logo_url": "https://www.elta-courier.gr/img/logo.png",
   "countries": ["GR"],
   "provides": {
     "connections": ["tracking"],

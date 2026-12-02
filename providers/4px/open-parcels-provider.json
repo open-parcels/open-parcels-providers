@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "4px",
   "name": "4PX",
+  "logo_url": "https://www.4px.com/image/index-top-logo.png",
   "countries": ["*"],
   "provides": {
     "connections": ["tracking"],

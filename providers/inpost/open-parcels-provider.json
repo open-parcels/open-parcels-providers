@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "inpost",
   "name": "InPost",
+  "logo_url": "https://inpost.pl/themes/custom/inpost/logo.svg?v2025-1",
   "countries": ["PL", "IT", "PT", "GB", "ES"],
   "provides": {
     "connections": ["account", "tracking"],

@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "early_bird",
   "name": "Early Bird",
+  "logo_url": "https://earlybird.se/images/earlybird-logo.svg",
   "countries": ["SE"],
   "provides": {
     "connections": ["tracking"],

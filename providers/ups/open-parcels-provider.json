@@ -2,9 +2,9 @@
   "schema": 1,
   "id": "ups",
   "name": "UPS",
+  "logo_url": "https://www.ups.com/webassets/icons/logo.svg",
   "countries": ["*"],
   "aliases": ["United Parcel Service"],
-  "logo": "ups.svg",
   "provides": {
     "connections": ["tracking"],
     "live": false,

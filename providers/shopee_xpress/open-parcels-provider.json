@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "shopee_xpress",
   "name": "Shopee Xpress",
+  "logo_url": "https://spx.co.id/new_static/assets/images/favicon.png",
   "countries": ["BR", "ID", "MY", "PH", "TH", "VN"],
-  "logo": "shopee_xpress.svg",
   "provides": {
     "connections": ["tracking"],
     "live": false,

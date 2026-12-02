@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "cdl",
   "name": "CDL Last Mile",
+  "logo_url": "https://cdl-spaces.nyc3.cdn.digitaloceanspaces.com/cdl-logo2x.png",
   "countries": ["US"],
   "provides": {
     "connections": ["tracking"],

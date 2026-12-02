@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "trunkrs",
   "name": "Trunkrs",
+  "logo_url": "https://trunkrs.nl/hubfs/Trunkrs%202024/Images/LogoNew.svg",
   "countries": ["NL", "BE"],
   "provides": {
     "connections": ["tracking"],

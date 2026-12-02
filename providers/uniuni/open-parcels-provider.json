@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "uniuni",
   "name": "UniUni",
+  "logo_url": "https://cdn.uniuni.com/wp-content/uploads/2023/08/Web-Logo-v2.0.svg",
   "countries": ["CA", "US"],
   "provides": {
     "connections": ["tracking"],

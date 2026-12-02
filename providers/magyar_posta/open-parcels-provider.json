@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "magyar_posta",
   "name": "Magyar Posta",
+  "logo_url": "https://www.posta.hu/static/internet/picture/posta-footer-logo.svg",
   "countries": ["HU"],
   "aliases": ["Hungarian Post"],
   "provides": {

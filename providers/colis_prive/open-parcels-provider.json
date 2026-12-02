@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "colis_prive",
   "name": "Colis Privé",
+  "logo_url": "https://colisprive.fr/wp-content/themes/colis-prive-newlook/assets/images/logo-colis-prive-fr-horizontal.png",
   "countries": ["FR", "BE", "NL"],
   "provides": {
     "connections": ["tracking"],

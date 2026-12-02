@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "sunyou",
   "name": "SunYou",
+  "logo_url": "https://www.sypost.net/track/Images/LOGO.png",
   "countries": ["*"],
   "provides": {
     "connections": ["tracking"],

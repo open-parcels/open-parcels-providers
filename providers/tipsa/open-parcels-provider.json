@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "tipsa",
   "name": "TIPSA",
+  "logo_url": "https://www.tip-sa.com/themes/tipsa/logo.svg",
   "countries": ["ES", "PT", "AD"],
   "provides": {
     "connections": ["tracking"],

@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "vinted_go",
   "name": "Vinted Go",
+  "logo_url": "https://vintedgo.com/assets/logo.svg",
   "countries": ["NL", "BE", "FR"],
-  "logo": "vinted_go.svg",
   "provides": {
     "connections": ["account", "tracking"],
     "live": false,

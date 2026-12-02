@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "speedx",
   "name": "SpeedX",
+  "logo_url": "https://speedx.io/wp-content/uploads/favicon-96x96-1.svg",
   "countries": ["US"],
   "provides": {
     "connections": ["tracking"],

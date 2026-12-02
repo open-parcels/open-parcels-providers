@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "bpost",
   "name": "bpost",
+  "logo_url": "https://www.bpost.be/themes/custom/nbw/logo.svg",
   "countries": ["BE"],
   "provides": {
     "connections": ["account", "tracking"],

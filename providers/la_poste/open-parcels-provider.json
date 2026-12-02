@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "la_poste",
   "name": "La Poste (Colissimo, Chronopost)",
+  "logo_url": "https://www.laposte.fr/ecom/_nuxt/logo-part-horizontal.BtezbiGr.svg",
   "countries": ["FR"],
   "aliases": ["Colissimo", "Chronopost"],
   "provides": {

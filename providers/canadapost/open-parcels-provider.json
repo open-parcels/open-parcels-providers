@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "canadapost",
   "name": "Canada Post",
+  "logo_url": "https://www.canadapost-postescanada.ca/cpc/assets/cpc/img/logos/cpc-logo.svg",
   "countries": ["CA"],
   "provides": {
     "connections": ["account", "tracking"],

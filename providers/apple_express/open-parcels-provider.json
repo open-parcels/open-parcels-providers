@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "apple_express",
   "name": "Apple Express",
+  "logo_url": "https://aexmedia.blob.core.windows.net/media/APPLE-EXPRESS-TOP-BADGE.png",
   "countries": ["CA"],
   "provides": {
     "connections": ["tracking"],

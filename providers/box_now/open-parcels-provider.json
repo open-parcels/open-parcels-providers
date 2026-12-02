@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "box_now",
   "name": "BOX NOW",
+  "logo_url": "https://boxnow.gr/BoxNow.Theme/img/boxnow-logo.svg",
   "countries": ["GR", "BG", "HR", "CY"],
   "provides": {
     "connections": ["tracking"],

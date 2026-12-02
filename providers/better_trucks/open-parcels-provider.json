@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "better_trucks",
   "name": "Better Trucks",
+  "logo_url": "https://www.bettertrucks.com/hubfs/BetterTrucks_Logo_Color-02.svg",
   "countries": ["US"],
   "provides": {
     "connections": ["tracking"],

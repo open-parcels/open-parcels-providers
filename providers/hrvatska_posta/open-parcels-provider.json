@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "hrvatska_posta",
   "name": "Hrvatska pošta",
+  "logo_url": "https://www.posta.hr/favicons/safari-pinned-tab.svg",
   "countries": ["HR"],
   "aliases": ["Croatian Post"],
   "provides": {

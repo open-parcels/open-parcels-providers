@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "brt",
   "name": "BRT",
+  "logo_url": "https://www.brt.it/wp-content/uploads/sites/275/2021/07/BRT_logo_cropped.png",
   "countries": ["IT"],
   "provides": {
     "connections": ["account"],

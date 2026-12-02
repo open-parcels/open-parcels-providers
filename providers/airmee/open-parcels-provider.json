@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "airmee",
   "name": "Airmee",
+  "logo_url": "https://www.airmee.com/en/assets/svg/logo-black.svg",
   "countries": ["SE"],
   "provides": {
     "connections": ["account", "tracking"],

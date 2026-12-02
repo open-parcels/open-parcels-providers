@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "budbee",
   "name": "Budbee",
+  "logo_url": "https://budbee.com/wp-content/uploads/2022/06/logo-green-11.png",
   "countries": ["SE", "NL", "BE", "DK", "FI"],
   "provides": {
     "connections": ["tracking"],

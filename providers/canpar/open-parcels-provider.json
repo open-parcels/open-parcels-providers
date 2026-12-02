@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "canpar",
   "name": "Canpar Express",
+  "logo_url": "https://www.canpar.com/content/images/logo_canpar.svg",
   "countries": ["CA"],
   "provides": {
     "connections": ["tracking"],

@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "dao",
   "name": "DAO",
+  "logo_url": "https://dao.as/wp-content/uploads/2024/01/DAO-logo-1.svg",
   "countries": ["DK"],
   "provides": {
     "connections": ["account"],

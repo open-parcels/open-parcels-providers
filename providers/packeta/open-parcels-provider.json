@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "packeta",
   "name": "Packeta (Zásilkovna)",
+  "logo_url": "https://www.packeta.com/favicon.svg",
   "countries": ["CZ", "SK", "HU", "RO", "PL", "DE", "AT"],
   "aliases": ["Zásilkovna", "Zasilkovna"],
   "provides": {

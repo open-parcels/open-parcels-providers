@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "orlen_paczka",
   "name": "ORLEN Paczka",
+  "logo_url": "https://www.orlenpaczka.pl/wp-content/themes/orlenpaczka/img/logo.svg",
   "countries": ["PL"],
   "provides": {
     "connections": ["tracking"],

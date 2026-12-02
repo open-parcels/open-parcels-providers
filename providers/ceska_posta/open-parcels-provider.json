@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "ceska_posta",
   "name": "Česká pošta",
+  "logo_url": "https://www.ceskaposta.cz/documents/d/guest/logo_ceska_posta_horizontalni",
   "countries": ["CZ"],
   "aliases": ["Czech Post"],
   "provides": {

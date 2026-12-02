@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "matkahuolto",
   "name": "Matkahuolto",
+  "logo_url": "https://www.matkahuolto.fi/favicon.svg",
   "countries": ["FI"],
   "provides": {
     "connections": ["tracking"],

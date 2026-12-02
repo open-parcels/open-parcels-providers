@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "straightship",
   "name": "Straightship",
+  "logo_url": "https://www.straightship.com/new/images/logo.svg?v=49",
   "countries": ["US"],
   "provides": {
     "connections": ["tracking"],

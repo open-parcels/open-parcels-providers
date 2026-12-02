@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "dynalogic",
   "name": "Dynalogic",
+  "logo_url": "https://www.dynalogic.eu/wp-content/uploads/sites/3/Dynalogic-logo.png",
   "countries": ["NL", "BE"],
   "provides": {
     "connections": ["tracking"],

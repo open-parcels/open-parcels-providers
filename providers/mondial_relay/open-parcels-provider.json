@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "mondial_relay",
   "name": "Mondial Relay",
+  "logo_url": "https://www.mondialrelay.fr/images/rebranding/footer_picto.svg",
   "countries": ["FR", "BE", "NL", "ES", "PT", "LU"],
   "provides": {
     "connections": ["account", "tracking"],

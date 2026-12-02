@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "ontrac",
   "name": "OnTrac",
+  "logo_url": "https://www.ontrac.com/wp-content/themes/ontrac/assets/images/logo.svg",
   "countries": ["US"],
   "provides": {
     "connections": ["tracking"],

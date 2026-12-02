@@ -2,9 +2,9 @@
   "schema": 1,
   "id": "dhl",
   "name": "DHL",
+  "logo_url": "https://www.dhl.com/content/dam/dhl/global/core/images/logos/dhl-logo.svg",
   "countries": ["*"],
   "aliases": ["Deutsche Post"],
-  "logo": "dhl.svg",
   "provides": {
     "connections": ["account", "tracking"],
     "live": false,

@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "an_post",
   "name": "An Post",
+  "logo_url": "https://www.anpost.com/fe-build/images/logos/anPostLogo.svg",
   "countries": ["IE"],
   "aliases": ["Irish Post"],
   "provides": {

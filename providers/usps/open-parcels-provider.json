@@ -2,9 +2,9 @@
   "schema": 1,
   "id": "usps",
   "name": "USPS",
+  "logo_url": "https://www.usps.com/global-elements/images/logo-sb.svg",
   "countries": ["US"],
   "aliases": ["United States Postal Service"],
-  "logo": "usps.svg",
   "provides": {
     "connections": ["account", "tracking"],
     "live": false,

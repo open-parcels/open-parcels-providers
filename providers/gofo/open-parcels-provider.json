@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "gofo",
   "name": "GOFO Express",
+  "logo_url": "https://www.gofo.com/us/_nuxt/png/GOFO-logo-orange.B04Fn8a7.png",
   "countries": ["US", "CA", "IT", "FR", "ES", "NL"],
   "provides": {
     "connections": ["tracking"],

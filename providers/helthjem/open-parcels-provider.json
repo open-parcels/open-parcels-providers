@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "helthjem",
   "name": "Helthjem",
+  "logo_url": "https://www.helthjem.no/next-assets/images/hh_logo.svg",
   "countries": ["NO"],
   "provides": {
     "connections": ["tracking"],

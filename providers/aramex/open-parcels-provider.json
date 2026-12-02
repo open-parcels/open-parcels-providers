@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "aramex",
   "name": "Aramex",
+  "logo_url": "https://dotcomaramexprod.blob.core.windows.net/default/docs/default-source/default-document-library/footer-logo.png",
   "countries": ["AU", "NZ"],
   "provides": {
     "connections": ["tracking"],

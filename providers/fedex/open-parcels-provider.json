@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "fedex",
   "name": "FedEx",
+  "logo_url": "https://www.fedex.com/content/dam/fedex-com/logos/logo.png",
   "countries": ["*"],
-  "logo": "fedex.svg",
   "provides": {
     "connections": ["tracking"],
     "live": false,

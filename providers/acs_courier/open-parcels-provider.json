@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "acs_courier",
   "name": "ACS Courier",
+  "logo_url": "https://www.acscourier.net/lib/cms/img/logo.svg",
   "countries": ["GR", "CY"],
   "provides": {
     "connections": ["tracking"],

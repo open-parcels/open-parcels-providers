@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "ecoscooting",
   "name": "Ecoscooting",
+  "logo_url": "https://www.ecoscooting.com/logo.png",
   "countries": ["ES"],
   "provides": {
     "connections": ["tracking"],

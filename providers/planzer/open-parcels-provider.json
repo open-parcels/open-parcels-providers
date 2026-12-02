@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "planzer",
   "name": "Planzer",
+  "logo_url": "https://www.planzer.ch/wp-content/uploads/2019/10/logo.svg",
   "countries": ["CH", "LI"],
   "provides": {
     "connections": ["tracking"],

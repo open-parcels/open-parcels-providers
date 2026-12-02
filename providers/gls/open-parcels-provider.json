@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "gls",
   "name": "GLS",
+  "logo_url": "https://prod-b2b.gls-pakete.de/templates/gls/images/logos/gls_logo_blue_yellow.svg",
   "countries": [
     "NL",
     "DE",

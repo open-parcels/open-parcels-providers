@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "postnord",
   "name": "PostNord",
+  "logo_url": "https://www.postnord.com/android-chrome-512x512.png",
   "countries": ["DK", "SE", "NO", "FI"],
   "provides": {
     "connections": ["account", "tracking"],

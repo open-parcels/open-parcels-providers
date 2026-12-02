@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "nova_post",
   "name": "Nova Post",
+  "logo_url": "https://novaposhta.ua/_np-app-static/favicon.svg",
   "countries": ["UA", "MD", "PL", "DE", "CZ", "SK", "RO", "LT", "LV", "EE", "IT", "ES", "FR", "GB"],
   "aliases": ["Nova Poshta"],
   "provides": {

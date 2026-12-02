@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "nz_post",
   "name": "NZ Post",
+  "logo_url": "https://www.nzpost.co.nz/themes/custom/nzpost_kahuku/images/logos/nzpost-logo-k.svg",
   "countries": ["NZ"],
   "provides": {
     "connections": ["tracking"],
