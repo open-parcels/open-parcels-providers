@@ -10,7 +10,7 @@ import { fakeContext, fakeNetwork, raw } from "../harness.js";
 const CODE = "90000001";
 const OTHER = "90000002";
 const POSTCODE = "9999";
-const config = { postcode: POSTCODE };
+const config = { postalCode: POSTCODE };
 const plugin = registerBuiltin(mondialRelay);
 
 const PAGE = '<html><div id="tracking" class="x" token="made:up-value"></div></html>';
@@ -150,7 +150,7 @@ describe("Mondial Relay tracking", () => {
   it("reports a missing or invalid postcode as invalid settings, not every code not found", async () => {
     const { fetchImpl, calls } = fakeSite([]);
     const { base } = context(fetchImpl);
-    for (const settings of [{}, { postcode: "!!!" }]) {
+    for (const settings of [{}, { postalCode: "!!!" }]) {
       await expect(plugin.track(base, settings, null, [CODE])).rejects.toBeInstanceOf(
         InvalidConnectionConfigError,
       );
