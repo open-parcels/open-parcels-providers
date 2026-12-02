@@ -21,18 +21,21 @@ import {
   unknownReporter,
   type ParcelStatus,
 } from "../../provider/api.js";
+import { recipientPostcode } from "../../provider/postcode.js";
 
 const CARRIER_ID = "dynalogic";
 const HOST = "api.dynagroup.nl";
 const ZONE = "Europe/Amsterdam";
 
+/** A Dutch or Belgian postcode, cleaned: `1234AB` or `1234`. */
+const POSTCODE = z
+  .string()
+  .transform((value) => value.replace(/\s+/g, "").toUpperCase())
+  .pipe(z.string().regex(/^[1-9]\d{3}([A-Z]{2})?$/));
+
 const configSchema = z.object({
   /** Orders are looked up by order number and the recipient's postcode, e.g. `1234AB`. */
-  postalCode: z
-    .string()
-    .transform((value) => value.replace(/\s+/g, "").toUpperCase())
-    .pipe(z.string().regex(/^[1-9]\d{3}([A-Z]{2})?$/))
-    .meta({ title: "Postcode" }),
+  postalCode: POSTCODE.optional().meta({ title: "Postcode" }),
 });
 type Config = z.infer<typeof configSchema>;
 
@@ -165,8 +168,9 @@ function toSnapshot(raw: Json, barcode: string, report: (key: string) => void): 
 
 async function track(context: ProviderContext<Config, unknown>, barcodes: readonly string[]) {
   const report = unknownReporter(context, "status");
+  const postcode = recipientPostcode(context, context.config.postalCode, "Dynalogic", POSTCODE);
   return trackEach(barcodes, { plausible: PLAUSIBLE }, async (code, tracked) => {
-    const raw = await lookUp(context.http, code, context.config.postalCode);
+    const raw = await lookUp(context.http, code, postcode);
     return raw === null ? null : toSnapshot(raw, tracked, report);
   });
 }

@@ -16,6 +16,7 @@ import {
   type SnapshotEvent,
   rulesTrackingUrl,
 } from "../../provider/api.js";
+import { recipientPostcode } from "../../provider/postcode.js";
 import { parseResultPage, type ResultPage, type Row } from "./page.js";
 
 const CARRIER_ID = "colis_prive";
@@ -128,11 +129,14 @@ async function lookUp(
   return parseResultPage(response.body);
 }
 
+const POSTCODE = z.string().regex(/^[A-Z0-9 -]{3,10}$/i);
+
 const configSchema = z.looseObject({
   /** The recipient's postal code; the page only answers for code plus postal code. */
   postalCode: z
     .string()
     .regex(/^[A-Z0-9 -]{3,10}$/i)
+    .optional()
     .meta({ title: "Postcode" }),
   language: z.enum(["fr", "nl", "en"]).optional().meta({ title: "Language" }),
 });
@@ -141,7 +145,12 @@ const secretSchema = z.null();
 type Secret = z.infer<typeof secretSchema>;
 
 async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const postal = context.config.postalCode.replace(/[\s-]/g, "");
+  const postal = recipientPostcode(
+    context,
+    context.config.postalCode,
+    "Colis Privé",
+    POSTCODE,
+  ).replace(/[\s-]/g, "");
   const lang = context.config.language ?? "fr";
   const report = unknownReporter(context, "status_code", { once: false });
   return trackEach(barcodes, PLAUSIBLE, async (code) => {

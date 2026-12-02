@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ProviderHttp } from "../../provider/api.js";
+import { recipientPostcode } from "../../provider/postcode.js";
 import {
   carrierPattern,
   ruleStatus,
@@ -31,7 +32,7 @@ const BARCODE_PATTERN = carrierPattern("trunkrs");
 
 const configSchema = z.looseObject({
   /** The receiver's postcode. Trunkrs only answers for a parcel number together with it. */
-  postalCode: z.string().min(1).meta({ title: "Postcode" }),
+  postalCode: z.string().min(1).optional().meta({ title: "Postcode" }),
 });
 type Config = z.infer<typeof configSchema>;
 const secretSchema = z.null();
@@ -111,7 +112,9 @@ export function trunkrsSnapshot(
 }
 
 async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const postcode = normalizePostcode(context.config.postalCode);
+  const postcode = normalizePostcode(
+    recipientPostcode(context, context.config.postalCode, "Trunkrs"),
+  );
   const snapshots: ParcelSnapshot[] = [];
   const report = (state: string): void => {
     context.reportUnknown("state", state);

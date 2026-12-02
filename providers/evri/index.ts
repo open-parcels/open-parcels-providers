@@ -18,18 +18,21 @@ import {
   type ParcelStatus,
   rulesTrackingUrl,
 } from "../../provider/api.js";
+import { recipientPostcode } from "../../provider/postcode.js";
 import { EvriTracking, HOST } from "./api.js";
 import { EVRI_EMAIL_RULES } from "./email-rules.js";
 
 const CARRIER_ID = "evri";
 
+/** A UK postcode, cleaned: `SW1A 1AA`. */
+const POSTCODE = z
+  .string()
+  .transform((value) => value.trim().toUpperCase().replace(/\s+/g, " "))
+  .pipe(z.string().regex(/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/));
+
 const configSchema = z.object({
   /** Evri shows a parcel only together with the recipient's postcode. */
-  postalCode: z
-    .string()
-    .transform((value) => value.trim().toUpperCase().replace(/\s+/g, " "))
-    .pipe(z.string().regex(/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/))
-    .meta({ title: "Postcode" }),
+  postalCode: POSTCODE.optional().meta({ title: "Postcode" }),
 });
 type Config = z.infer<typeof configSchema>;
 
@@ -119,10 +122,11 @@ function toSnapshot(raw: Json, barcode: string, report: (key: string) => void): 
 
 async function track(context: ProviderContext<Config, unknown>, barcodes: readonly string[]) {
   const report = unknownReporter(context, "status");
+  const postcode = recipientPostcode(context, context.config.postalCode, "Evri", POSTCODE);
   const client = new EvriTracking(context.http, context.logger, context.session);
   try {
     return await trackEach(barcodes, { plausible: PLAUSIBLE }, async (code, tracked) => {
-      const raw = await client.parcel(code, context.config.postalCode);
+      const raw = await client.parcel(code, postcode);
       return raw === null ? null : toSnapshot(raw, tracked, report);
     });
   } finally {

@@ -34,7 +34,9 @@ async function track(
   };
   const asked: string[] = [];
   for (const barcode of barcodes) {
-    const postalCode = context.config.postalCodes?.[barcode] ?? context.config.postalCode;
+    // Per code, else the connection's, else Home's (Settings) for parcels delivered home.
+    const postalCode =
+      context.config.postalCodes?.[barcode] ?? context.config.postalCode ?? context.home?.postcode;
     if (postalCode === undefined || !isPlausible(barcode, postalCode)) {
       continue;
     }

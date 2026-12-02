@@ -19,7 +19,8 @@
     "image_hosts": [],
     "secrets": [],
     "session": true,
-    "user_agent": false
+    "user_agent": false,
+    "home_postcode": true
   },
   "email": {
     "from_domains": [".evri.com", ".myhermes.co.uk"]

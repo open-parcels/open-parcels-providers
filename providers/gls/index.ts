@@ -3,10 +3,12 @@ import {
   asTracked,
   carrierPattern,
   defineCarrier,
+  InvalidConfigError,
   unknownReporter,
   type ParcelSnapshot,
   type ProviderContext,
 } from "../../provider/api.js";
+import { recipientPostcode } from "../../provider/postcode.js";
 import { DE_IDENTITY_HOST, DE_PARCEL_HOST, deSnapshot, GlsGermany } from "./de.js";
 import { ES_HOST, esSnapshot, lookUpEs } from "./es.js";
 import { groupSnapshot, lookUpGroup } from "./group.js";
@@ -26,13 +28,15 @@ export function isPlausibleBarcode(barcode: string): boolean {
  * Every GLS lookup is keyed on the delivery country and, for history, the delivery postcode, so
  * a tracking connection covers parcels delivered to one address. Poland and the US never send it.
  */
+const POSTCODE = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z0-9 -]{3,10}$/);
+
+/** Both fall back to Home's (Settings) when not set, for parcels delivered home. */
 const configSchema = z.looseObject({
-  country: z.enum(COUNTRIES).meta({ title: "Country" }),
-  postalCode: z
-    .string()
-    .trim()
-    .regex(/^[A-Za-z0-9 -]{3,10}$/)
-    .meta({ title: "Postcode" }),
+  country: z.enum(COUNTRIES).optional().meta({ title: "Country" }),
+  postalCode: POSTCODE.optional().meta({ title: "Postcode" }),
 });
 type Config = z.infer<typeof configSchema>;
 
@@ -44,12 +48,12 @@ type Lookup = (barcode: string) => Promise<ParcelSnapshot | null>;
 
 function nationalLookup(
   context: ProviderContext<Config, Secret>,
+  postcode: string,
   country: NationalCountry,
   report: Report,
   germany: () => GlsGermany,
 ): Lookup {
   const { http, logger, clock } = context;
-  const postcode = context.config.postalCode;
   switch (country) {
     case "NL":
       return async (code) => {
@@ -85,8 +89,22 @@ function nationalLookup(
   }
 }
 
+/** The connection's delivery country, else Home's when GLS serves it. */
+function deliveryCountry(context: ProviderContext<Config, Secret>): (typeof COUNTRIES)[number] {
+  const own = context.config.country;
+  if (own !== undefined) return own;
+  const home = COUNTRIES.find((country) => country === context.home?.country);
+  if (home === undefined) {
+    throw new InvalidConfigError(
+      "GLS's tracking needs the delivery country: set it on the connection, or Home's in Settings.",
+    );
+  }
+  return home;
+}
+
 async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const { country, postalCode } = context.config;
+  const country = deliveryCountry(context);
+  const postalCode = recipientPostcode(context, context.config.postalCode, "GLS", POSTCODE);
   const report = unknownReporter(context, "status_code", { once: false });
   let germany: GlsGermany | null = null;
   const openGermany = (): GlsGermany => {
@@ -101,7 +119,7 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
   const group = GROUP_COUNTRIES[country];
   const lookUp: Lookup =
     group === undefined
-      ? nationalLookup(context, country as NationalCountry, report, openGermany)
+      ? nationalLookup(context, postalCode, country as NationalCountry, report, openGermany)
       : async (code) => {
           const millis = context.clock.now().getTime();
           const raw = await lookUpGroup(context.http, millis, group, code, postalCode);

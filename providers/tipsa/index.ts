@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ProviderHttp } from "../../provider/api.js";
+import { recipientPostcode } from "../../provider/postcode.js";
 import {
   InvalidConfigError,
   ruleStatus,
@@ -43,7 +44,7 @@ const CHALLENGE_MARKERS = ["<title>Just a moment", "cf-browser-verification", "c
 
 const configSchema = z.looseObject({
   /** The delivery postcode. TIPSA only shows a shipment together with it. */
-  postalCode: z.string().min(1).meta({ title: "Postcode" }),
+  postalCode: z.string().min(1).optional().meta({ title: "Postcode" }),
 });
 type Config = z.infer<typeof configSchema>;
 const secretSchema = z.null();
@@ -156,7 +157,9 @@ export function tipsaSnapshot(
 }
 
 async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const postcode = context.config.postalCode.replace(/\s+/g, "").toUpperCase();
+  const postcode = recipientPostcode(context, context.config.postalCode, "TIPSA")
+    .replace(/\s+/g, "")
+    .toUpperCase();
   const snapshots: ParcelSnapshot[] = [];
   const report = (wording: string): void => {
     context.reportUnknown("status_text", wording);

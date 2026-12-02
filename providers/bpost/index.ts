@@ -7,7 +7,6 @@ import {
   defineCarrier,
   isObject,
   newestFirst,
-  InvalidConfigError,
   readObject,
   SignInRejectedError,
   snapshot,
@@ -21,6 +20,7 @@ import {
   type ProviderContext,
   type SnapshotEvent,
 } from "../../provider/api.js";
+import { recipientPostcode } from "../../provider/postcode.js";
 import { ACCOUNT_HOST, fetchBpostAccount, type Credentials } from "./account.js";
 import { stepStatus } from "./status.js";
 
@@ -203,12 +203,7 @@ export const bpost = defineCarrier<Config, Secret>({
   },
   track: (context: ProviderContext<Config, Secret>, barcodes) =>
     trackEach(barcodes, PLAUSIBLE, async (barcode) => {
-      const postalCode = context.config.postalCode;
-      if (postalCode === undefined) {
-        throw new InvalidConfigError(
-          "bpost's tracking needs the recipient's postcode in the source.",
-        );
-      }
+      const postalCode = recipientPostcode(context, context.config.postalCode, "bpost");
       const item = await lookUp(context.http, barcode, postalCode);
       return item === null
         ? null

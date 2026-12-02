@@ -18,6 +18,7 @@
     "image_hosts": [],
     "secrets": ["credentials"],
     "session": true,
-    "user_agent": false
+    "user_agent": false,
+    "home_postcode": true
   }
 }

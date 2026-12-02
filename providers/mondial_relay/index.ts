@@ -7,6 +7,7 @@ import {
   type ParcelSnapshot,
   type ProviderContext,
 } from "../../provider/api.js";
+import { recipientPostcode } from "../../provider/postcode.js";
 import {
   ACCOUNT_HOST,
   accountSignIn,
@@ -23,7 +24,8 @@ import { isPlausibleBarcode, isPlausiblePostcode, TrackingRun } from "./tracking
  * connection signs in to the app's account in one market, which decides the sign-in page.
  */
 const configSchema = z.looseObject({
-  postcode: z.string().trim().min(3).max(10).optional().meta({ title: "Postcode" }),
+  /** Renamed from `postcode` (OP-115); migration 0036 moved stored settings over. */
+  postalCode: z.string().trim().min(3).max(10).optional().meta({ title: "Postcode" }),
   market: z.enum(["FR", "BE", "NL", "ES", "PT"]).optional().meta({ title: "Market" }),
 });
 type Config = z.infer<typeof configSchema>;
@@ -38,12 +40,12 @@ type Secret = AccountSecret | null;
 
 async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const wanted = barcodes.filter(isPlausibleBarcode);
-  const postcode = context.config.postcode;
   if (wanted.length === 0) {
     return { snapshots: [], complete: false };
   }
   // Without a usable postcode no code can be looked up: a settings problem, never "not found".
-  if (postcode === undefined || !isPlausiblePostcode(postcode)) {
+  const postcode = recipientPostcode(context, context.config.postalCode, "Mondial Relay");
+  if (!isPlausiblePostcode(postcode)) {
     throw new InvalidConfigError("Mondial Relay's tracking needs the recipient's postcode.");
   }
   const report: Reporter = {
