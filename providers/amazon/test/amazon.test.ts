@@ -10,7 +10,11 @@ import { authorizationCode, registerDevice, signInUrl } from "../../../src/carri
 import { pastDay } from "../../../src/carriers/amazon/dates.js";
 import { amazonCarrier } from "../../../src/carriers/amazon/index.js";
 import { readLive, stopsFromCallout } from "../../../src/carriers/amazon/live.js";
-import { parseOrderTiles, parseTrackPage, shipmentKey } from "../../../src/carriers/amazon/pages.js";
+import {
+  parseOrderTiles,
+  parseTrackPage,
+  shipmentKey,
+} from "../../../src/carriers/amazon/pages.js";
 import { STOREFRONTS } from "../../../src/carriers/amazon/storefronts.js";
 import { BUILTIN_CARRIERS } from "../../../src/engine/builtin-carriers.js";
 import {
