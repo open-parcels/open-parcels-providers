@@ -478,7 +478,9 @@ describe("Amazon account", () => {
     const h = harness((url, init) => {
       visited.push(url.host);
       return url.pathname === "/your-orders/orders"
-        ? html(ordersPage([OWN_FLEET]).replaceAll('href="/gp/', 'href="https://elsewhere.example/gp/'))
+        ? html(
+            ordersPage([OWN_FLEET]).replaceAll('href="/gp/', 'href="https://elsewhere.example/gp/'),
+          )
         : inner(url, init);
     });
     await expect(readAccount(h.context, rules)).rejects.toBeInstanceOf(UnexpectedResponseError);
