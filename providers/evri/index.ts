@@ -1,24 +1,24 @@
 import { z } from "zod";
 import {
+  asObject,
   carrierPattern,
   defineCarrier,
-  snapshot,
-  type ParcelSnapshot,
-  type ProviderContext,
-  type SnapshotEvent,
-  asObject,
-  objects,
-  text,
-  type Json,
   isoTime,
   newestFirst,
+  objects,
+  recipientPostcode,
   rulesStatus,
+  rulesTrackingUrl,
+  snapshot,
+  text,
   trackEach,
   unknownReporter,
+  type Json,
+  type ParcelSnapshot,
   type ParcelStatus,
-  rulesTrackingUrl,
+  type ProviderContext,
+  type SnapshotEvent,
 } from "../../provider/api.js";
-import { recipientPostcode } from "../../provider/postcode.js";
 import { EvriTracking, HOST } from "./api.js";
 import { EVRI_EMAIL_RULES } from "./email-rules.js";
 

@@ -1,11 +1,11 @@
 import { z } from "zod";
 import type { ProviderHttp } from "../../provider/api.js";
-import { recipientPostcode } from "../../provider/postcode.js";
 import {
-  InvalidConfigError,
-  ruleStatus,
   CaptchaError,
   defineCarrier,
+  InvalidConfigError,
+  recipientPostcode,
+  ruleStatus,
   snapshot,
   UnexpectedResponseError,
   type ParcelSnapshot,

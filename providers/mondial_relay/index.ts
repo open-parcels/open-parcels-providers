@@ -3,11 +3,11 @@ import {
   carrierKey,
   defineCarrier,
   InvalidConfigError,
+  recipientPostcode,
   SignInRejectedError,
   type ParcelSnapshot,
   type ProviderContext,
 } from "../../provider/api.js";
-import { recipientPostcode } from "../../provider/postcode.js";
 import {
   ACCOUNT_HOST,
   accountSignIn,

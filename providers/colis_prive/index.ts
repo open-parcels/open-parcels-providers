@@ -3,7 +3,9 @@ import {
   carrierPattern,
   defineCarrier,
   localDay,
+  recipientPostcode,
   rulesStatus,
+  rulesTrackingUrl,
   snapshot,
   trackEach,
   TransientError,
@@ -14,9 +16,7 @@ import {
   type ProviderContext,
   type ProviderHttp,
   type SnapshotEvent,
-  rulesTrackingUrl,
 } from "../../provider/api.js";
-import { recipientPostcode } from "../../provider/postcode.js";
 import { parseResultPage, type ResultPage, type Row } from "./page.js";
 
 const CARRIER_ID = "colis_prive";

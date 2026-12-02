@@ -1,27 +1,27 @@
 import { z } from "zod";
 import {
+  asObject,
   carrierPattern,
   defineCarrier,
-  snapshot,
-  type ParcelSnapshot,
-  type ProviderContext,
-  type SnapshotEvent,
-  type ProviderHttp,
-  asObject,
+  expectStatus,
+  isoTime,
+  newestFirst,
   num,
   objects,
   readObject,
+  recipientPostcode,
+  snapshot,
   text,
-  type Json,
-  isoTime,
-  newestFirst,
-  zonedIso,
-  expectStatus,
   trackEach,
   unknownReporter,
+  zonedIso,
+  type Json,
+  type ParcelSnapshot,
   type ParcelStatus,
+  type ProviderContext,
+  type ProviderHttp,
+  type SnapshotEvent,
 } from "../../provider/api.js";
-import { recipientPostcode } from "../../provider/postcode.js";
 
 const CARRIER_ID = "dynalogic";
 const HOST = "api.dynagroup.nl";

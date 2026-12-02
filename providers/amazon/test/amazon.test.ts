@@ -469,9 +469,20 @@ describe("Amazon account", () => {
     });
   });
 
-  it("follows only links on the storefront", () => {
+  it("follows only links on the storefront", async () => {
     expect(tilePath(OWN_FLEET)).toMatch(/^\/gp\//);
     expect(trackPath("1", "2")).toMatch(/^\/progress-tracker\/package\?/);
+    // OP-119: an order line linking to another host stops the run instead of being followed.
+    const visited: string[] = [];
+    const inner = storefront([OWN_FLEET], PAGES);
+    const h = harness((url, init) => {
+      visited.push(url.host);
+      return url.pathname === "/your-orders/orders"
+        ? html(ordersPage([OWN_FLEET]).replaceAll('href="/gp/', 'href="https://elsewhere.example/gp/'))
+        : inner(url, init);
+    });
+    await expect(readAccount(h.context, rules)).rejects.toBeInstanceOf(UnexpectedResponseError);
+    expect(visited).not.toContain("elsewhere.example");
   });
 });
 

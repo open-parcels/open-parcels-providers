@@ -1,15 +1,15 @@
 import { z } from "zod";
 import type { ProviderHttp } from "../../provider/api.js";
-import { recipientPostcode } from "../../provider/postcode.js";
 import {
   carrierPattern,
-  ruleStatus,
   defineCarrier,
+  recipientPostcode,
+  ruleStatus,
+  rulesTrackingUrl,
   snapshot,
   type ParcelSnapshot,
   type ProviderContext,
   type SnapshotEvent,
-  rulesTrackingUrl,
 } from "../../provider/api.js";
 import {
   asObject,

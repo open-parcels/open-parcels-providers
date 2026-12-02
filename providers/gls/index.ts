@@ -4,11 +4,11 @@ import {
   carrierPattern,
   defineCarrier,
   InvalidConfigError,
+  recipientPostcode,
   unknownReporter,
   type ParcelSnapshot,
   type ProviderContext,
 } from "../../provider/api.js";
-import { recipientPostcode } from "../../provider/postcode.js";
 import { DE_IDENTITY_HOST, DE_PARCEL_HOST, deSnapshot, GlsGermany } from "./de.js";
 import { ES_HOST, esSnapshot, lookUpEs } from "./es.js";
 import { groupSnapshot, lookUpGroup } from "./group.js";

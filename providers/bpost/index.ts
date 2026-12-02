@@ -1,13 +1,13 @@
 import { z } from "zod";
 import {
-  carrierPattern,
-  type ProviderHttp,
   asArray,
   asObject,
+  carrierPattern,
   defineCarrier,
   isObject,
   newestFirst,
   readObject,
+  recipientPostcode,
   SignInRejectedError,
   snapshot,
   text,
@@ -18,9 +18,9 @@ import {
   type Json,
   type ParcelSnapshot,
   type ProviderContext,
+  type ProviderHttp,
   type SnapshotEvent,
 } from "../../provider/api.js";
-import { recipientPostcode } from "../../provider/postcode.js";
 import { ACCOUNT_HOST, fetchBpostAccount, type Credentials } from "./account.js";
 import { stepStatus } from "./status.js";
 
