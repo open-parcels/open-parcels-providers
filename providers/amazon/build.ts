@@ -151,8 +151,20 @@ function pageUrl(storefront: Storefront, path: string): string {
   return new URL(path, `https://www.${storefront.domain}/`).toString();
 }
 
-/** One snapshot for one shipment: the first order line speaks for the shipment's status. */
-export function buildSnapshot(input: BuildInput): ParcelSnapshot | null {
+/**
+ * A shipment's snapshots, one for each order with lines in it: Amazon packs several orders into one
+ * parcel ("2 orders in this shipment"), and each order keeps its own items.
+ */
+export function buildSnapshots(input: BuildInput): ParcelSnapshot[] {
+  const orders = new Map<string, OrderTile[]>();
+  for (const tile of input.tiles) {
+    orders.set(tile.orderId, [...(orders.get(tile.orderId) ?? []), tile]);
+  }
+  return [...orders.values()].flatMap((tiles) => buildSnapshot({ ...input, tiles }) ?? []);
+}
+
+/** One order's part of a shipment: its first line speaks for the shipment's status. */
+function buildSnapshot(input: BuildInput): ParcelSnapshot | null {
   const lead = input.tiles[0];
   if (lead === undefined) {
     return null;

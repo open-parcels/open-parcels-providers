@@ -10,7 +10,7 @@ import {
   type ProviderContext,
 } from "../../provider/api.js";
 import { mintCookies, type AmazonSecret } from "./auth.js";
-import { AMAZON_ID, buildSnapshot, isSkipped, readsAsStatus } from "./build.js";
+import { AMAZON_ID, buildSnapshots, isSkipped, readsAsStatus } from "./build.js";
 import { pastDay, today, type Day } from "./dates.js";
 import { returnUntil, tileReturns } from "./returns.js";
 import { parseOrderList, type OrderHeader, type OrderList } from "./order-cards.js";
@@ -319,7 +319,7 @@ async function collect(
       complete = false;
       continue;
     }
-    const built = buildSnapshot({
+    const built = buildSnapshots({
       rules,
       storefront,
       tiles: group,
@@ -329,19 +329,22 @@ async function collect(
         context.reportUnknown(kind, value);
       },
     });
-    if (built === null) {
+    const [first] = built;
+    if (first === undefined) {
       continue;
     }
     const until = returnUntil(rules, lead, now, storefront);
     snapshots.push(
-      until === null || built.order === null
-        ? built
-        : { ...built, order: { ...built.order, returnUntil: until } },
+      ...built.map((parcel) =>
+        until === null || parcel.order?.orderNumber !== lead.orderId
+          ? parcel
+          : { ...parcel, order: { ...parcel.order, returnUntil: until } },
+      ),
     );
     if (loads.has(key)) {
       session.shipments[key] = {
         readAt: now.toISOString(),
-        final: built.delivered && built.deliveredAt !== null,
+        final: first.delivered && first.deliveredAt !== null,
         trackPath: loaded.trackPath,
         track: rememberTrack(loaded.track),
       };

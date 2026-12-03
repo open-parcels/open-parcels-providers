@@ -263,6 +263,23 @@ describe("Amazon account", () => {
     expect(dpd?.handoff).toEqual({ carrier: "dpd", trackingNumber: "01234567890123" });
   });
 
+  it("keeps the items of several orders in one shipment with their own order", async () => {
+    const orderId = "000-1111111-0000009";
+    const other = { ...OWN_FLEET, orderId, lineItemId: "L9", title: "Bulbs" };
+    const h = harness(storefront([OWN_FLEET, other], PAGES));
+    const { snapshots } = await readAccount(h.context, rules);
+    expect(
+      snapshots.map((parcel) => [
+        parcel.trackingNumber,
+        parcel.order?.orderNumber,
+        parcel.items.map((item) => item.title),
+      ]),
+    ).toEqual([
+      ["DE0000000001", OWN_FLEET.orderId, ["Example kettle, blue"]],
+      ["DE0000000001", other.orderId, ["Bulbs"]],
+    ]);
+  });
+
   it("gives each item its order line's product image, the larger one when offered", async () => {
     const withImages: TileSpec[] = [
       {

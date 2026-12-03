@@ -20,7 +20,7 @@ import {
   type PageReader,
 } from "./account.js";
 import type { AmazonSecret } from "./auth.js";
-import { buildSnapshot, readsAsStatus } from "./build.js";
+import { buildSnapshots, readsAsStatus } from "./build.js";
 import { daysSince, placedDay, today } from "./dates.js";
 import { parseOrderList } from "./order-cards.js";
 import { orderReports } from "./orders.js";
@@ -231,7 +231,7 @@ class HistoryImport {
       const lead = tiles[0];
       if (lead === undefined) continue;
       const loaded = await loadTrack(this.context, this.#paced, lead);
-      const built = buildSnapshot({
+      const built = buildSnapshots({
         rules: this.rules,
         storefront: this.#storefront,
         tiles,
@@ -241,7 +241,7 @@ class HistoryImport {
           this.context.reportUnknown(kind, value);
         },
       });
-      if (built !== null) snapshots.push(built);
+      snapshots.push(...built);
     }
     await this.context.emit({ snapshots });
     return {
