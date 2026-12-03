@@ -14,7 +14,7 @@ import { mapDpd, publicUrl, textStatus, trackingStepStatus, type ParcelStatus } 
 import { localTimestamp } from "./time.js";
 
 export const TRACKING_HOST = "tracking.dpd.de";
-export const trackingApiUrl = (barcode: string): URL =>
+const trackingApiUrl = (barcode: string): URL =>
   new URL(`https://${TRACKING_HOST}/rest/plc/de_DE/${encodeURIComponent(barcode)}`);
 
 /** DPD parcel numbers are 14 digits; anything else is not looked up on the public page. */
@@ -137,7 +137,7 @@ function topKeys(body: unknown): string {
 }
 
 /** The connection's detail while public tracking is off: the run looks nothing up. */
-export const PUBLIC_TRACKING_OFF = "Public tracking off: nothing to look up.";
+const PUBLIC_TRACKING_OFF = "Public tracking off: nothing to look up.";
 
 type TrackingContext = ProviderContext<{ publicTracking: boolean }, unknown>;
 

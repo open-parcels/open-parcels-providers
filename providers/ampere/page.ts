@@ -48,7 +48,7 @@ function historyRows(html: string): { status: string; time: string | null }[] {
  * The page omits the year: take the current one in Amsterdam, and the year before when that
  * would put the entry more than a day in the future (a late-December entry seen in January).
  */
-export function historyTime(value: string, now: Date): string | null {
+function historyTime(value: string, now: Date): string | null {
   const match = HISTORY_TIME.exec(value.trim());
   const month = MONTHS.indexOf((match?.[2] ?? "").toLowerCase()) + 1;
   if (match === null || month === 0) {

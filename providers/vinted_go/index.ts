@@ -43,7 +43,7 @@ const secretSchema = z
 type Secret = z.infer<typeof secretSchema>;
 
 /** The timeline, oldest first; null when Vinted Go does not know the code yet. */
-export async function lookUp(http: ProviderHttp, barcode: string): Promise<Json[] | null> {
+async function lookUp(http: ProviderHttp, barcode: string): Promise<Json[] | null> {
   const url = new URL(
     `https://${API_HOST}/members/public/v1/tracking_events/${encodeURIComponent(barcode)}`,
   );
@@ -87,7 +87,7 @@ function latest(events: readonly Json[]): Json | undefined {
   );
 }
 
-export function vintedSnapshot(
+function vintedSnapshot(
   events: readonly Json[],
   barcode: string,
   report: (group: string) => void,

@@ -15,10 +15,10 @@ import { CARRIER_ID, INBOX_HOST, text, type Market } from "./shared.js";
 
 type Http = ProviderContext<unknown, unknown>["http"];
 
-export const PL_INBOX_URL = `https://${INBOX_HOST}/v3/parcels/tracked`;
-export const IT_INBOX_URL = `https://${INBOX_HOST}/global/cps/api/v1/parcels`;
+const PL_INBOX_URL = `https://${INBOX_HOST}/v3/parcels/tracked`;
+const IT_INBOX_URL = `https://${INBOX_HOST}/global/cps/api/v1/parcels`;
 /** A cap on the Italian inbox's cursor pages, so a cursor that never ends stops. */
-export const IT_MAX_PAGES = 10;
+const IT_MAX_PAGES = 10;
 
 /** The inbox expects the client to state its API version. */
 const inboxHeaders = () => ({

@@ -21,10 +21,10 @@ export interface Regional {
   readonly poland: boolean;
 }
 
-export const NO_REGIONAL: Regional = { iberia: false, sweden: false, poland: false };
+const NO_REGIONAL: Regional = { iberia: false, sweden: false, poland: false };
 
 /** Pasted codes are trimmed and upper-cased: the gateway is case-sensitive. */
-export function normalizeCode(code: string): string {
+function normalizeCode(code: string): string {
   return code.replace(/\s+/g, "").toUpperCase();
 }
 

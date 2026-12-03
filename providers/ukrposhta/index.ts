@@ -74,7 +74,7 @@ interface Classified {
 }
 
 /** Pairs each event with its status; once a return leg opens, every later event is returning. */
-export function classify(events: readonly Json[]): Classified[] {
+function classify(events: readonly Json[]): Classified[] {
   let returning = false;
   return events.map((event) => {
     const code = text(event["event"]);
@@ -106,7 +106,7 @@ function history(classified: readonly Classified[]): SnapshotEvent[] {
   return events.reverse();
 }
 
-export function ukrposhtaSnapshot(
+function ukrposhtaSnapshot(
   events: readonly Json[],
   barcode: string,
   report: (code: string) => void,

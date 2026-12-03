@@ -14,7 +14,7 @@ import { API_BASE, getJson, parcelOf, resultOf, text, type Answer } from "./shar
 const PAGE_SIZE = 10;
 const MAX_PAGES = 20;
 /** At most this many detail calls per run; archived parcels never get one. */
-export const DETAIL_LIMIT = 25;
+const DETAIL_LIMIT = 25;
 
 /**
  * A signed-in GET. The first 401 renews the token (refresh, else password), a second signs in

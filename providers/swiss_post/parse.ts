@@ -22,7 +22,7 @@ const DIRECTIONS = ["*", "INLAND", "IMPORT", "EXPORT"] as const;
  * product, then `ALL_PROD`, then the wildcard are tried, each closed by a direction, with the
  * sub-event detail ("Reason: …") ahead of the plain code.
  */
-export function eventWording(texts: ReadonlyMap<string, string>, event: Json): string | null {
+function eventWording(texts: ReadonlyMap<string, string>, event: Json): string | null {
   const parts = (text(event["eventCode"]) ?? "").split(".");
   const [kind, , product, number] = parts;
   if (parts.length < 4 || kind === undefined || product === undefined || number === undefined) {

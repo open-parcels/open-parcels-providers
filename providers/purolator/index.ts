@@ -27,7 +27,7 @@ import {
 } from "../../provider/api.js";
 
 const CARRIER_ID = "purolator";
-export const HOST = "public-tracking.purolator.com";
+const HOST = "public-tracking.purolator.com";
 const PLAUSIBLE = carrierPattern(CARRIER_ID);
 const LB_TO_KG = 0.45359237;
 const HISTORY_LIMIT = 20;
@@ -65,7 +65,7 @@ const localTime = (value: unknown, zone: string): string | null =>
  * One POST per code. A bot challenge or a refusal stops the run (the challenge is never
  * answered); the carrier's own NOT FOUND is a normal absence.
  */
-export async function lookUp(http: ProviderHttp, code: string): Promise<Json | null> {
+async function lookUp(http: ProviderHttp, code: string): Promise<Json | null> {
   const response = await http.request(new URL(`https://${HOST}/tracking/data`), {
     method: "POST",
     headers: {
@@ -116,7 +116,7 @@ function weightKg(shipment: Json): number | null {
   return Math.round(value * LB_TO_KG * 1000) / 1000;
 }
 
-export function toSnapshot(raw: Json, code: string, report: (key: string) => void): ParcelSnapshot {
+function toSnapshot(raw: Json, code: string, report: (key: string) => void): ParcelSnapshot {
   const result = asObject(asList(raw["searchResult"])[0]);
   const shipment = pick(raw["shipment"], result["shipmentIndex"]);
   const pkg = pick(shipment["package"], result["packageIndex"]);

@@ -22,10 +22,10 @@ import {
 } from "../../provider/api.js";
 import { codeStatus } from "./status.js";
 
-export const CARRIER_ID = "poczta_polska";
+const CARRIER_ID = "poczta_polska";
 const ZONE = "Europe/Warsaw";
 const PORTAL = new URL("https://emonitoring.poczta-polska.pl/");
-export const API_HOST = "uss.poczta-polska.pl";
+const API_HOST = "uss.poczta-polska.pl";
 /** The only endpoint the widget key is ever sent to; the portal must advertise exactly this. */
 const API_BASE = `https://${API_HOST}/uss/v2.0/tracking`;
 const BARCODE = carrierPattern("poczta_polska");

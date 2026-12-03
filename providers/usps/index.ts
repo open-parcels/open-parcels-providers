@@ -28,7 +28,7 @@ type Status = NonNullable<ParcelSnapshot["status"]>;
  * A `statusCategory` / `status` / `eventType` text, by the shared table's prefixes (checked in
  * order).
  */
-export function mapUsps(value: string | null): Status | null {
+function mapUsps(value: string | null): Status | null {
   if (value === null) {
     return null;
   }
@@ -77,11 +77,7 @@ function history(raw: Json): SnapshotEvent[] {
   return events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 
-export function uspsSnapshot(
-  raw: Json,
-  barcode: string,
-  report: (value: string) => void,
-): ParcelSnapshot {
+function uspsSnapshot(raw: Json, barcode: string, report: (value: string) => void): ParcelSnapshot {
   const category = text(raw["statusCategory"]) ?? text(raw["status"]);
   const status = mapUsps(category);
   if (category !== null && status === null) {

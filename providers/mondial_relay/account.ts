@@ -268,7 +268,7 @@ class Backend {
   }
 }
 
-export function accountSnapshot(
+function accountSnapshot(
   raw: Json,
   direction: Direction,
   report: (key: string) => void,

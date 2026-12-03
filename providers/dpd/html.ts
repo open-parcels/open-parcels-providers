@@ -11,7 +11,7 @@ const INPUT = /<input\b([^>]*)>/gi;
 const VOID_TAGS = new Set(["input", "img", "br", "hr", "meta", "link"]);
 
 /** Attributes of one tag, lower-cased names and unescaped values. */
-export function attributes(raw: string): Map<string, string> {
+function attributes(raw: string): Map<string, string> {
   const result = new Map<string, string>();
   for (const match of raw.matchAll(ATTRIBUTE)) {
     const name = match[1]?.toLowerCase();

@@ -68,7 +68,7 @@ function stageDay(rows: readonly Row[], lang: Lang, status: ParcelStatus): strin
   return days.sort().at(-1) ?? null;
 }
 
-export function toSnapshot(
+function toSnapshot(
   page: ResultPage,
   code: string,
   postal: string,

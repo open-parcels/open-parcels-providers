@@ -69,11 +69,7 @@ function datedEvents(raw: Json): Dated[] {
 const label = (event: Json): string | null =>
   text(event["controlPoint"]) ?? text(event["description"]);
 
-export function acsSnapshot(
-  raw: Json,
-  barcode: string,
-  report: (key: string) => void,
-): ParcelSnapshot {
+function acsSnapshot(raw: Json, barcode: string, report: (key: string) => void): ParcelSnapshot {
   const events = datedEvents(raw);
   const mapped = events.map(({ at, event }) => ({ at, event, status: eventStatus(event, report) }));
   const statusId = raw["shipmentStatusId"];

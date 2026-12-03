@@ -20,7 +20,7 @@ import {
   type SnapshotEvent,
 } from "../../provider/api.js";
 
-export const CARRIER_ID = "universal_lookup";
+const CARRIER_ID = "universal_lookup";
 
 /** A code is asked again at most this often, however often the connection runs. */
 const RECHECK_MS = 3 * 60 * 60 * 1000;
@@ -95,7 +95,7 @@ function history(response: Json, report: (key: string) => void): SnapshotEvent[]
 }
 
 /** The service's answer for one code as a snapshot, or null when it found nothing. */
-export function toSnapshot(
+function toSnapshot(
   payload: unknown,
   code: string,
   report: (key: string) => void,

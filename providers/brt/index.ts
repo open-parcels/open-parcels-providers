@@ -29,8 +29,8 @@ import {
 const CARRIER_ID = "brt";
 /** BRT is DPD's Italian business unit on the shared dpdgroup consumer backend. */
 const BUSINESS_UNIT = "BRT";
-export const LOGIN_HOST = "login.dpdgroup.com";
-export const API_HOST = "www.dpdgroup.com";
+const LOGIN_HOST = "login.dpdgroup.com";
+const API_HOST = "www.dpdgroup.com";
 const API = `https://${API_HOST}/concept/webservice`;
 const HISTORY_LIMIT = 20;
 const DETAIL_LIMIT = 30;
@@ -64,7 +64,7 @@ function tokenFrom(response: { status: number; body: string }, what: string): st
  * The app's sign-in: the user's password at the group login, the app's own client token, and
  * the exchange of the first for a consumer token in the business unit.
  */
-export async function signIn(http: ProviderHttp, secret: Secret): Promise<string> {
+async function signIn(http: ProviderHttp, secret: Secret): Promise<string> {
   const login = await http.request(
     new URL(`https://${LOGIN_HOST}/auth/realms/login/protocol/openid-connect/token`),
     {
@@ -147,7 +147,7 @@ function plannedWindow(shipment: Json, zone: string | null) {
   return { expectedFrom: zoned(`${day}T${from}`, zone), expectedTo: zoned(`${day}T${to}`, zone) };
 }
 
-export function shipmentSnapshot(
+function shipmentSnapshot(
   shipment: Json,
   detail: Json | null,
   direction: Direction,

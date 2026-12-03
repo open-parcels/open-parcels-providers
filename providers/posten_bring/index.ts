@@ -29,7 +29,7 @@ import {
 } from "../../provider/api.js";
 
 const CARRIER_ID = "posten_bring";
-export const API_HOST = "api.posten.no";
+const API_HOST = "api.posten.no";
 const MARGIN_MS = 300_000;
 const LOOKBACK_DAYS = 30;
 const MAX_PAGES = 25;
@@ -256,7 +256,7 @@ function window(raw: Json): { expectedFrom: string | null; expectedTo: string | 
     : { expectedFrom: when(time["date"]), expectedTo: null };
 }
 
-export function toSnapshot(raw: Json, report: (key: string) => void): ParcelSnapshot | null {
+function toSnapshot(raw: Json, report: (key: string) => void): ParcelSnapshot | null {
   const number = text(raw["parcelNumber"]);
   if (number === null) {
     return null;

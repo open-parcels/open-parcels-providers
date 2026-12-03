@@ -22,7 +22,7 @@ export interface ResultPage {
 }
 
 /** Visible text of a fragment, whitespace collapsed. Tags vanish without a gap; `<br>` is a space. */
-export function textOf(fragment: string): string {
+function textOf(fragment: string): string {
   return cleanText(unescapeHtml(fragment.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "")));
 }
 

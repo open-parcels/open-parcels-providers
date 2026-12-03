@@ -115,14 +115,14 @@ function plannedWindow(item: Json): { from: string | null; to: string | null } {
   };
 }
 
-export interface BpostInput {
+interface BpostInput {
   readonly item: Json;
   readonly barcode: string;
   readonly postalCode: string;
   readonly language: Language;
 }
 
-export function bpostSnapshot(input: BpostInput, report: (key: string) => void): ParcelSnapshot {
+function bpostSnapshot(input: BpostInput, report: (key: string) => void): ParcelSnapshot {
   const { item, barcode, postalCode, language } = input;
   const step = asObject(item["activeStep"]);
   const knownStep = text(step["knownProcessStep"]);

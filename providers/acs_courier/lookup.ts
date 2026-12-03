@@ -12,13 +12,13 @@ import {
 
 export const API_HOST = "api.acscourier.net";
 export const SITE_HOST = "www.acscourier.net";
-export const SITE_ORIGIN = `https://${SITE_HOST}`;
+const SITE_ORIGIN = `https://${SITE_HOST}`;
 export const TRACKING_PAGE = `${SITE_ORIGIN}/en/quick-access/non-registered-users/track-and-trace/`;
 
 const TOKEN_PATTERN = /publictoken\s*=\s*["']([^"']+)["']/i;
 const NOT_FOUND_NOTE = "Shipment not found";
 /** After the lookup is refused twice in a row, wait this long before trying again. */
-export const REFUSED_PAUSE_SECONDS = 30 * 60;
+const REFUSED_PAUSE_SECONDS = 30 * 60;
 
 /** The public page embeds a token the lookup API wants; it is cached in the connection's session. */
 async function freshToken(http: ProviderHttp): Promise<string> {

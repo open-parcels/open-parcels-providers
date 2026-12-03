@@ -17,7 +17,7 @@ export function foldWording(value: string): string {
   return value.normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim().toUpperCase();
 }
 
-export const ZONE = "Europe/Madrid";
+const ZONE = "Europe/Madrid";
 
 const SECTION_GENERAL = "DATOS GENERALES";
 const SECTION_DELIVERY = "DATOS DE LA ENTREGA";
@@ -41,7 +41,7 @@ const IDENTITY_INPUTS = [
 const VALUE_CELL = /^mdl-cell--[3468]-col$/;
 const HISTORY_HEADER = ["FECHA/HORA", "ESTADO", "POBLACION"];
 
-export interface PageEvent {
+interface PageEvent {
   readonly at: string;
   readonly status: string | null;
   readonly location: string | null;

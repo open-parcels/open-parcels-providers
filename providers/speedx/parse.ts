@@ -39,7 +39,7 @@ function mapEvent(event: Json): ParcelStatus | null {
 const WALL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?$/;
 
 /** `localTs` usually carries its offset; a bare wall time is placed in the event's `timeZone`. */
-export function eventTime(event: Json): string | null {
+function eventTime(event: Json): string | null {
   const local = text(event["localTs"]);
   if (local === null) {
     return null;

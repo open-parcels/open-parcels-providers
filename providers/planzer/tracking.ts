@@ -89,7 +89,7 @@ function clock(value: unknown): string | null {
  * `deliveryDay.date` is a bare date. A time window, when given, narrows it to its outer bounds;
  * otherwise the whole day counts, in Zurich time.
  */
-export function plannedWindow(raw: Json): { from: string | null; to: string | null } {
+function plannedWindow(raw: Json): { from: string | null; to: string | null } {
   const day = asObject(raw["deliveryDay"]);
   const date = /^(\d{4}-\d{2}-\d{2})/.exec(text(day["date"]) ?? "")?.[1];
   if (date === undefined) {

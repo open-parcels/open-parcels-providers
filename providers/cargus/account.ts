@@ -78,11 +78,7 @@ function setting(page: string, name: string): string | null {
  * The MyCargus website's sign-in (Azure AD B2C, authorization code with PKCE), scripted as the
  * website does it. A rejected password is the user's to fix; anything else is transient.
  */
-export async function signIn(
-  http: ProviderHttp,
-  credentials: Credentials,
-  now: number,
-): Promise<Tokens> {
+async function signIn(http: ProviderHttp, credentials: Credentials, now: number): Promise<Tokens> {
   const verifier = b64url(randomBytes(32));
   const state = b64url(randomBytes(24));
   const jar = new CookieJar();

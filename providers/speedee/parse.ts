@@ -14,7 +14,7 @@ import {
 
 export const CARRIER_ID = "speedee";
 
-export function classify(value: string | null): ParcelStatus | null {
+function classify(value: string | null): ParcelStatus | null {
   const key = cleanText(value ?? "").toLowerCase();
   if (key === "") {
     return null;
@@ -23,7 +23,7 @@ export function classify(value: string | null): ParcelStatus | null {
 }
 
 /** The text without its per-scan tail, which may name a place. */
-export function stem(value: string): string {
+function stem(value: string): string {
   return cleanText(value)
     .replace(/\s*[(:][\s\S]*$/, "")
     .trim();
@@ -32,7 +32,7 @@ export function stem(value: string): string {
 const STAMP = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})(?::(\d{2}))? ?([AP]M)$/i;
 
 /** The page shows US Central time as `MM/DD/YYYY hh:mm[:ss] AM`. */
-export function centralTime(value: string): string | null {
+function centralTime(value: string): string | null {
   const match = STAMP.exec(cleanText(value));
   if (match === null) {
     return null;

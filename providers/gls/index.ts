@@ -20,7 +20,7 @@ import { CARRIER_ID, COUNTRIES, GROUP_COUNTRIES, NL_HOST, type NationalCountry }
 /** GLS parcel numbers: digits, or short letter-and-digit references. Anything else is never sent. */
 const BARCODE_PATTERN = carrierPattern("gls");
 
-export function isPlausibleBarcode(barcode: string): boolean {
+function isPlausibleBarcode(barcode: string): boolean {
   return BARCODE_PATTERN.test(barcode);
 }
 

@@ -87,7 +87,7 @@ async function readDelivery(http: ProviderHttp, code: string): Promise<Json | nu
 }
 
 /** Reads one parcel: the routing call decides the route and the status vocabulary. */
-export async function lookUp(http: ProviderHttp, code: string): Promise<Json | null> {
+async function lookUp(http: ProviderHttp, code: string): Promise<Json | null> {
   const meta = await readMeta(http, code);
   if (meta === null) {
     return null;
@@ -133,7 +133,7 @@ function lockerName(raw: Json): string | null {
 }
 
 /** Budbee returns no event list on either route, so history stays empty rather than invented. */
-export function toSnapshot(raw: Json, code: string, report: (c: string) => void): ParcelSnapshot {
+function toSnapshot(raw: Json, code: string, report: (c: string) => void): ParcelSnapshot {
   const type = orderType(raw);
   const statusBlock = asObject(raw["status"]);
   const rawStatus = type === "DELIVERY" ? text(statusBlock["state"]) : text(raw["status"]);

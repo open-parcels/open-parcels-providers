@@ -30,9 +30,9 @@ import { accountSnapshot, type AccountParcel } from "./account-normalize.js";
 import { formFields } from "./html.js";
 import { todayIn } from "./time.js";
 
-export const LOGIN_URL = "https://www.dpd.com/de/de/mydpd-anmelden-und-registrieren/?lng=DEU";
-export const PORTAL_URL = "https://portal.dpd.de/home_pn.aspx";
-export const INBOX_URL = "https://my.dpd.de/myParcel.aspx";
+const LOGIN_URL = "https://www.dpd.com/de/de/mydpd-anmelden-und-registrieren/?lng=DEU";
+const PORTAL_URL = "https://portal.dpd.de/home_pn.aspx";
+const INBOX_URL = "https://my.dpd.de/myParcel.aspx";
 
 const HOP_TARGET = "ctl00$cphBody$ctl00$btnHomeMyParcel";
 const TAB_TARGETS: Readonly<Record<Tab, string>> = {
@@ -49,7 +49,7 @@ const rowTarget = (index: number): string =>
  */
 const UNOPENED_BACKOFF_MS = 60 * 60_000;
 
-export interface Credentials {
+interface Credentials {
   readonly username: string;
   readonly password: string;
 }

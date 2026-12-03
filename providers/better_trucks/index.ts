@@ -44,7 +44,7 @@ async function lookUp(http: ProviderHttp, barcode: string): Promise<Json | null>
   return status === "UNKNOWN" || asArray(payload["tracking_history"]).length === 0 ? null : payload;
 }
 
-export function betterTrucksSnapshot(
+function betterTrucksSnapshot(
   raw: Json,
   barcode: string,
   zone: string,

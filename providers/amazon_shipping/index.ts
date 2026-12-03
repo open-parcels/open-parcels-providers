@@ -32,7 +32,7 @@ function sender(raw: Json, summary: Json): string | null {
   );
 }
 
-export function amazonShippingSnapshot(
+function amazonShippingSnapshot(
   raw: Json,
   barcode: string,
   report: (code: string) => void,

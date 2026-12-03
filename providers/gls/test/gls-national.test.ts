@@ -131,9 +131,9 @@ describe("GLS Poland, US and Canada", () => {
     const blocked = new World(gls, [
       on(`GET web.gls-canada.com/api/tracking/K1A0B1/${CODE}`, raw("", 403)),
     ]);
-    await expect(
-      blocked.track([CODE], { country: "CA", postalCode: "K1A 0B1" }),
-    ).rejects.toThrow("HTTP 403");
+    await expect(blocked.track([CODE], { country: "CA", postalCode: "K1A 0B1" })).rejects.toThrow(
+      "HTTP 403",
+    );
   });
 
   it("falls back to the number-only Canadian route and reads NORECORD as absent", async () => {

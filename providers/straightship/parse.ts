@@ -14,7 +14,7 @@ import { readPage, type Cell } from "./html.js";
 export const CARRIER_ID = "straightship";
 
 /** Drops the "(City, ST)" suffix and the contact address, which may be personal. */
-export function normalise(sentence: string): string {
+function normalise(sentence: string): string {
   return cleanText(sentence)
     .replace(/\s*\([^()]*,\s*[A-Za-z]{2}\)\s*$/, "")
     .replace(/(please e-mail ).+?( to make arrangement)/, "$1<address>$2");

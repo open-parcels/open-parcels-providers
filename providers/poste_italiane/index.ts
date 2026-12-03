@@ -22,7 +22,7 @@ import { estimateDay, isPickupSentence, sentenceStatus } from "./status.js";
 /** Poste Italiane's fields are strings; a number in one is not taken as text. */
 const text = (value: unknown): string | null => kitText(value, { numbers: false });
 
-export const CARRIER_ID = "poste_italiane";
+const CARRIER_ID = "poste_italiane";
 const ZONE = "Europe/Rome";
 const HOST = "www.poste.it";
 const API = new URL(`https://${HOST}/online/dovequando/DQ-REST/ricercasemplice`);

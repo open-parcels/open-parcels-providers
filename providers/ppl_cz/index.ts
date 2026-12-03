@@ -52,7 +52,7 @@ const when = (value: unknown): string | null =>
  * website's key (in the shared rules). Not found is a 400 with a specific `detail`; any other 400
  * is a broken request and stops the run.
  */
-export async function lookUp(http: ProviderHttp, code: string): Promise<Json | null> {
+async function lookUp(http: ProviderHttp, code: string): Promise<Json | null> {
   const response = await http.request(
     new URL(`https://${API_HOST}/ecs/ppl/webapi/TrackAndTrace/${encodeURIComponent(code)}`),
     {
@@ -97,11 +97,7 @@ function history(
 
 const RAW_FIELDS = ["phase", "lastEventCode", "lastEventText", "packagesInSet", "isBackToSender"];
 
-export function trackingSnapshot(
-  raw: Json,
-  code: string,
-  report: (key: string) => void,
-): ParcelSnapshot {
+function trackingSnapshot(raw: Json, code: string, report: (key: string) => void): ParcelSnapshot {
   const statusCode = text(raw["phase"]) ?? text(raw["lastEventCode"]);
   const mapped = mapPpl(statusCode);
   if (statusCode !== null && mapped === null) {
@@ -173,7 +169,7 @@ async function events(account: PplAccount, id: string): Promise<Json[]> {
   }
 }
 
-export function accountSnapshot(
+function accountSnapshot(
   raw: Json,
   timeline: readonly Json[],
   report: (key: string) => void,

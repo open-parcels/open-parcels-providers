@@ -41,7 +41,7 @@ export function appHeaders(message: string): { k: string; seed: string; s: strin
 }
 
 /** A fresh 12-character message for one anonymous request. */
-export const anonymousMessage = (): string => randomUUID().replaceAll("-", "").slice(0, 12);
+const anonymousMessage = (): string => randomUUID().replaceAll("-", "").slice(0, 12);
 
 /**
  * The web portal's `K` header: the account's phone number interleaved with random noise, the
@@ -142,7 +142,7 @@ function events(trace: Json): SnapshotEvent[] {
   return newestFirst(result);
 }
 
-export function publicUrl(code: string): string | null {
+function publicUrl(code: string): string | null {
   return rulesTrackingUrl(CARRIER_ID, code);
 }
 

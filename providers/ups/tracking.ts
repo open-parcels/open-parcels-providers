@@ -20,7 +20,7 @@ import { BUDGET_RULES, fetchQueue, loadState, standdownMs, type UpsState } from 
 type Context = ProviderContext<unknown, unknown>;
 
 /** Pasted codes lose spaces and are upper-cased; anything that cannot be a UPS number is skipped. */
-export function normalizeCode(code: string): string {
+function normalizeCode(code: string): string {
   return code.replace(/\s+/g, "").toUpperCase();
 }
 const PLAUSIBLE = /^[A-Z0-9]{8,35}$/;

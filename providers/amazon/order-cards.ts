@@ -127,7 +127,7 @@ function boxTiles(box: string, context: BoxContext, position: number): OrderTile
 }
 
 /** Every order card's header and order lines, in page order; empty without order cards. */
-export function parseOrderCards(
+function parseOrderCards(
   page: string,
   isStatus: (text: string) => boolean,
 ): { tiles: OrderTile[]; orders: OrderHeader[] } {

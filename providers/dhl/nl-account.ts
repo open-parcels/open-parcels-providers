@@ -152,7 +152,7 @@ function trackingUrl(parcel: Json, barcode: string): string | null {
 }
 
 /** One parcel of the account. Returns and sent shipments travel away from the user. */
-export function normalizeNl(deps: Deps, parcel: Json, sent: boolean): ParcelSnapshot | null {
+function normalizeNl(deps: Deps, parcel: Json, sent: boolean): ParcelSnapshot | null {
   const barcode = text(parcel["barcode"]);
   if (barcode === null) {
     return null;

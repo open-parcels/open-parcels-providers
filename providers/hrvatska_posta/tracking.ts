@@ -62,7 +62,7 @@ export const BARCODE_PATTERN = carrierPattern("hrvatska_posta");
 
 export type Report = (kind: string, key: string) => void;
 
-export function publicUrl(barcode: string): string {
+function publicUrl(barcode: string): string {
   return `https://${TRACKING_HOST}/hr/tracking/trackingdata?barcode=${encodeURIComponent(barcode)}`;
 }
 

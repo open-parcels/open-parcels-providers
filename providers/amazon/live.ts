@@ -30,7 +30,7 @@ const LIVE_STATES: Readonly<Record<string, LiveReading["state"]>> = {
   ADDRESS_NOT_FOUND: "ended",
 };
 
-export const liveRefSchema = z.object({
+const liveRefSchema = z.object({
   trackingId: z.string().min(1),
   csrfToken: z.string().min(1).nullable(),
   /** The package page's map callout ("4 stops away") from the last full poll. */

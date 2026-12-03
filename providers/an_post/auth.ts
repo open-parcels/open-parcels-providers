@@ -24,7 +24,7 @@ export interface Credentials {
   readonly password: string;
 }
 
-export interface AnPostSession {
+interface AnPostSession {
   readonly uid: string;
   readonly loginToken: string;
   readonly gmid: string;

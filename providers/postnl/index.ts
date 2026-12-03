@@ -20,7 +20,7 @@ import { CARRIER_ID, shipmentSnapshot } from "./parcel.js";
 const API_HOST = "jouw.postnl.nl";
 const STRINGS = { numbers: false } as const;
 /** At most this many track & trace calls per run; delivered parcels never need one. */
-export const DETAIL_LIMIT = 25;
+const DETAIL_LIMIT = 25;
 
 const SHIPMENTS_QUERY = `query {
   trackedShipments {

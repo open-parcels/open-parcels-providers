@@ -21,7 +21,7 @@ import {
   rulesTrackingUrl,
 } from "../../provider/api.js";
 
-export const CARRIER_ID = "quickpac";
+const CARRIER_ID = "quickpac";
 const ZONE = "Europe/Zurich";
 const HOST = "parcelsearch.quickpac.ch";
 const BASE = `https://${HOST}/api/ParcelSearch`;
@@ -31,7 +31,7 @@ const BARCODE = carrierPattern("quickpac");
  * Quickpac's numeric codes, grouped the way its own tracking page picks an icon. Codes outside
  * these groups (3xxx and 4xxx included) are the page's "info" catch-all and stay unmapped.
  */
-export function codeStatus(code: number | null): ParcelStatus | null {
+function codeStatus(code: number | null): ParcelStatus | null {
   if (code === null) {
     return null;
   }

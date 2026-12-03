@@ -22,7 +22,7 @@ import {
 } from "../../provider/api.js";
 
 const CARRIER_ID = "posta_srbije";
-export const HOST = "api.posta.rs";
+const HOST = "api.posta.rs";
 const PLAUSIBLE = carrierPattern(CARRIER_ID);
 const HISTORY_LIMIT = 20;
 
@@ -71,7 +71,7 @@ function notice(value: unknown): string {
  * notice is an absence. A refusal, an unknown notice, an edge page or an answer about another
  * number stops the run.
  */
-export async function lookUp(http: ProviderHttp, code: string): Promise<Json[] | null> {
+async function lookUp(http: ProviderHttp, code: string): Promise<Json[] | null> {
   const response = await http.request(new URL(`https://${HOST}/paketi`), {
     method: "POST",
     headers: { accept: "application/json", "content-type": "application/json; charset=utf-8" },
@@ -164,7 +164,7 @@ function effectiveCode(event: Json): string | null {
   return code === "UR" && event["Retur"] === "D" ? "UO" : code;
 }
 
-export function toSnapshot(
+function toSnapshot(
   scans: readonly Json[],
   code: string,
   report: (key: string) => void,

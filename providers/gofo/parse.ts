@@ -20,7 +20,7 @@ export const CARRIER_ID = "gofo";
 export const WALL_CLOCK_ZONE = "America/Los_Angeles";
 
 /** Parses a timestamp; with `wallClock`, the stamped offset is dropped and the zone's applies. */
-export function isoTime(value: unknown, wallClock: boolean): string | null {
+function isoTime(value: unknown, wallClock: boolean): string | null {
   if (typeof value !== "string") {
     return null;
   }
@@ -69,7 +69,7 @@ function resolve(
   return { status: fallback, rawStatus: itemStatus ?? code };
 }
 
-export function publicUrl(barcode: string): string | null {
+function publicUrl(barcode: string): string | null {
   return rulesTrackingUrl(CARRIER_ID, barcode);
 }
 

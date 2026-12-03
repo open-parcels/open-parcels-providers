@@ -22,7 +22,7 @@ const SCOPE = "openid profile email offline_access";
 const DEFAULT_LIFETIME_S = 300;
 const MARGIN_MS = 60_000;
 
-export const tokensSchema = z.object({
+const tokensSchema = z.object({
   accessToken: z.string().min(1),
   refreshToken: z.string().min(1).nullable(),
   expiresAt: z.number(),
@@ -73,7 +73,7 @@ function readTokens(answer: TokenAnswer, clock: Clock, previousRefresh: string |
 const errorOf = (answer: TokenAnswer): string | null => text(answer.payload["error"]);
 
 /** Signs in with the password. A rejected password is the only SignInRejectedError here. */
-export async function passwordGrant(
+async function passwordGrant(
   http: ProviderHttp,
   clock: Clock,
   credentials: Credentials,

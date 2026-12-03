@@ -15,12 +15,12 @@ export interface BudgetRules {
 }
 
 /** A budget nobody has spent against yet starts full. */
-export function fullBudget(rules: BudgetRules, now: number): Budget {
+function fullBudget(rules: BudgetRules, now: number): Budget {
   return { tokens: rules.capacity, updatedAt: now };
 }
 
 /** Adds the whole tokens earned since `updatedAt`. */
-export function accrue(budget: Budget, rules: BudgetRules, now: number): Budget {
+function accrue(budget: Budget, rules: BudgetRules, now: number): Budget {
   const elapsed = now - budget.updatedAt;
   if (elapsed < 0) {
     // The clock went backwards: re-anchor rather than bank the skew as credit.
@@ -35,10 +35,6 @@ export function accrue(budget: Budget, rules: BudgetRules, now: number): Budget 
   // Re-anchored when full, so an idle week does not bank a week of credit.
   const updatedAt = tokens >= rules.capacity ? now : budget.updatedAt + earned * rules.refillMs;
   return { tokens, updatedAt };
-}
-
-export function available(budget: Budget, rules: BudgetRules, now: number): number {
-  return Math.floor(accrue(budget, rules, now).tokens);
 }
 
 /**

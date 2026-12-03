@@ -65,8 +65,8 @@ export function loginRejected(html: string, username: string): boolean {
 
 const PREFIX = "ContentPlaceHolder1_";
 const ROW_PREFIX = `${PREFIX}repParcelList_`;
-export const SLOTS = ["Start", "OnTheRoad", "DeliveryDepot", "CarLoad", "Delivered"] as const;
-export type SlotName = (typeof SLOTS)[number];
+const SLOTS = ["Start", "OnTheRoad", "DeliveryDepot", "CarLoad", "Delivered"] as const;
+type SlotName = (typeof SLOTS)[number];
 export const TABS = ["incoming", "sending", "returning"] as const;
 export type Tab = (typeof TABS)[number];
 

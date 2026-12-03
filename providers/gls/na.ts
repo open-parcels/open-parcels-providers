@@ -60,7 +60,7 @@ const sameNumber = (shipment: Json, barcode: string): boolean =>
   text(shipment["trackingNumber"])?.toUpperCase() === barcode.toUpperCase();
 
 /** The newest record for the number: one number can have several (a return and its resend). */
-export function newestUsShipment(raw: Json, barcode: string): Json | null {
+function newestUsShipment(raw: Json, barcode: string): Json | null {
   const matching = asList(raw["shipments"])
     .filter(isObject)
     .filter((shipment) => sameNumber(shipment, barcode));

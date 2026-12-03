@@ -14,7 +14,7 @@ import {
  * hostile or changed challenge can never pin the server.
  */
 export const MAX_NUMBER_CAP = 2_000_000;
-export const DEFAULT_BUDGET_MS = 4_000;
+const DEFAULT_BUDGET_MS = 4_000;
 const CHECK_EVERY = 2_048;
 
 export interface SolveOptions {

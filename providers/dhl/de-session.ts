@@ -67,7 +67,7 @@ export function startSignIn(): { url: string; state: unknown } {
 }
 
 /** Unverified read of a JWT's claims; only used to check that the account claim is present. */
-export function idTokenClaims(idToken: string): Record<string, unknown> | null {
+function idTokenClaims(idToken: string): Record<string, unknown> | null {
   const payload = idToken.split(".")[1];
   if (payload === undefined) {
     return null;

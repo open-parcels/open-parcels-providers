@@ -27,7 +27,7 @@ const ZONE = "Europe/Dublin";
 /** Codes that open a locker or prove delivery; never stored. */
 const WITHHELD = new Set(["deliveryPin", "parcelLockerPin"]);
 
-export function anPostSnapshot(item: Json, report: (key: string) => void): ParcelSnapshot | null {
+function anPostSnapshot(item: Json, report: (key: string) => void): ParcelSnapshot | null {
   const barcode = text(item["trackingNumber"]);
   if (barcode === null) {
     return null;

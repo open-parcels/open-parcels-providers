@@ -56,7 +56,7 @@ function safeRaw(raw: Json): Json {
   };
 }
 
-export async function lookUp(http: ProviderHttp, code: string): Promise<Json | null> {
+async function lookUp(http: ProviderHttp, code: string): Promise<Json | null> {
   const body = await requestJson(
     http,
     new URL(`https://${HOST}/api/CanparAddons/trackByBarcodeV2`),
@@ -95,7 +95,7 @@ function history(raw: Json): SnapshotEvent[] {
   return newestFirst(events);
 }
 
-export function toSnapshot(raw: Json, code: string, report: (c: string) => void): ParcelSnapshot {
+function toSnapshot(raw: Json, code: string, report: (c: string) => void): ParcelSnapshot {
   // Events arrive newest first.
   const newest = asObject(asArray(raw["events"])[0]);
   const eventCode = text(newest["code"]);

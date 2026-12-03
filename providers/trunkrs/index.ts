@@ -39,7 +39,7 @@ type Config = z.infer<typeof configSchema>;
 const secretSchema = z.null();
 type Secret = z.infer<typeof secretSchema>;
 
-export function normalizePostcode(value: string): string {
+function normalizePostcode(value: string): string {
   return value.replace(/\s+/g, "").toUpperCase();
 }
 
@@ -84,7 +84,7 @@ function history(raw: Json): SnapshotEvent[] {
   return events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 
-export function trunkrsSnapshot(
+function trunkrsSnapshot(
   raw: Json,
   barcode: string,
   postcode: string,

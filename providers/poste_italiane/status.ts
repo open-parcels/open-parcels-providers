@@ -13,7 +13,7 @@ export type ParcelStatus = NonNullable<ParcelSnapshot["status"]>;
 const CARRIER_ID = "poste_italiane";
 
 /** Poste sometimes writes "è" as "e'"; both spellings are the same sentence. */
-export function normalise(sentence: string): string {
+function normalise(sentence: string): string {
   return fold(sentence).replace(/\be'(?=\s)/g, "è");
 }
 

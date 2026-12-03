@@ -8,7 +8,7 @@ export const GATEWAY_BATCH = 20;
 
 export const UNIFIED_URL = "https://api-eu.dhl.com/track/shipments";
 
-export const DE_OIDC_ROOT = "https://login.dhl.de/af5f9bb6-27ad-4af4-9445-008e7a5cddb8/login";
+const DE_OIDC_ROOT = "https://login.dhl.de/af5f9bb6-27ad-4af4-9445-008e7a5cddb8/login";
 export const DE_DISCOVERY_URL = `${DE_OIDC_ROOT}/.well-known/openid-configuration`;
 /**
  * The sign-in start has no network access, so the authorization endpoint cannot be discovered

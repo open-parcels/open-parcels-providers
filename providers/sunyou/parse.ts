@@ -22,7 +22,7 @@ function mapCode(code: string | null): ParcelStatus | null {
  * `createTime` is a wall time; each event carries its own `timeZone` offset (`+08:00`). Without
  * one the time is read as UTC rather than dropping the event.
  */
-export function eventTime(event: Json): string | null {
+function eventTime(event: Json): string | null {
   const wall = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/.exec(text(event["createTime"]) ?? "");
   if (wall === null) {
     return null;

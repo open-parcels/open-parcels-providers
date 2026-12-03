@@ -27,7 +27,7 @@ const TRANSPORT_B_LANG: Readonly<Record<string, string>> = {
 };
 const BARCODE_PATTERN = carrierPattern("gofo");
 
-export function countryOf(barcode: string): string | null {
+function countryOf(barcode: string): string | null {
   return BARCODE_PATTERN.exec(barcode)?.[1] ?? null;
 }
 

@@ -98,7 +98,7 @@ function history(raw: Json): SnapshotEvent[] {
   return events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 
-export function uniuniSnapshot(
+function uniuniSnapshot(
   raw: Json,
   barcode: string,
   report: (code: string) => void,

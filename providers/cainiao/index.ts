@@ -25,7 +25,7 @@ const CARRIER_ID = "cainiao";
 const HOST = "global.cainiao.com";
 const PLAUSIBLE = carrierPattern("cainiao");
 /** Codes per request; the endpoint documents no limit, so stay small. */
-export const BATCH_SIZE = 10;
+const BATCH_SIZE = 10;
 
 /** Offset-less times are UTC; numbers are epoch milliseconds. */
 const isoTime = (value: unknown): string | null =>
@@ -73,7 +73,7 @@ function history(raw: Json): SnapshotEvent[] {
 }
 
 /** The status comes from the newest trace's action code, the specific vocabulary. */
-export function toSnapshot(raw: Json, code: string, report: (c: string) => void): ParcelSnapshot {
+function toSnapshot(raw: Json, code: string, report: (c: string) => void): ParcelSnapshot {
   const latest = asObject(raw["latestTrace"]);
   const events = history(raw);
   const latestCode = text(latest["actionCode"]);

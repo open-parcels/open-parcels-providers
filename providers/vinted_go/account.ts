@@ -21,7 +21,7 @@ import {
   type Direction,
 } from "../../provider/api.js";
 
-export const MEMBERS = "https://carrier.vintedgo.com/members";
+const MEMBERS = "https://carrier.vintedgo.com/members";
 
 type Deps = Pick<ProviderContext<unknown, unknown>, "http" | "session" | "reportUnknown">;
 

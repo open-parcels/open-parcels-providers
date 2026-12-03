@@ -1,8 +1,4 @@
-import {
-  type FetchResult,
-  type ParcelSnapshot,
-  type ProviderContext,
-} from "../../provider/api.js";
+import { type FetchResult, type ParcelSnapshot, type ProviderContext } from "../../provider/api.js";
 import { DE_ENRICH_LIMIT } from "./constants.js";
 import { asString, type Json } from "./util.js";
 import { activeElements, fetchEnvelope, isNotFound, needsEnrichment } from "./de-inbox.js";

@@ -11,13 +11,12 @@ import {
 
 export const CARRIER_ID = "gls";
 export const NL_HOST = "apm.gls.nl";
-export const GROUP_HOSTS = ["gls-group.com", "gls-group.eu"] as const;
 
 /** At most this many history entries per parcel, newest kept. */
-export const HISTORY_LIMIT = 20;
+const HISTORY_LIMIT = 20;
 
 export interface GroupCountry {
-  readonly host: (typeof GROUP_HOSTS)[number];
+  readonly host: "gls-group.com" | "gls-group.eu";
   /** The `{ISO2}/{lang}` path segment of the group tracking service. */
   readonly locale: string;
   /** Lookup type tried first on the fallback endpoint; the other one is tried once after. */
@@ -54,7 +53,7 @@ export const GROUP_COUNTRIES: Readonly<Record<string, GroupCountry>> = {
 };
 
 /** Countries with a national route of their own. */
-export const NATIONAL_COUNTRIES = ["NL", "DE", "ES", "PT", "PL", "US", "CA"] as const;
+const NATIONAL_COUNTRIES = ["NL", "DE", "ES", "PT", "PL", "US", "CA"] as const;
 export type NationalCountry = (typeof NATIONAL_COUNTRIES)[number];
 
 export const COUNTRIES = [...NATIONAL_COUNTRIES, ...Object.keys(GROUP_COUNTRIES)] as const;

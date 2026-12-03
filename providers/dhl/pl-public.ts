@@ -18,9 +18,9 @@ import {
 import { solveAltcha } from "./pl-altcha.js";
 
 export const PL_HOST = "mojdhl.pl";
-export const PL_API = `https://${PL_HOST}/api/dhl/public`;
+const PL_API = `https://${PL_HOST}/api/dhl/public`;
 /** The public lookup's validator refuses anything shorter. */
-export const MIN_CODE_LENGTH = 11;
+const MIN_CODE_LENGTH = 11;
 
 export interface PlRequest {
   readonly method?: "GET" | "POST";

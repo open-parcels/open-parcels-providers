@@ -104,7 +104,7 @@ const checkpointSchema = z.object({
 });
 type Checkpoint = z.infer<typeof checkpointSchema>;
 
-export const importInputSchema = z.object({
+const importInputSchema = z.object({
   since_year: z
     .number()
     .int()

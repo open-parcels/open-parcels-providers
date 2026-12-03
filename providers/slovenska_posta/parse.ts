@@ -21,7 +21,7 @@ export const STRINGS = { numbers: false } as const;
 const LOCAL_TIME = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?$/;
 
 /** `localDate` is Slovak local time without an offset; a value with one is trusted. */
-export function localDate(value: unknown): string | null {
+function localDate(value: unknown): string | null {
   const raw = text(value, STRINGS);
   if (raw === null) {
     return null;

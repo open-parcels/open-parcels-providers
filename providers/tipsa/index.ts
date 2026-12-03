@@ -28,7 +28,7 @@ type Status = NonNullable<ParcelSnapshot["status"]>;
  * draws it as a normal step and such parcels go on to be delivered. From the shared table, which
  * also matches wordings followed by an agency, hub, point or reason.
  */
-export function mapWording(value: string | null): Status | null {
+function mapWording(value: string | null): Status | null {
   if (value === null) {
     return null;
   }
@@ -115,7 +115,7 @@ function number(value: string | undefined): number | null {
   return value === undefined || value === "" || Number.isNaN(parsed) ? null : parsed;
 }
 
-export function tipsaSnapshot(
+function tipsaSnapshot(
   page: TipsaPage,
   barcode: string,
   report: (wording: string) => void,

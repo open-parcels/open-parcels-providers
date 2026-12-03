@@ -50,7 +50,7 @@ const DROPPED = new Set(["INACTIVE_DEVICE", "NO_DEVICE_FOUND"]);
 /** The refresh key in the vault always has this many characters. */
 const VAULT_KEY_LENGTH = 44;
 
-export const APP_HEADERS = { "user-agent": POSTI_APP.appUserAgent } as const;
+const APP_HEADERS = { "user-agent": POSTI_APP.appUserAgent } as const;
 const FORM_HEADERS = {
   ...APP_HEADERS,
   "content-type": "application/x-www-form-urlencoded",
@@ -94,7 +94,7 @@ export function proof(device: Device, clock: Clock): Json {
   };
 }
 
-export function openVault(device: Device, vault: string): string {
+function openVault(device: Device, vault: string): string {
   let opened: string;
   try {
     opened = privateDecrypt(
@@ -124,7 +124,7 @@ function bodyOf(response: HttpResponse): Json {
 }
 
 /** The error in a reply, whichever of Posti's shapes it uses. */
-export function errorCode(body: Json): string | null {
+function errorCode(body: Json): string | null {
   const error = body["error"];
   if (isObject(error)) {
     return text(error["message"]) ?? text(error["code"]);

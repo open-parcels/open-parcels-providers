@@ -34,7 +34,7 @@ function escapeXml(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
-export function envelope(barcode: string): string {
+function envelope(barcode: string): string {
   return (
     '<?xml version="1.0" encoding="utf-8"?>' +
     '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>' +
@@ -53,7 +53,7 @@ const RECORD = new RegExp(
 const LEAF = new RegExp(String.raw`<${PREFIX}(\w+)(?:\s[^>]*)?>([^<]*)</${PREFIX}\1>`, "g");
 
 /** The flat records of a SOAP answer in document order; a fault or DTD stops the run. */
-export function parseRecords(body: string): IcsRecord[] {
+function parseRecords(body: string): IcsRecord[] {
   if (/<!DOCTYPE/i.test(body)) {
     throw new UnexpectedResponseError("ICS Courier answered with a DTD.");
   }

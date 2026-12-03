@@ -25,7 +25,7 @@ const HOME_METHODS = new Set(["HOME_DELIVERY", "RETURN_HOME_DELIVERY", "RETURN_S
 
 type Deps = Pick<ProviderContext<unknown, unknown>, "http" | "reportUnknown">;
 
-export function swedenShaped(code: string): boolean {
+function swedenShaped(code: string): boolean {
   return code.length === CODE_LENGTH && /^[A-Z0-9]+$/.test(code);
 }
 

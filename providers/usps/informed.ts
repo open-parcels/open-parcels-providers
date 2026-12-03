@@ -197,7 +197,7 @@ function window(day: string | null, hint: string | null, zone: string) {
   };
 }
 
-export function informedSnapshot(
+function informedSnapshot(
   raw: Json,
   zone: string,
   report: (category: string) => void,

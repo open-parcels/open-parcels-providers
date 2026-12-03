@@ -35,7 +35,7 @@ export interface Reports {
  * shared table (`STATUS_OK` means the parcel arrived: at a pickup point when it has one, else
  * delivered, unless a known code says which). Known values without a status give null.
  */
-export function mapStatus(
+function mapStatus(
   type: string | null,
   code: number | null,
   hasPickupPoint: boolean,
@@ -67,11 +67,7 @@ function readStatus(
   return { type, code };
 }
 
-export function history(
-  events: unknown,
-  hasPickupPoint: boolean,
-  reports: Reports,
-): SnapshotEvent[] {
+function history(events: unknown, hasPickupPoint: boolean, reports: Reports): SnapshotEvent[] {
   const result: SnapshotEvent[] = [];
   for (const event of objects(events)) {
     const at = isoTime(event["timestamp"], ZONE);

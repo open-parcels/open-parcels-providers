@@ -35,7 +35,7 @@ export function shipmentKey(tile: OrderTile): string {
   return tile.packageId === "1" ? shipment : `${shipment}-${tile.packageId}`;
 }
 
-export interface TrackEvent {
+interface TrackEvent {
   readonly dateText: string;
   readonly timeText: string;
   readonly message: string;

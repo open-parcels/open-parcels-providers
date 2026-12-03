@@ -24,7 +24,7 @@ const TIME = { naive: { zone: "Europe/Bucharest" }, epoch: "ms" } as const;
  * The numeric `statusStateId` of an AWB event. Returns, cancellations and failures map to the
  * nearest canonical value; postponements and redirects are still in transit (shared table).
  */
-export function mapCode(code: string | null): ParcelStatus | null {
+function mapCode(code: string | null): ParcelStatus | null {
   return ruleStatus(CARRIER_ID, code);
 }
 

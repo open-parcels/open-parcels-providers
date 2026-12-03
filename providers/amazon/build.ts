@@ -29,13 +29,13 @@ export function readsAsStatus(rules: Rules, text: string): boolean {
 const OWN_FLEET_RE = /^(?:AMZ|AMAZON|AMZL|SWA)/i;
 
 /** `PluginContext.reportUnknown`: keys and codes only, never personal data. */
-export type Reporter = (kind: string, key: string) => void;
+type Reporter = (kind: string, key: string) => void;
 
 /**
  * The carrier a code names, `amazon` for Amazon's own fleet, or null when it is not known.
  * Amazon's carrier codes (DHL_DE, DPD_DE, ROYAL_MAIL) are names or aliases in the registry.
  */
-export function carrierFor(rules: Rules, code: string | null, report: Reporter): string | null {
+function carrierFor(rules: Rules, code: string | null, report: Reporter): string | null {
   if (code === null || OWN_FLEET_RE.test(code)) {
     return AMAZON_ID;
   }

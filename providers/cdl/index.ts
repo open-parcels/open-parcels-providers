@@ -35,7 +35,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
 const COMPLETION = "delivery complete";
 
 /** Upper-cases and gives a ten-digit order number its hyphen back. */
-export function normalizeCode(value: string): string {
+function normalizeCode(value: string): string {
   const code = value.trim().toUpperCase();
   const order = /^(\d{9})(\d)$/.exec(code);
   return order === null ? code : `${order[1]}-${order[2]}`;

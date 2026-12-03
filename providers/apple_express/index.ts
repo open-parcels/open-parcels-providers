@@ -50,7 +50,7 @@ const MONTHS = [
 const SENTENCE_TIME = /^([A-Za-z]+) (\d{1,2}), (\d{4}) (\d{1,2}):(\d{2}) ([AP]M)$/i;
 
 /** Reads the display sentence's time, only after the exact prefix given. */
-export function sentenceTime(value: unknown, prefix: string, zone: string): string | null {
+function sentenceTime(value: unknown, prefix: string, zone: string): string | null {
   const sentence = text(value);
   if (sentence?.startsWith(prefix) !== true) {
     return null;
@@ -96,7 +96,7 @@ async function lookUp(http: ProviderHttp, barcode: string): Promise<Json | null>
   return payload;
 }
 
-export function appleExpressSnapshot(
+function appleExpressSnapshot(
   raw: Json,
   barcode: string,
   zone: string,

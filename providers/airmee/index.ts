@@ -94,11 +94,7 @@ function history(events: readonly Json[]): SnapshotEvent[] {
  * The newest timeline event decides; the display text stands in when the enum is missing. A
  * newest value we cannot map falls back to the newest earlier event that does map.
  */
-export function airmeeSnapshot(
-  raw: Json,
-  token: string,
-  report: (code: string) => void,
-): ParcelSnapshot {
+function airmeeSnapshot(raw: Json, token: string, report: (code: string) => void): ParcelSnapshot {
   const events = timeline(raw);
   const latest = events.at(-1) ?? {};
   const rawStatus = text(latest["courier_status"]) ?? text(raw["courier_status_formatted"]);

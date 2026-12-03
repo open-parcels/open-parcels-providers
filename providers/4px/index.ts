@@ -75,7 +75,7 @@ function history(tracks: readonly unknown[]): SnapshotEvent[] {
   return newestFirst(events);
 }
 
-export function fourPxSnapshot(
+function fourPxSnapshot(
   raw: Json,
   barcode: string,
   report: (code: string) => void,

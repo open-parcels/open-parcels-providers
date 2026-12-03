@@ -13,11 +13,11 @@ import { CARRIER_ID, SIGN_IN_HOST, text, type Market } from "./shared.js";
 
 type Http = ProviderContext<unknown, unknown>["http"];
 
-export const AUTHORIZE_URL = `https://${SIGN_IN_HOST}/oauth2/authorize`;
-export const TOKEN_URL = `https://${SIGN_IN_HOST}/oauth2/token`;
-export const REDIRECT_URI = `https://${SIGN_IN_HOST}/callback`;
+const AUTHORIZE_URL = `https://${SIGN_IN_HOST}/oauth2/authorize`;
+const TOKEN_URL = `https://${SIGN_IN_HOST}/oauth2/token`;
+const REDIRECT_URI = `https://${SIGN_IN_HOST}/callback`;
 /** The public client of InPost's own sign-in (in the shared rules); PKCE, no client secret. */
-export const clientId = (): string => carrierKey(CARRIER_ID, "client_id");
+const clientId = (): string => carrierKey(CARRIER_ID, "client_id");
 
 const signInStateSchema = z.object({
   verifier: z.string(),
@@ -70,7 +70,7 @@ export function startSignIn(market: Market, language?: string): { url: string; s
 }
 
 /** Unverified read of a JWT's claims; only used to check the account's market at sign-in. */
-export function tokenClaims(token: string): Record<string, unknown> | null {
+function tokenClaims(token: string): Record<string, unknown> | null {
   const payload = token.split(".")[1];
   if (payload === undefined) {
     return null;

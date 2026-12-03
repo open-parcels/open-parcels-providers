@@ -200,7 +200,7 @@ function currentStatus(raw: Json): string | null {
   );
 }
 
-export function accountSnapshot(raw: Json, report: (key: string) => void): ParcelSnapshot | null {
+function accountSnapshot(raw: Json, report: (key: string) => void): ParcelSnapshot | null {
   const barcode = text(raw["itemCode"]) ?? text(raw["senderBarcode"]) ?? text(raw["itemId"]);
   if (barcode === null) {
     return null;

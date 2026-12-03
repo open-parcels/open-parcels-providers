@@ -9,7 +9,7 @@ const lookUp = (vocabulary: string, value: string | null): ParcelStatus | null =
 export const DELIVERED_EVENT_CODE = "1466";
 
 /** The parcel-level `status` string; variants like `InTransit-xyz` fall back to their family. */
-export function mapParcelStatus(value: string | null): ParcelStatus | null {
+function mapParcelStatus(value: string | null): ParcelStatus | null {
   return lookUp("status", value);
 }
 

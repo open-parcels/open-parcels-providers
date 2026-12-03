@@ -70,7 +70,7 @@ interface Dated {
   readonly event: Json;
 }
 
-export function boxNowSnapshot(
+function boxNowSnapshot(
   raw: Json,
   barcode: string,
   country: Country,

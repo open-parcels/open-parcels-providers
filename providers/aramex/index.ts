@@ -84,7 +84,7 @@ function etaWindow(value: unknown, zone: string): { from: string | null; to: str
   };
 }
 
-export function aramexSnapshot(
+function aramexSnapshot(
   result: Json,
   barcode: string,
   country: Country,

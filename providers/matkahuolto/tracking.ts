@@ -26,7 +26,7 @@ export const BARCODE_PATTERN = carrierPattern("matkahuolto");
 
 export type Report = (kind: string, key: string) => void;
 
-export function publicUrl(barcode: string): string | null {
+function publicUrl(barcode: string): string | null {
   return rulesTrackingUrl(CARRIER_ID, barcode);
 }
 

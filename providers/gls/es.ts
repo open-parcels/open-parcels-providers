@@ -147,7 +147,7 @@ function pickupPoint(found: Json, scans: readonly Json[]): string | null {
   return text(shop["name"]);
 }
 
-export function esUrl(country: "ES" | "PT", barcode: string, postcode: string): string | null {
+function esUrl(country: "ES" | "PT", barcode: string, postcode: string): string | null {
   return rulesTrackingUrl(CARRIER_ID, barcode, country === "PT" ? "pt" : "es", {
     postcode: compactPostcode(postcode),
   });

@@ -29,7 +29,7 @@ import {
   type Secret,
 } from "./api.js";
 
-export const CARRIER_ID = "17track";
+const CARRIER_ID = "17track";
 
 /** Results are asked again at most this often per number (17TRACK updates every few hours). */
 const RECHECK_MS = 6 * 60 * 60 * 1000;
@@ -87,7 +87,7 @@ function history(info: Json, report: (key: string) => void): SnapshotEvent[] {
 }
 
 /** One accepted gettrackinfo entry as a snapshot, or null while 17TRACK has nothing for it. */
-export function toSnapshot(entry: Json, report: (key: string) => void): ParcelSnapshot | null {
+function toSnapshot(entry: Json, report: (key: string) => void): ParcelSnapshot | null {
   const code = text(entry["number"]);
   const info = isObject(entry["track_info"]) ? entry["track_info"] : null;
   if (code === null || info === null) return null;

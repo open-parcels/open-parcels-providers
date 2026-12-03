@@ -15,9 +15,9 @@ import { ACCOUNT_HOST, CARRIER_ID, TRACKING_HOST } from "./shared.js";
 import { isPlausibleBarcode, lookUp, readForecast, trackingSnapshot } from "./tracking.js";
 
 /** Public lookups run at most this many at a time while an account run adds forecasts. */
-export const FORECAST_CONCURRENCY = 2;
+const FORECAST_CONCURRENCY = 2;
 /** At most this many forecast lookups per account run, newest parcels first in Hermes' order. */
-export const FORECAST_LIMIT = 20;
+const FORECAST_LIMIT = 20;
 
 const configSchema = z.looseObject({
   /** Look account parcels up on the public tracking too, for the delivery window. Default on. */

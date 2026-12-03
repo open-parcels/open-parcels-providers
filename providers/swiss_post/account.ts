@@ -192,7 +192,7 @@ async function overview(
 
 const epochTime = (value: unknown): string | null => isoTime(value, { naive: "utc", epoch: "ms" });
 
-export function accountSnapshot(raw: Json, report: (key: string) => void): ParcelSnapshot | null {
+function accountSnapshot(raw: Json, report: (key: string) => void): ParcelSnapshot | null {
   const barcode = text(raw["mailpieceId"]);
   if (barcode === null || text(raw["mailpieceType"])?.toUpperCase() === "LETTER") {
     return null;
