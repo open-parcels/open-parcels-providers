@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "cainiao",
   "name": "Cainiao",
-  "logo_url": "https://img.alicdn.com/imgextra/i1/O1CN01LVMCKo1JF89bzI5ZG_!!6000000000998-2-tps-150-151.png",
+  "logo_url": "https://img.alicdn.com/imgextra/i1/O1CN01DNHjze257R9xLPXCy_!!6000000007479-55-tps-232-44.svg",
   "countries": ["*"],
   "provides": {
     "connections": ["tracking"],

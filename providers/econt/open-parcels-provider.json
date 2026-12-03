@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "econt",
   "name": "Econt",
-  "logo_url": "https://www.econt.com/safari-pinned-tab.svg",
+  "logo_url": "https://www.econt.com/images/main/econt-logo-bg-white.svg",
   "countries": ["BG"],
   "provides": {
     "connections": ["tracking"],

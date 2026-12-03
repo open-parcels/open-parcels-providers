@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "colisweb",
   "name": "Colisweb",
-  "logo_url": "https://www.colisweb.com/favicon.svg",
+  "logo_url": "https://www.colisweb.com/logos/logo_blue.svg",
   "countries": ["FR"],
   "provides": {
     "connections": ["tracking"],

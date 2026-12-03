@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "oesterreichische_post",
   "name": "Österreichische Post",
-  "logo_url": "https://www.post.at/static/favicon-196x196.png",
+  "logo_url": "https://assets.post.at/-/media/Samples/post_logo/Post_Horn_Mini_positiv_RGB_Neu.png",
   "countries": ["AT"],
   "aliases": ["Austrian Post", "Post.at"],
   "provides": {
