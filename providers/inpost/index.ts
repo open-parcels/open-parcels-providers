@@ -79,7 +79,9 @@ export const inpost = defineCarrier<Config, Secret>({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
+  // Only the account signs in; tracking is keyless (OP-109).
   signIn: pastedRedirect<Config, Secret>({
+    kinds: ["account"],
     start: ({ config }) => Promise.resolve(startSignIn(config.market ?? "PL", config.language)),
     finish: (context, state, pasted) => finishSignIn(context.http, state, pasted),
   }),

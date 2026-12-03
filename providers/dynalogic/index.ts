@@ -179,7 +179,7 @@ async function track(context: ProviderContext<Config, unknown>, barcodes: readon
 export const dynalogic = defineCarrier<Config, unknown>({
   id: CARRIER_ID,
   configSchema,
-  secretSchema: z.unknown(),
+  secretSchema: z.null(),
   signIn: { type: "none" },
   http: {
     limits: { [HOST]: { intervalMs: 5_000, burst: 2 }, "*": { intervalMs: 10_000, burst: 1 } },

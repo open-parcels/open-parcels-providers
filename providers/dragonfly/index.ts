@@ -198,7 +198,7 @@ const LIMIT = { intervalMs: 5_000, burst: 2 };
 export const dragonfly = defineCarrier<Config, unknown>({
   id: CARRIER_ID,
   configSchema,
-  secretSchema: z.unknown(),
+  secretSchema: z.null(),
   signIn: { type: "none" },
   http: {
     limits: {

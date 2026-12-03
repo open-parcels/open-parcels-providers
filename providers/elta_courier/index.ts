@@ -126,7 +126,7 @@ async function track(context: ProviderContext<unknown, unknown>, barcodes: reado
 export const eltaCourier = defineCarrier<unknown, unknown>({
   id: CARRIER_ID,
   configSchema: z.looseObject({}),
-  secretSchema: z.unknown(),
+  secretSchema: z.null(),
   signIn: { type: "none" },
   http: {
     limits: { [HOST]: { intervalMs: 6_000, burst: 2 }, "*": { intervalMs: 10_000, burst: 1 } },

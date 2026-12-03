@@ -139,7 +139,7 @@ export const evri = defineCarrier<Config, unknown>({
   id: CARRIER_ID,
   emailRules: EVRI_EMAIL_RULES,
   configSchema,
-  secretSchema: z.unknown(),
+  secretSchema: z.null(),
   signIn: { type: "none" },
   http: {
     limits: { [HOST]: { intervalMs: 5_000, burst: 2 }, "*": { intervalMs: 10_000, burst: 1 } },
