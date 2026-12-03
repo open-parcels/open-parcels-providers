@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "quickpac",
   "name": "Quickpac",
-  "logo_url": "https://quickpac.ch/favicon.svg",
+  "logo_url": "https://quickpac.ch/dist/quickpac-logo.png",
   "countries": ["CH"],
   "provides": {
     "connections": ["tracking"],

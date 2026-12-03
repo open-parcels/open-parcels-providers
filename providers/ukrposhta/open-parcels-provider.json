@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "ukrposhta",
   "name": "Ukrposhta",
-  "logo_url": "https://www.ukrposhta.ua/favicons/favicon-192x192.png",
+  "logo_url": "https://www.ukrposhta.ua/content/images/site-ua-logo.svg",
   "countries": ["UA"],
   "aliases": ["Ukrainian Post"],
   "provides": {

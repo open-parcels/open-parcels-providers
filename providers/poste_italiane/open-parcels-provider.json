@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "poste_italiane",
   "name": "Poste Italiane",
-  "logo_url": "https://www.poste.it/assets-custom/favicons/android-chrome-512x512.png",
+  "logo_url": "https://www.poste.it/assets-da/core/img/loghi/logo-poste-italiane@2x.png",
   "countries": ["IT"],
   "provides": {
     "connections": ["tracking"],
