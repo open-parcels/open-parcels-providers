@@ -1,0 +1,70 @@
+/* Pošta Srbije. Built by tools/themes.mjs from themes/brand.json. */
+:root {
+  --header: #0c4076;
+  --header-text: #ffffff;
+  --second: #fbba00;
+  --page-text: var(--text);
+  --page-muted: var(--muted);
+  --page-tint: var(--tint);
+  --page-border: var(--panel-border);
+}
+
+.topbar {
+  background: var(--header);
+  margin-bottom: var(--space);
+  color: var(--header-text);
+  --text: var(--header-text);
+  --muted: var(--header-text);
+  --ok: var(--header-text);
+  --warn: var(--header-text);
+  --focus: var(--header-text);
+  --accent-hover: var(--header-text);
+  --tint: color-mix(in srgb, var(--header-text) 9%, transparent);
+  --field: color-mix(in srgb, var(--header-text) 9%, transparent);
+  --panel-border: color-mix(in srgb, var(--header-text) 28%, transparent);
+  --accent-soft: color-mix(in srgb, var(--header-text) 18%, transparent);
+  --accent-line: color-mix(in srgb, var(--header-text) 45%, transparent);
+}
+
+.topbar :is(.nav-menu-list, .header-menu-list, option) {
+  background: var(--panel-solid);
+  color: var(--page-text);
+  --text: var(--page-text);
+  --muted: var(--page-muted);
+  --tint: var(--page-tint);
+  --panel-border: var(--page-border);
+}
+
+.topbar .badge {
+  background: var(--tint);
+  border-color: var(--panel-border);
+  color: var(--header-text);
+}
+
+.brand {
+  background: none;
+  -webkit-text-fill-color: currentcolor;
+  color: var(--header-text);
+}
+
+.topbar { padding-bottom: 0; }
+.nav { align-self: flex-end; padding: 0; background: none; border: none; }
+.nav-item { padding-block: 11px; border-radius: 10px 10px 0 0; }
+.nav-item.active { background: var(--bg); border-color: transparent; color: var(--page-text); }
+
+:is(.card, .glass-panel, .page-header) {
+  backdrop-filter: none;
+  border-color: transparent; box-shadow: var(--shadow-raised);
+}
+
+.page-header {
+  border-bottom: 3px solid var(--second);
+}
+
+:is(h1, h2) {
+  font-weight: 600;
+}
+
+:is(.button, .badge, .segmented, .segmented label, .language-button, select, input[type="search"]) {
+  border-radius: 6px;
+}

@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "17track",
   "name": "17TRACK",
+  "logo_url": "https://res.17track.net/global-v2/imgs/oauth_image/apple_touch_152x152.png",
   "countries": ["*"],
   "aliases": ["17track"],
   "provides": {

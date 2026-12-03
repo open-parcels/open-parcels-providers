@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "evri",
   "name": "Evri",
+  "logo_url": "https://www.evri.com/favicon.ico",
   "countries": ["GB"],
   "aliases": ["Hermes UK"],
   "provides": {

@@ -2,14 +2,14 @@
   "schema": 1,
   "id": "carrier_seur",
   "name": "SEUR",
-  "description": "Colours of SEUR's website, in a light and a dark variant.",
+  "description": "After SEUR's own look, in a light and a dark variant.",
   "variants": {
     "light": {
       "tokens": {
-        "bg": "#ffffff",
-        "glow-1": "rgba(233, 80, 42, 0.14)",
-        "glow-2": "rgba(0, 99, 179, 0.12)",
-        "panel": "rgba(255, 255, 255, 0.86)",
+        "bg": "#deebf5",
+        "glow-1": "rgba(0, 99, 179, 0.2)",
+        "glow-2": "rgba(233, 80, 42, 0.14)",
+        "panel": "rgba(255, 255, 255, 0.94)",
         "panel-solid": "#ffffff",
         "panel-border": "rgba(64, 65, 66, 0.13)",
         "tint": "rgba(64, 65, 66, 0.05)",
@@ -31,9 +31,9 @@
         "focus": "#b93413",
         "danger": "#b91c1c",
         "ok": "#166534",
-        "warn": "#c2410c",
+        "warn": "#b23c0b",
         "yellow": "#854d0e",
-        "info": "#0e7490",
+        "info": "#0d6f8a",
         "purple": "#7e22ce",
         "violet": "#7c3aed",
         "rose": "#be123c",
@@ -56,11 +56,11 @@
     },
     "dark": {
       "tokens": {
-        "bg": "#0b1622",
-        "glow-1": "rgba(233, 80, 42, 0.16)",
-        "glow-2": "rgba(0, 99, 179, 0.14)",
-        "panel": "rgba(21, 36, 52, 0.82)",
-        "panel-solid": "#152434",
+        "bg": "#091929",
+        "glow-1": "rgba(0, 99, 179, 0.22)",
+        "glow-2": "rgba(233, 80, 42, 0.18)",
+        "panel": "rgba(18, 38, 59, 0.94)",
+        "panel-solid": "#12263b",
         "panel-border": "rgba(255, 255, 255, 0.11)",
         "tint": "rgba(255, 255, 255, 0.05)",
         "tint-strong": "rgba(255, 255, 255, 0.1)",
@@ -105,7 +105,8 @@
       }
     }
   },
-  "font": "PlutoSans, \"Segoe UI\", Arial, Helvetica, sans-serif",
+  "font": "PlutoSans, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
   "radius": "2px",
-  "space": "18px"
+  "space": "18px",
+  "css": "theme.css"
 }

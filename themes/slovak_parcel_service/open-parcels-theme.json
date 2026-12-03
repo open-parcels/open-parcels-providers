@@ -2,14 +2,14 @@
   "schema": 1,
   "id": "carrier_slovak_parcel_service",
   "name": "SPS",
-  "description": "Colours of SPS's website, in a light and a dark variant.",
+  "description": "After SPS's own look, in a light and a dark variant.",
   "variants": {
     "light": {
       "tokens": {
-        "bg": "#f8f9fa",
-        "glow-1": "rgba(245, 130, 32, 0.14)",
-        "glow-2": "rgba(67, 81, 90, 0.12)",
-        "panel": "rgba(255, 255, 255, 0.86)",
+        "bg": "#feefe2",
+        "glow-1": "rgba(245, 130, 32, 0.2)",
+        "glow-2": "rgba(67, 81, 90, 0.14)",
+        "panel": "rgba(255, 255, 255, 0.94)",
         "panel-solid": "#ffffff",
         "panel-border": "rgba(33, 33, 33, 0.13)",
         "tint": "rgba(33, 33, 33, 0.05)",
@@ -25,10 +25,10 @@
         "accent": "#f58220",
         "accent-text": "#212121",
         "monogram-text": "#212121",
-        "accent-hover": "#b05b0b",
+        "accent-hover": "#a9570b",
         "accent-soft": "rgba(245, 130, 32, 0.12)",
         "accent-line": "rgba(245, 130, 32, 0.32)",
-        "focus": "#e26f0b",
+        "focus": "#d0660a",
         "danger": "#b91c1c",
         "ok": "#166534",
         "warn": "#c2410c",
@@ -38,8 +38,8 @@
         "violet": "#7c3aed",
         "rose": "#be123c",
         "map-filter": "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)",
-        "map-route": "#f58220",
-        "map-route-reached": "#43515a",
+        "map-route": "#43515a",
+        "map-route-reached": "#f58220",
         "map-marker-shadow": "rgba(0, 0, 0, 0.6)",
         "map-home": "#10b981",
         "map-parcel": "#818cf8",
@@ -56,11 +56,11 @@
     },
     "dark": {
       "tokens": {
-        "bg": "#14181b",
-        "glow-1": "rgba(245, 130, 32, 0.16)",
-        "glow-2": "rgba(67, 81, 90, 0.14)",
-        "panel": "rgba(32, 38, 42, 0.82)",
-        "panel-solid": "#20262a",
+        "bg": "#301e12",
+        "glow-1": "rgba(245, 130, 32, 0.22)",
+        "glow-2": "rgba(67, 81, 90, 0.18)",
+        "panel": "rgba(67, 44, 30, 0.94)",
+        "panel-solid": "#432c1e",
         "panel-border": "rgba(255, 255, 255, 0.11)",
         "tint": "rgba(255, 255, 255, 0.05)",
         "tint-strong": "rgba(255, 255, 255, 0.1)",
@@ -88,8 +88,8 @@
         "violet": "#a78bfa",
         "rose": "#fb7185",
         "map-filter": "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)",
-        "map-route": "#f58220",
-        "map-route-reached": "#43515a",
+        "map-route": "#43515a",
+        "map-route-reached": "#f58220",
         "map-marker-shadow": "rgba(0, 0, 0, 0.6)",
         "map-home": "#10b981",
         "map-parcel": "#818cf8",
@@ -105,7 +105,8 @@
       }
     }
   },
-  "font": "PostSans, Montserrat, \"Segoe UI\", Arial, sans-serif",
-  "radius": "12px",
-  "space": "20px"
+  "font": "PostSans, Nunito, \"Varela Round\", \"Arial Rounded MT Bold\", ui-rounded, sans-serif",
+  "radius": "8px",
+  "space": "20px",
+  "css": "theme.css"
 }

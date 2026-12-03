@@ -2,14 +2,14 @@
   "schema": 1,
   "id": "carrier_postnord",
   "name": "PostNord",
-  "description": "Colours of PostNord's website, in a light and a dark variant.",
+  "description": "After PostNord's own look, in a light and a dark variant.",
   "variants": {
     "light": {
       "tokens": {
-        "bg": "#ffffff",
-        "glow-1": "rgba(0, 93, 146, 0.14)",
-        "glow-2": "rgba(0, 160, 214, 0.12)",
-        "panel": "rgba(255, 255, 255, 0.86)",
+        "bg": "#deeaf1",
+        "glow-1": "rgba(13, 35, 75, 0.2)",
+        "glow-2": "rgba(0, 160, 214, 0.14)",
+        "panel": "rgba(255, 255, 255, 0.94)",
         "panel-solid": "#ffffff",
         "panel-border": "rgba(30, 30, 30, 0.13)",
         "tint": "rgba(30, 30, 30, 0.05)",
@@ -31,15 +31,15 @@
         "focus": "#00466e",
         "danger": "#b91c1c",
         "ok": "#166534",
-        "warn": "#c2410c",
+        "warn": "#b23c0b",
         "yellow": "#854d0e",
-        "info": "#0e7490",
+        "info": "#0d6f8a",
         "purple": "#7e22ce",
         "violet": "#7c3aed",
         "rose": "#be123c",
         "map-filter": "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)",
-        "map-route": "#005d92",
-        "map-route-reached": "#00a0d6",
+        "map-route": "#00a0d6",
+        "map-route-reached": "#0d234b",
         "map-marker-shadow": "rgba(0, 0, 0, 0.6)",
         "map-home": "#10b981",
         "map-parcel": "#818cf8",
@@ -56,11 +56,11 @@
     },
     "dark": {
       "tokens": {
-        "bg": "#0a1a36",
-        "glow-1": "rgba(0, 93, 146, 0.16)",
-        "glow-2": "rgba(0, 160, 214, 0.14)",
-        "panel": "rgba(19, 38, 74, 0.82)",
-        "panel-solid": "#13264a",
+        "bg": "#091824",
+        "glow-1": "rgba(13, 35, 75, 0.22)",
+        "glow-2": "rgba(0, 160, 214, 0.18)",
+        "panel": "rgba(18, 37, 52, 0.94)",
+        "panel-solid": "#122534",
         "panel-border": "rgba(255, 255, 255, 0.11)",
         "tint": "rgba(255, 255, 255, 0.05)",
         "tint-strong": "rgba(255, 255, 255, 0.1)",
@@ -89,7 +89,7 @@
         "rose": "#fb7185",
         "map-filter": "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)",
         "map-route": "#00a0d6",
-        "map-route-reached": "#00a0d6",
+        "map-route-reached": "#0d234b",
         "map-marker-shadow": "rgba(0, 0, 0, 0.6)",
         "map-home": "#10b981",
         "map-parcel": "#818cf8",
@@ -105,7 +105,8 @@
       }
     }
   },
-  "font": "\"PostNord Sans\", \"Segoe UI\", Arial, sans-serif",
-  "radius": "20px",
-  "space": "20px"
+  "font": "\"PostNord Sans\", Nunito, \"Varela Round\", \"Arial Rounded MT Bold\", ui-rounded, sans-serif",
+  "radius": "18px",
+  "space": "20px",
+  "css": "theme.css"
 }

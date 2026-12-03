@@ -2,14 +2,14 @@
   "schema": 1,
   "id": "carrier_quickpac",
   "name": "Quickpac",
-  "description": "Colours of Quickpac's website, in a light and a dark variant.",
+  "description": "After Quickpac's own look, in a light and a dark variant.",
   "variants": {
     "light": {
       "tokens": {
-        "bg": "#ffffff",
-        "glow-1": "rgba(52, 160, 46, 0.14)",
-        "glow-2": "rgba(24, 104, 125, 0.12)",
-        "panel": "rgba(255, 255, 255, 0.86)",
+        "bg": "#e5f3e4",
+        "glow-1": "rgba(52, 160, 46, 0.2)",
+        "glow-2": "rgba(24, 104, 125, 0.14)",
+        "panel": "rgba(255, 255, 255, 0.94)",
         "panel-solid": "#ffffff",
         "panel-border": "rgba(55, 65, 81, 0.13)",
         "tint": "rgba(55, 65, 81, 0.05)",
@@ -31,15 +31,15 @@
         "focus": "#24681f",
         "danger": "#b91c1c",
         "ok": "#166534",
-        "warn": "#c2410c",
+        "warn": "#ba3e0c",
         "yellow": "#854d0e",
         "info": "#0e7490",
         "purple": "#7e22ce",
         "violet": "#7c3aed",
         "rose": "#be123c",
         "map-filter": "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)",
-        "map-route": "#34a02e",
-        "map-route-reached": "#18687d",
+        "map-route": "#18687d",
+        "map-route-reached": "#34a02e",
         "map-marker-shadow": "rgba(0, 0, 0, 0.6)",
         "map-home": "#10b981",
         "map-parcel": "#818cf8",
@@ -56,11 +56,11 @@
     },
     "dark": {
       "tokens": {
-        "bg": "#0f170e",
-        "glow-1": "rgba(52, 160, 46, 0.16)",
-        "glow-2": "rgba(24, 104, 125, 0.14)",
-        "panel": "rgba(26, 38, 25, 0.82)",
-        "panel-solid": "#1a2619",
+        "bg": "#122314",
+        "glow-1": "rgba(52, 160, 46, 0.22)",
+        "glow-2": "rgba(24, 104, 125, 0.18)",
+        "panel": "rgba(29, 50, 32, 0.94)",
+        "panel-solid": "#1d3220",
         "panel-border": "rgba(255, 255, 255, 0.11)",
         "tint": "rgba(255, 255, 255, 0.05)",
         "tint-strong": "rgba(255, 255, 255, 0.1)",
@@ -88,8 +88,8 @@
         "violet": "#a78bfa",
         "rose": "#fb7185",
         "map-filter": "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)",
-        "map-route": "#34a02e",
-        "map-route-reached": "#18687d",
+        "map-route": "#18687d",
+        "map-route-reached": "#34a02e",
         "map-marker-shadow": "rgba(0, 0, 0, 0.6)",
         "map-home": "#10b981",
         "map-parcel": "#818cf8",
@@ -105,7 +105,8 @@
       }
     }
   },
-  "font": "futura-pt, Futura, \"Century Gothic\", \"Segoe UI\", sans-serif",
-  "radius": "0px",
-  "space": "18px"
+  "font": "futura-pt, Montserrat, \"Century Gothic\", Futura, \"Trebuchet MS\", sans-serif",
+  "radius": "2px",
+  "space": "18px",
+  "css": "theme.css"
 }

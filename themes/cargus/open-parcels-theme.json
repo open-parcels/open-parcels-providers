@@ -2,14 +2,14 @@
   "schema": 1,
   "id": "carrier_cargus",
   "name": "Cargus",
-  "description": "Colours of Cargus's website, in a light and a dark variant.",
+  "description": "After Cargus's own look, in a light and a dark variant.",
   "variants": {
     "light": {
       "tokens": {
-        "bg": "#ffffff",
-        "glow-1": "rgba(246, 129, 33, 0.14)",
-        "glow-2": "rgba(22, 23, 23, 0.12)",
-        "panel": "rgba(255, 255, 255, 0.86)",
+        "bg": "#feefe2",
+        "glow-1": "rgba(246, 129, 33, 0.2)",
+        "glow-2": "rgba(22, 23, 23, 0.14)",
+        "panel": "rgba(255, 255, 255, 0.94)",
         "panel-solid": "#ffffff",
         "panel-border": "rgba(22, 23, 23, 0.13)",
         "tint": "rgba(22, 23, 23, 0.05)",
@@ -25,10 +25,10 @@
         "accent": "#f68121",
         "accent-text": "#161717",
         "monogram-text": "#161717",
-        "accent-hover": "#be5a08",
+        "accent-hover": "#a74f07",
         "accent-soft": "rgba(246, 129, 33, 0.12)",
         "accent-line": "rgba(246, 129, 33, 0.32)",
-        "focus": "#ea6f0a",
+        "focus": "#d76609",
         "danger": "#b91c1c",
         "ok": "#166534",
         "warn": "#c2410c",
@@ -38,8 +38,8 @@
         "violet": "#7c3aed",
         "rose": "#be123c",
         "map-filter": "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)",
-        "map-route": "#f68121",
-        "map-route-reached": "#161717",
+        "map-route": "#161717",
+        "map-route-reached": "#f68121",
         "map-marker-shadow": "rgba(0, 0, 0, 0.6)",
         "map-home": "#10b981",
         "map-parcel": "#818cf8",
@@ -56,11 +56,11 @@
     },
     "dark": {
       "tokens": {
-        "bg": "#141414",
-        "glow-1": "rgba(246, 129, 33, 0.16)",
-        "glow-2": "rgba(22, 23, 23, 0.14)",
-        "panel": "rgba(32, 32, 32, 0.82)",
-        "panel-solid": "#202020",
+        "bg": "#311e12",
+        "glow-1": "rgba(246, 129, 33, 0.22)",
+        "glow-2": "rgba(22, 23, 23, 0.18)",
+        "panel": "rgba(68, 44, 30, 0.94)",
+        "panel-solid": "#442c1e",
         "panel-border": "rgba(255, 255, 255, 0.11)",
         "tint": "rgba(255, 255, 255, 0.05)",
         "tint-strong": "rgba(255, 255, 255, 0.1)",
@@ -88,8 +88,8 @@
         "violet": "#a78bfa",
         "rose": "#fb7185",
         "map-filter": "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)",
-        "map-route": "#f68121",
-        "map-route-reached": "#161717",
+        "map-route": "#161717",
+        "map-route-reached": "#f68121",
         "map-marker-shadow": "rgba(0, 0, 0, 0.6)",
         "map-home": "#10b981",
         "map-parcel": "#818cf8",
@@ -105,7 +105,8 @@
       }
     }
   },
-  "font": "Montserrat, \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+  "font": "Montserrat, \"Century Gothic\", Futura, \"Trebuchet MS\", sans-serif",
   "radius": "8px",
-  "space": "20px"
+  "space": "20px",
+  "css": "theme.css"
 }

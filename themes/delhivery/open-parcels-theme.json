@@ -2,14 +2,14 @@
   "schema": 1,
   "id": "carrier_delhivery",
   "name": "Delhivery",
-  "description": "Colours of Delhivery's website, in a light and a dark variant.",
+  "description": "After Delhivery's own look, in a light and a dark variant.",
   "variants": {
     "light": {
       "tokens": {
-        "bg": "#ffffff",
-        "glow-1": "rgba(255, 49, 49, 0.14)",
-        "glow-2": "rgba(16, 18, 24, 0.12)",
-        "panel": "rgba(255, 255, 255, 0.86)",
+        "bg": "#ffe4e4",
+        "glow-1": "rgba(16, 18, 24, 0.2)",
+        "glow-2": "rgba(255, 49, 49, 0.14)",
+        "panel": "rgba(255, 255, 255, 0.94)",
         "panel-solid": "#ffffff",
         "panel-border": "rgba(39, 39, 42, 0.13)",
         "tint": "rgba(39, 39, 42, 0.05)",
@@ -31,9 +31,9 @@
         "focus": "#2d3140",
         "danger": "#b91c1c",
         "ok": "#166534",
-        "warn": "#c2410c",
+        "warn": "#ba3e0c",
         "yellow": "#854d0e",
-        "info": "#0e7490",
+        "info": "#0d6f8a",
         "purple": "#7e22ce",
         "violet": "#7c3aed",
         "rose": "#be123c",
@@ -56,11 +56,11 @@
     },
     "dark": {
       "tokens": {
-        "bg": "#0b0c10",
-        "glow-1": "rgba(255, 49, 49, 0.16)",
-        "glow-2": "rgba(16, 18, 24, 0.14)",
-        "panel": "rgba(23, 25, 32, 0.82)",
-        "panel-solid": "#171920",
+        "bg": "#321114",
+        "glow-1": "rgba(16, 18, 24, 0.22)",
+        "glow-2": "rgba(255, 49, 49, 0.18)",
+        "panel": "rgba(69, 28, 33, 0.94)",
+        "panel-solid": "#451c21",
         "panel-border": "rgba(255, 255, 255, 0.11)",
         "tint": "rgba(255, 255, 255, 0.05)",
         "tint-strong": "rgba(255, 255, 255, 0.1)",
@@ -75,7 +75,7 @@
         "accent": "#ff3131",
         "accent-text": "#101218",
         "monogram-text": "#101218",
-        "accent-hover": "#ff5050",
+        "accent-hover": "#ff5757",
         "accent-soft": "rgba(255, 49, 49, 0.18)",
         "accent-line": "rgba(255, 49, 49, 0.32)",
         "focus": "#ff7878",
@@ -105,7 +105,8 @@
       }
     }
   },
-  "font": "\"IBM Plex Sans\", Archivo, \"Segoe UI\", system-ui, Roboto, Arial, sans-serif",
-  "radius": "4px",
-  "space": "20px"
+  "font": "\"IBM Plex Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+  "radius": "8px",
+  "space": "20px",
+  "css": "theme.css"
 }

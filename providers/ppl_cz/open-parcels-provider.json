@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "ppl_cz",
   "name": "PPL CZ",
+  "logo_url": "https://webcontent.ppl.cz/ppl-rtm/assets/favicon_03ef1859f6.ico",
   "countries": ["CZ"],
   "provides": {
     "connections": ["account", "tracking"],

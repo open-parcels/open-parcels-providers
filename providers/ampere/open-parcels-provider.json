@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "ampere",
   "name": "Ampère",
+  "logo_url": "https://framerusercontent.com/images/uFNBIOh7gNsbWdQus9tcEk2q29s.png",
   "countries": ["NL"],
   "provides": {
     "connections": ["account"],

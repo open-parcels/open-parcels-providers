@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "slovenska_posta",
   "name": "Slovenská pošta",
+  "logo_url": "https://www.posta.sk/favicon.svg",
   "countries": ["SK"],
   "aliases": ["Slovak Post"],
   "provides": {

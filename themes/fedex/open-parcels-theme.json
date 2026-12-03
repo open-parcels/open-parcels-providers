@@ -2,14 +2,14 @@
   "schema": 1,
   "id": "carrier_fedex",
   "name": "FedEx",
-  "description": "Colours of FedEx's website, in a light and a dark variant.",
+  "description": "After FedEx's own look, in a light and a dark variant.",
   "variants": {
     "light": {
       "tokens": {
-        "bg": "#ffffff",
-        "glow-1": "rgba(77, 20, 140, 0.14)",
-        "glow-2": "rgba(255, 98, 0, 0.12)",
-        "panel": "rgba(255, 255, 255, 0.86)",
+        "bg": "#e8e0f0",
+        "glow-1": "rgba(77, 20, 140, 0.2)",
+        "glow-2": "rgba(255, 98, 0, 0.14)",
+        "panel": "rgba(255, 255, 255, 0.94)",
         "panel-solid": "#ffffff",
         "panel-border": "rgba(51, 51, 51, 0.13)",
         "tint": "rgba(51, 51, 51, 0.05)",
@@ -31,15 +31,15 @@
         "focus": "#3c106d",
         "danger": "#b91c1c",
         "ok": "#166534",
-        "warn": "#c2410c",
+        "warn": "#b23c0b",
         "yellow": "#854d0e",
-        "info": "#0e7490",
+        "info": "#0d6b84",
         "purple": "#7e22ce",
-        "violet": "#7c3aed",
+        "violet": "#7738e4",
         "rose": "#be123c",
         "map-filter": "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)",
-        "map-route": "#4d148c",
-        "map-route-reached": "#ff6200",
+        "map-route": "#ff6200",
+        "map-route-reached": "#4d148c",
         "map-marker-shadow": "rgba(0, 0, 0, 0.6)",
         "map-home": "#10b981",
         "map-parcel": "#818cf8",
@@ -56,11 +56,11 @@
     },
     "dark": {
       "tokens": {
-        "bg": "#130c1d",
-        "glow-1": "rgba(77, 20, 140, 0.16)",
-        "glow-2": "rgba(255, 98, 0, 0.14)",
-        "panel": "rgba(33, 22, 47, 0.82)",
-        "panel-solid": "#21162f",
+        "bg": "#160c23",
+        "glow-1": "rgba(77, 20, 140, 0.22)",
+        "glow-2": "rgba(255, 98, 0, 0.18)",
+        "panel": "rgba(34, 22, 51, 0.94)",
+        "panel-solid": "#221633",
         "panel-border": "rgba(255, 255, 255, 0.11)",
         "tint": "rgba(255, 255, 255, 0.05)",
         "tint-strong": "rgba(255, 255, 255, 0.1)",
@@ -89,7 +89,7 @@
         "rose": "#fb7185",
         "map-filter": "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)",
         "map-route": "#ff6200",
-        "map-route-reached": "#ff6200",
+        "map-route-reached": "#4d148c",
         "map-marker-shadow": "rgba(0, 0, 0, 0.6)",
         "map-home": "#10b981",
         "map-parcel": "#818cf8",
@@ -105,7 +105,8 @@
       }
     }
   },
-  "font": "FedExSans, \"Segoe UI\", Arial, sans-serif",
-  "radius": "4px",
-  "space": "20px"
+  "font": "FedExSans, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+  "radius": "2px",
+  "space": "20px",
+  "css": "theme.css"
 }
