@@ -11,9 +11,9 @@ import {
   localDay,
   epoch,
   rulesStatus,
-} from "../../../provider/api.js";
-import { BERLIN, germanTrackingUrl } from "../constants.js";
-import { asObject, asString, type Json } from "../util.js";
+} from "../../provider/api.js";
+import { BERLIN, germanTrackingUrl } from "./constants.js";
+import { asObject, asString, type Json } from "./util.js";
 
 type Deps = Pick<ProviderContext<unknown, unknown>, "reportUnknown">;
 

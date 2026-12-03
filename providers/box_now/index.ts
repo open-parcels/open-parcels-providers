@@ -8,6 +8,7 @@ import {
   isoTime,
   newestFirst,
   readObject,
+  requiredList,
   ruleStatus,
   snapshot,
   text,
@@ -40,7 +41,7 @@ const stateStatus = (state: string): ParcelStatus | null =>
   ruleStatus(CARRIER_ID, `state:${state}`);
 const eventStatus = (type: string): ParcelStatus | null => ruleStatus(CARRIER_ID, `event:${type}`);
 
-/** One request per code. No matching parcel shows as a missing or empty `data` list. */
+/** One request per code. No matching parcel shows as an empty `data` list (seen 2026-12-03). */
 async function lookUp(http: ProviderHttp, country: Country, barcode: string): Promise<Json | null> {
   const response = await http.request(new URL(`https://${apiHost(country)}/api/v1/parcels:track`), {
     method: "POST",
@@ -50,7 +51,11 @@ async function lookUp(http: ProviderHttp, country: Country, barcode: string): Pr
   if (response.status < 200 || response.status >= 300) {
     throw new TransientError(`BOX NOW tracking answered HTTP ${response.status}.`);
   }
-  const first = asArray(readObject(response, "BOX NOW tracking")["data"])[0];
+  const first = requiredList(
+    readObject(response, "BOX NOW tracking"),
+    "data",
+    "BOX NOW tracking",
+  )[0];
   if (first === undefined) {
     return null;
   }

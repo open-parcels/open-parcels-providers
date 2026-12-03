@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { MAX_NUMBER_CAP, solveAltcha } from "../../../src/carriers/dhl/pl/altcha.js";
+import { MAX_NUMBER_CAP, solveAltcha } from "../../../src/carriers/dhl/pl-altcha.js";
 import { dhl } from "../../../src/carriers/dhl/index.js";
 import { serializeJar, CookieJar } from "../../../src/provider/cookies.js";
 import {

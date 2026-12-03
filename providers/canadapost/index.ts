@@ -54,6 +54,9 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
 }
 
 /** The account lists PINs only; each one's detail comes from the public tracking. */
+/** At most this many detail calls per run; the rest keep what is stored. */
+const DETAIL_LIMIT = 25;
+
 async function fetchAccount(context: ProviderContext<Config, Secret>) {
   if (context.secret === null) {
     throw new SignInRejectedError("The Canada Post account needs a username and password.");
@@ -68,12 +71,14 @@ async function fetchAccount(context: ProviderContext<Config, Secret>) {
   const report = unknownReporter(context, "status_code", { once: false });
   const opts = options(context.config);
   const snapshots: ParcelSnapshot[] = [];
+  let details = 0;
   for (const item of items) {
     const pin = text(item["trackId"]) ?? "";
     if (!PLAUSIBLE.test(pin)) {
       continue;
     }
-    const detail = await lookUp(context.http, pin);
+    const detail = details < DETAIL_LIMIT ? await lookUp(context.http, pin) : null;
+    details += 1;
     snapshots.push(
       detail === null
         ? snapshot({

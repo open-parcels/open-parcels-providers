@@ -76,7 +76,8 @@ export async function lookUp(
     run.fetched = true;
     return freshToken(http);
   };
-  let token = storedToken(session) ?? (await fetch());
+  const stored = storedToken(session);
+  let token = stored ?? (await fetch());
   let response = await ask(http, barcode, token);
   if ((response.status === 401 || response.status === 403) && !run.fetched) {
     token = await fetch();
@@ -86,7 +87,7 @@ export async function lookUp(
     await session.save(null);
     throw new RateLimitedError("ACS Courier refused a fresh lookup token.", REFUSED_PAUSE_SECONDS);
   }
-  await session.save({ token });
+  if (token !== stored) await session.save({ token });
   const isJson = (response.headers.get("content-type") ?? "").toLowerCase().includes("json");
   if (response.status === 404 && isJson) {
     return null;

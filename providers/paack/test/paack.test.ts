@@ -59,15 +59,24 @@ describe("Paack public tracking", () => {
     expect(calls[0]?.url.searchParams.get("postal_code")).toBe(POSTCODE);
   });
 
-  it("treats a redirect, a 404 and an error page as not found", async () => {
+  it("treats the redirect to the search form and an error page as not found", async () => {
     const { fetchImpl } = scripted([
-      raw("", 302, { ...JSON_TYPE, location: "/error" }),
-      raw("", 404, JSON_TYPE),
+      raw("", 302, { ...JSON_TYPE, location: "/tracking?tracking_number=0&err=true" }),
       html("<html>Order not found</html>"),
     ]);
     const { base } = fakeContext(paack, fetchImpl);
-    const result = await plugin.track(base, config, null, [CODE, CODE, CODE]);
+    const result = await plugin.track(base, config, null, [CODE, CODE]);
     expect(result.snapshots).toEqual([]);
+  });
+
+  it("reads any other redirect or a blocked request as a failure (OP-088)", async () => {
+    for (const answer of [
+      raw("", 302, { ...JSON_TYPE, location: "/maintenance" }),
+      raw("", 403, JSON_TYPE),
+    ]) {
+      const { base } = fakeContext(paack, scripted([answer]).fetchImpl);
+      await expect(plugin.track(base, config, null, [CODE])).rejects.toBeInstanceOf(TransientError);
+    }
   });
 
   it("reports a source without any usable postcode as a settings problem (OP-087)", async () => {

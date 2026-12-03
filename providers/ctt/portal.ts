@@ -29,7 +29,6 @@ const SCRIPT_MAX_BYTES = 6 * 1024 * 1024;
 
 interface PortalState {
   moduleVersion: string | null;
-  script: string | null;
   apiVersions: Map<string, string>;
   cookie: string | null;
   csrf: string | null;
@@ -38,7 +37,6 @@ interface PortalState {
 /** Shared by every connection; it holds nothing personal, only the anonymous session and versions. */
 const state: PortalState = {
   moduleVersion: null,
-  script: null,
   apiVersions: new Map(),
   cookie: null,
   csrf: null,
@@ -47,7 +45,6 @@ const state: PortalState = {
 /** Forgets everything; tests start from a clean slate. */
 export function resetPortal(): void {
   state.moduleVersion = null;
-  state.script = null;
   state.apiVersions.clear();
   state.cookie = null;
   state.csrf = null;
@@ -71,23 +68,20 @@ async function moduleVersion(http: ProviderHttp): Promise<string> {
 }
 
 async function screenScript(http: ProviderHttp, version: string): Promise<string> {
-  if (state.script === null) {
-    const manifest = await http.request(new URL(`${BASE}/moduleservices/moduleinfo?${version}`));
-    ok(manifest, "manifest");
-    const urlVersions = asObject(
-      asObject(asObject(readJson(manifest, "CTT manifest"))["manifest"])["urlVersions"],
-    );
-    const token = text(urlVersions[SCRIPT_PATH]);
-    if (token === null) {
-      throw new UnexpectedResponseError("CTT manifest does not list the tracking screen.");
-    }
-    const script = await http.request(new URL(`https://${PORTAL_HOST}${SCRIPT_PATH}?${token}`), {
-      maxBytes: SCRIPT_MAX_BYTES,
-    });
-    ok(script, "screen script");
-    state.script = script.body;
+  const manifest = await http.request(new URL(`${BASE}/moduleservices/moduleinfo?${version}`));
+  ok(manifest, "manifest");
+  const urlVersions = asObject(
+    asObject(asObject(readJson(manifest, "CTT manifest"))["manifest"])["urlVersions"],
+  );
+  const token = text(urlVersions[SCRIPT_PATH]);
+  if (token === null) {
+    throw new UnexpectedResponseError("CTT manifest does not list the tracking screen.");
   }
-  return state.script;
+  const script = await http.request(new URL(`https://${PORTAL_HOST}${SCRIPT_PATH}?${token}`), {
+    maxBytes: SCRIPT_MAX_BYTES,
+  });
+  ok(script, "screen script");
+  return script.body;
 }
 
 async function apiVersion(http: ProviderHttp, action: string): Promise<string> {
@@ -96,15 +90,18 @@ async function apiVersion(http: ProviderHttp, action: string): Promise<string> {
     return cached;
   }
   const script = await screenScript(http, await moduleVersion(http));
-  const escaped = action.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = new RegExp(
-    `callDataAction\\(\\s*"${escaped}"\\s*,\\s*"[^"]*"\\s*,\\s*"([^"]+)"`,
-  ).exec(script);
-  if (match?.[1] === undefined) {
+  // Every version is read at once, so the script (megabytes) is not kept.
+  for (const match of script.matchAll(
+    /callDataAction\(\s*"([^"]+)"\s*,\s*"[^"]*"\s*,\s*"([^"]+)"/g,
+  )) {
+    const [, name = "", version = ""] = match;
+    if (!state.apiVersions.has(name)) state.apiVersions.set(name, version);
+  }
+  const version = state.apiVersions.get(action);
+  if (version === undefined) {
     throw new UnexpectedResponseError(`CTT screen script has no version for ${action}.`);
   }
-  state.apiVersions.set(action, match[1]);
-  return match[1];
+  return version;
 }
 
 /** Takes the anonymous session cookie and its CSRF token from a 403. False when there is none. */
@@ -175,8 +172,7 @@ async function callAction(
       throw new UnexpectedResponseError("CTT still reports stale versions after a refresh.");
     }
     state.moduleVersion = null;
-    state.script = null;
-    state.apiVersions.delete(action);
+    state.apiVersions.clear();
     return callAction(http, action, variables, { ...retries, version: false });
   }
   return payload;

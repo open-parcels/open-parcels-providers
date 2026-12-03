@@ -14,8 +14,8 @@ import {
   type Json,
   type ParcelSnapshot,
   type ProviderHttp,
-} from "../../../provider/api.js";
-import { solveAltcha } from "./altcha.js";
+} from "../../provider/api.js";
+import { solveAltcha } from "./pl-altcha.js";
 
 export const PL_HOST = "mojdhl.pl";
 export const PL_API = `https://${PL_HOST}/api/dhl/public`;

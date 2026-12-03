@@ -17,6 +17,7 @@ import {
   isObject,
   isoTime,
   objects,
+  parseJsonBody,
   readJson,
   text,
   type Json,
@@ -44,14 +45,18 @@ export function normalizePostcode(value: string): string {
 
 /**
  * The parcel number and postcode are sent as HTTP Basic credentials; together they name one
- * parcel. A refused pair is "no such parcel" for a tracking connection, never a sign-in problem.
+ * parcel. A refused pair (401 as JSON, seen 2026-12-03) is "no such parcel" for a tracking
+ * connection, never a sign-in problem; a 403 comes from the firewall in front and is a failure.
  */
 async function lookUp(http: ProviderHttp, barcode: string, postcode: string): Promise<Json | null> {
   const pair = Buffer.from(`${barcode}:${postcode}`).toString("base64");
   const response = await http.request(new URL(`https://${API_HOST}/v2/tracing/details`), {
     headers: { accept: "application/json", authorization: `Basic ${pair}` },
   });
-  if (response.status === 401 || response.status === 403 || response.status === 404) {
+  if (response.status === 404) {
+    return null;
+  }
+  if (response.status === 401 && isObject(parseJsonBody(response.body))) {
     return null;
   }
   expectStatus(response, "Trunkrs", 200);

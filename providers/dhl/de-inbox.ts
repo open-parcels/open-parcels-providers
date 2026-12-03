@@ -6,10 +6,10 @@ import {
   type ProviderContext,
   objects,
   parseJsonBody,
-} from "../../../provider/api.js";
-import { DE_COOKIE_NAME, DE_TRACKING_HEADERS, DE_TRACKING_URL } from "../constants.js";
-import { asObject, asString, type Json } from "../util.js";
-import type { DeSession } from "./session.js";
+} from "../../provider/api.js";
+import { DE_COOKIE_NAME, DE_TRACKING_HEADERS, DE_TRACKING_URL } from "./constants.js";
+import { asObject, asString, type Json } from "./util.js";
+import type { DeSession } from "./de-session.js";
 
 type Deps = Pick<ProviderContext<unknown, unknown>, "http">;
 

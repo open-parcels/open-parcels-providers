@@ -5,6 +5,7 @@ import {
   expectStatus,
   isObject,
   newestFirst,
+  parseJsonBody,
   readJson,
   snapshot,
   UnexpectedResponseError,
@@ -25,7 +26,7 @@ export function isPlausibleBarcode(barcode: string): boolean {
 
 /**
  * Looks one code up on the public tracking endpoint. Returns null when Hermes does not know it
- * (404), considers it malformed (400) or answers with an empty list; all of these are normal.
+ * (404), considers it malformed (400 as JSON) or answers with an empty list; all of these are normal.
  */
 export async function lookUp(http: ProviderHttp, barcode: string): Promise<Json | null> {
   const url = new URL(
@@ -34,7 +35,8 @@ export async function lookUp(http: ProviderHttp, barcode: string): Promise<Json 
   const response = await http.request(url, {
     headers: { accept: "application/json", "x-language": "de" },
   });
-  if (response.status === 400 || response.status === 404) {
+  const malformed = response.status === 400 && isObject(parseJsonBody(response.body));
+  if (malformed || response.status === 404) {
     return null;
   }
   expectStatus(response, "Hermes tracking", 200);

@@ -82,6 +82,9 @@ describe("DHL regional back ends", () => {
     expect(parcel?.status).toBeNull();
     expect(world.unknown).toContain("status_code:iberia:QQ");
 
+    world.routes = [gatewayMiss, on("shipment-detail", json({}, 403))];
+    await expect(world.track([IBERIA], { regions: ["ES"] }, null)).rejects.toThrow("HTTP 403");
+
     world.routes = [gatewayMiss, on("shipment-detail", html("<html>challenge</html>"))];
     await expect(world.track([IBERIA], { regions: ["ES"] }, null)).rejects.toBeInstanceOf(
       UnexpectedResponseError,

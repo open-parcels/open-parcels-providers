@@ -7,6 +7,7 @@ import {
   joinParts,
   num,
   parseJsonBody,
+  requiredList,
   snapshot,
   TransientError,
   UnexpectedResponseError,
@@ -105,6 +106,7 @@ export async function lookUpUs(http: ProviderHttp, barcode: string): Promise<Jso
   if (!isObject(body)) {
     throw new UnexpectedResponseError("GLS US answered without a JSON object.");
   }
+  requiredList(body, "shipments", "GLS US");
   return newestUsShipment(body, barcode);
 }
 
@@ -169,8 +171,8 @@ function caShipment(body: Json | null, barcode: string): Json | null {
 }
 
 /**
- * The Canadian lookup: the postcode route first (richer), the number-only route when GLS refuses
- * the postcode route for this code. Server errors never fall back.
+ * The Canadian lookup: the postcode route first (richer), the number-only route when that one
+ * answers 404 for this code. Any other refusal is a failure.
  */
 export async function lookUpCa(
   http: ProviderHttp,
@@ -186,7 +188,7 @@ export async function lookUpCa(
   if (detailed.status === 200) {
     return caShipment(detailed.body, barcode);
   }
-  if (![401, 403, 404].includes(detailed.status)) {
+  if (detailed.status !== 404) {
     throw new TransientError(`GLS Canada answered HTTP ${detailed.status}.`);
   }
   const basic = await getJson(http, new URL(`https://${CA_HOST}/api/tracking/${code}`), {

@@ -42,7 +42,7 @@ export async function fetchIberia(deps: Deps, code: string): Promise<Json | null
   const response = await deps.http.request(url, {
     headers: { accept: "application/json", "accept-language": "en-US" },
   });
-  if ([204, 404, 409].includes(response.status)) {
+  if (response.status === 204 || response.status === 409) {
     return null;
   }
   if (response.status !== 200) {

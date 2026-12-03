@@ -29,7 +29,8 @@ export function isPlausible(barcode: string, postalCode: string): boolean {
 
 /**
  * Looks one code up. Paack keys the lookup on code and delivery postcode; an unknown pair is
- * answered with a redirect to an error page (or 404), which means "not found".
+ * sent back to the search form with `err=true` (seen 2026-12-03), which means "not found"; any other
+ * redirect is a failure.
  */
 export async function lookUp(
   http: ProviderHttp,
@@ -43,7 +44,8 @@ export async function lookUp(
     redirect: "manual",
     headers: { accept: "text/html" },
   });
-  if ((response.status >= 300 && response.status < 400) || response.status === 404) {
+  const target = response.headers.get("location") ?? "";
+  if (response.status === 302 && /[?&]err=true(?:&|$)/.test(target)) {
     return null;
   }
   if (response.status !== 200) {

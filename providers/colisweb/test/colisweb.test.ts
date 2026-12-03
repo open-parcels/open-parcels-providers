@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { colisweb } from "../../../src/carriers/colisweb/index.js";
-import { UnexpectedResponseError } from "../../../src/provider/errors.js";
+import { TransientError, UnexpectedResponseError } from "../../../src/provider/errors.js";
 import { json, onFragment, World } from "../harness.js";
 
 // Made-up codes and values only.
@@ -41,6 +41,12 @@ describe("Colisweb tracking", () => {
     const world = new World(colisweb);
     world.routes = [onFragment("/api/search", json({}, 404))];
     expect((await world.track([CODE], {}, null)).snapshots).toEqual([]);
+  });
+
+  it("reads a blocked request as a failure, never as not found (OP-088)", async () => {
+    const world = new World(colisweb);
+    world.routes = [onFragment("/api/search", json({}, 403))];
+    await expect(world.track([CODE], {}, null)).rejects.toBeInstanceOf(TransientError);
   });
 
   it("reports an unknown step and falls back to the milestones", async () => {

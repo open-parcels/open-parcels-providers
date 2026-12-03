@@ -86,6 +86,12 @@ describe("BOX NOW tracking", () => {
     const odd = new World(boxNow);
     odd.routes = [on(GR, json({ data: ["x"] }))];
     await expect(odd.track([CODE])).rejects.toBeInstanceOf(UnexpectedResponseError);
+    const changed = new World(boxNow);
+    changed.routes = [on(GR, json({}))];
+    await expect(changed.track([CODE])).rejects.toBeInstanceOf(UnexpectedResponseError);
+    const blocked = new World(boxNow);
+    blocked.routes = [on(GR, json({}, 403))];
+    await expect(blocked.track([CODE])).rejects.toBeInstanceOf(TransientError);
     const offline = new World(boxNow);
     offline.routes = [on(GR, new Error("offline"))];
     await expect(offline.track([CODE])).rejects.toBeInstanceOf(TransientError);

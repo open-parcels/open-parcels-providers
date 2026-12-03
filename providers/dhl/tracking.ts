@@ -2,7 +2,7 @@ import type { FetchResult, Json, ParcelSnapshot, ProviderContext } from "../../p
 import { fetchGateway, normalizeGateway } from "./gateway.js";
 import { fetchIberia, iberiaShaped, normalizeIberia } from "./iberia.js";
 import { mergeAnswers, type Answer } from "./merge.js";
-import { lookUpPublic, publicSnapshot } from "./pl/public.js";
+import { lookUpPublic, publicSnapshot } from "./pl-public.js";
 import { fetchSweden, normalizeSweden } from "./sweden.js";
 import { fetchUnified, normalizeUnified } from "./unified.js";
 

@@ -37,6 +37,8 @@ function storedToken(value: unknown): Token | null {
 export class UspsClient {
   /** One renewal per run (a client lives for one run), never one per tracked code. */
   #renewed = false;
+  /** Read from the session once per run. */
+  #token: Token | null;
 
   constructor(
     private readonly http: ProviderHttp,
@@ -44,10 +46,12 @@ export class UspsClient {
     private readonly credentials: Credentials,
     private readonly now: () => number,
     private readonly logger: ProviderLogger,
-  ) {}
+  ) {
+    this.#token = storedToken(session.load());
+  }
 
-  async #token(force: boolean): Promise<string> {
-    const cached = storedToken(this.session.load());
+  async #accessToken(force: boolean): Promise<string> {
+    const cached = this.#token;
     if (!force && cached !== null && this.now() < cached.expiresAt) {
       return cached.accessToken;
     }
@@ -77,6 +81,7 @@ export class UspsClient {
     }
     const lifetime = typeof payload["expires_in"] === "number" ? payload["expires_in"] : 0;
     const token: Token = { accessToken, expiresAt: this.now() + Math.max(0, lifetime - 60) * 1000 };
+    this.#token = token;
     await this.session.save(token);
     this.logger.debug({}, "USPS issued a new access token.");
     return accessToken;
@@ -87,7 +92,7 @@ export class UspsClient {
     const url = new URL(`https://${API_HOST}/tracking/v3/tracking/${encodeURIComponent(barcode)}`);
     url.searchParams.set("expand", "DETAIL");
     for (const force of [false, true]) {
-      const token = await this.#token(force);
+      const token = await this.#accessToken(force);
       const response = await this.http.request(url, {
         headers: { accept: "application/json", authorization: `Bearer ${token}` },
       });

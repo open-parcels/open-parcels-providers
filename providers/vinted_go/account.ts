@@ -202,6 +202,9 @@ const DIRECTION: Readonly<Record<string, Direction>> = {
   sender: "sending",
 };
 
+/** At most this many detail calls per run; the rest keep what is stored. */
+const DETAIL_LIMIT = 25;
+
 /** Everything the account lists, sent and received. Finished shipments skip the timeline call. */
 export async function fetchVintedAccount(
   deps: Deps,
@@ -214,6 +217,7 @@ export async function fetchVintedAccount(
     deps.reportUnknown("group", group);
   };
   let complete = true;
+  let details = 0;
   for (const shipment of await shipments(deps, session)) {
     const code = text(shipment["tracking_code"]);
     const contact = text(shipment["contact_type"]) ?? "";
@@ -227,7 +231,9 @@ export async function fetchVintedAccount(
       continue;
     }
     const finished = text(shipment["status_group"]) === "completed";
-    const events = finished ? null : await timeline.lookUp(deps.http, code);
+    const wantEvents = !finished && details < DETAIL_LIMIT;
+    details += wantEvents ? 1 : 0;
+    const events = wantEvents ? await timeline.lookUp(deps.http, code) : null;
     const base =
       events === null
         ? snapshot({

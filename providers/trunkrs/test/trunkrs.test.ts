@@ -90,10 +90,16 @@ describe("Trunkrs tracking", () => {
   });
 
   it("treats a refused number and postcode pair as not found", async () => {
-    const { fetchImpl } = network({ [DETAILS]: [raw("", 401)] });
+    const { fetchImpl } = network({ [DETAILS]: [json({ message: "Unauthorized" }, 401)] });
     const { base } = fakeContext(trunkrs, fetchImpl);
     const result = await plugin.track(base, config, null, [CODE]);
     expect(result).toEqual({ snapshots: [], complete: true });
+  });
+
+  it("reads a blocked request as a failure, never as not found (OP-088)", async () => {
+    const { fetchImpl } = network({ [DETAILS]: [raw("<html>blocked</html>", 403)] });
+    const { base } = fakeContext(trunkrs, fetchImpl);
+    await expect(plugin.track(base, config, null, [CODE])).rejects.toBeInstanceOf(TransientError);
   });
 
   it("reports an unknown state and keeps the raw value", async () => {

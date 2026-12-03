@@ -7,7 +7,7 @@ import {
   type ProviderContext,
   num,
   parseJsonBody,
-} from "../../../provider/api.js";
+} from "../../provider/api.js";
 import {
   DE_ACCOUNT_CLAIM,
   DE_AUTHORIZE_URL,
@@ -19,8 +19,8 @@ import {
   DE_TOKEN_HEADERS,
   DE_TOKEN_LIFETIME_MS,
   DE_TOKEN_MARGIN_MS,
-} from "../constants.js";
-import { asObject, asString } from "../util.js";
+} from "./constants.js";
+import { asObject, asString } from "./util.js";
 
 type Http = ProviderContext<unknown, unknown>["http"];
 

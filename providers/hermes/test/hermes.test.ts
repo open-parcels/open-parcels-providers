@@ -143,6 +143,12 @@ describe("Hermes public tracking", () => {
     expect(calls).toHaveLength(3);
   });
 
+  it("reads a blocked request as a failure, never as not found (OP-088)", async () => {
+    const { fetchImpl } = fakeHermes({ [search(ACTIVE)]: [{ status: 403, body: {} }] });
+    const { base } = context(fetchImpl);
+    await expect(plugin.track(base, {}, null, [ACTIVE])).rejects.toBeInstanceOf(TransientError);
+  });
+
   it("keeps delivered right from the attribute block while a new code is unmapped", async () => {
     const { fetchImpl } = fakeHermes({
       [search(DELIVERED)]: [

@@ -81,6 +81,9 @@ function window(
   };
 }
 
+/** At most this many detail calls per run; the rest keep what is stored. */
+const DETAIL_LIMIT = 25;
+
 async function fetchAccount(context: ProviderContext<Config, Secret>) {
   if (context.secret === null) {
     throw new SignInRejectedError("The MyCargus account needs an e-mail address and password.");
@@ -103,11 +106,12 @@ async function fetchAccount(context: ProviderContext<Config, Secret>) {
   try {
     const inbox = await account.inbox();
     complete = inbox.complete;
-    for (const row of inbox.rows) {
+    for (const [index, row] of inbox.rows.entries()) {
       const awb = awbOf(row) ?? "";
       const summary = SUMMARY_KEYS.map((key) => text(row[key])).find((value) => value !== null);
       // The inbox only lists the AWBs; status and history come from the same trace as tracking.
-      const trace = (await shortTrace(context.http, awb)) ?? {
+      const found = index < DETAIL_LIMIT ? await shortTrace(context.http, awb) : null;
+      const trace = found ?? {
         awbBarcode: awb,
         statusMessage: summary ?? null,
         events: [],

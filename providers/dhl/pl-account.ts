@@ -20,8 +20,8 @@ import {
   type ParcelSnapshot,
   type ProviderContext,
   type SignInScope,
-} from "../../../provider/api.js";
-import { captcha, PL_HOST, plCall, plStatus } from "./public.js";
+} from "../../provider/api.js";
+import { captcha, PL_HOST, plCall, plStatus } from "./pl-public.js";
 
 /** How this service shows in the account's device list; DHL binds the session to it. */
 const DEVICE_NAME = "open-parcels";

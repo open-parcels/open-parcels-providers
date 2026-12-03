@@ -2,12 +2,12 @@ import {
   type FetchResult,
   type ParcelSnapshot,
   type ProviderContext,
-} from "../../../provider/api.js";
-import { DE_ENRICH_LIMIT } from "../constants.js";
-import { asString, type Json } from "../util.js";
-import { activeElements, fetchEnvelope, isNotFound, needsEnrichment } from "./inbox.js";
-import { normalizeDe } from "./normalize.js";
-import { DeSession } from "./session.js";
+} from "../../provider/api.js";
+import { DE_ENRICH_LIMIT } from "./constants.js";
+import { asString, type Json } from "./util.js";
+import { activeElements, fetchEnvelope, isNotFound, needsEnrichment } from "./de-inbox.js";
+import { normalizeDe } from "./de-normalize.js";
+import { DeSession } from "./de-session.js";
 
 type Deps = Pick<ProviderContext<unknown, unknown>, "http" | "clock" | "session" | "reportUnknown">;
 

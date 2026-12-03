@@ -17,9 +17,9 @@ import {
   type ParcelSnapshot,
   type ProviderContext,
   type ProviderHttp,
-} from "../../../provider/api.js";
-import { dutchTrackingUrl } from "../constants.js";
-import { mapEvent } from "../gateway.js";
+} from "../../provider/api.js";
+import { dutchTrackingUrl } from "./constants.js";
+import { mapEvent } from "./gateway.js";
 
 export const NL_HOST = "my.dhlecommerce.nl";
 const LOGIN_URL = `https://${NL_HOST}/api/user/login`;

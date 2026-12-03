@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { defineCarrier, pastedRedirect, SignInRejectedError } from "../../provider/api.js";
-import { fetchDeAccount } from "./de/account.js";
+import { fetchDeAccount } from "./de-account.js";
 import { DHL_EMAIL_RULES } from "./email-rules.js";
-import { finishSignIn, startSignIn } from "./de/session.js";
+import { finishSignIn, startSignIn } from "./de-session.js";
 import { IBERIA_HOST } from "./iberia.js";
-import { fetchNlAccount, NL_HOST, nlSignIn } from "./nl/account.js";
-import { fetchPlAccount, plSignIn } from "./pl/account.js";
-import { PL_HOST } from "./pl/public.js";
+import { fetchNlAccount, NL_HOST, nlSignIn } from "./nl-account.js";
+import { fetchPlAccount, plSignIn } from "./pl-account.js";
+import { PL_HOST } from "./pl-public.js";
 import { SWEDEN_HOST } from "./sweden.js";
 import { trackCodes } from "./tracking.js";
 

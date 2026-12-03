@@ -5,7 +5,7 @@ import {
   text,
   TransientError,
   UnexpectedResponseError,
-} from "../../../provider/api.js";
+} from "../../provider/api.js";
 
 /**
  * Mój DHL guards its public calls with an Altcha challenge: a proof of work any client is meant

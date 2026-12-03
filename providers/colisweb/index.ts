@@ -38,12 +38,13 @@ const MILESTONES: readonly (readonly [string, ParcelStatus | null])[] = [
   "deliveredDate",
 ].map((field) => [field, ruleStatus(CARRIER_ID, `milestone:${field}`)] as const);
 
+/** 400 is the API's own "this is no such number"; any other refusal is a failure. */
 async function lookUp(http: ProviderHttp, code: string): Promise<Json | null> {
   const body = await requestJson(http, new URL(`https://${HOST}/api/search`), "Colisweb tracking", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ value: code }),
-    notFound: [400, 404, 422],
+    notFound: [400, 404],
   });
   if (body === null) {
     return null;

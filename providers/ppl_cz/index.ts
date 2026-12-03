@@ -211,6 +211,9 @@ export function accountSnapshot(
   });
 }
 
+/** At most this many detail calls per run; the rest keep what is stored. */
+const DETAIL_LIMIT = 25;
+
 async function fetchAccount(context: ProviderContext<Config, Secret | null>) {
   const secret = context.secret;
   if (secret === null) {
@@ -230,9 +233,9 @@ async function fetchAccount(context: ProviderContext<Config, Secret | null>) {
     // Paging is not documented: a list that says it holds more is not everything.
     let complete = !mayHaveMorePages(envelope, items.length);
     const snapshots: ParcelSnapshot[] = [];
-    for (const raw of items.filter(isObject)) {
+    for (const [index, raw] of items.filter(isObject).entries()) {
       const id = text(raw["id"]);
-      const timeline = id === null ? [] : await events(account, id);
+      const timeline = id === null || index >= DETAIL_LIMIT ? [] : await events(account, id);
       const parcel = accountSnapshot(raw, timeline, report);
       if (parcel === null) {
         complete = false;

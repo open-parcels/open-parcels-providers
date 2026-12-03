@@ -111,8 +111,11 @@ export async function idToken(
   store: SessionStore,
   credentials: Credentials,
 ): Promise<{ token: string; uid: string }> {
-  let session = stored(store) ?? (await signIn(http, credentials));
-  await store.save(session);
+  let session = stored(store);
+  if (session === null) {
+    session = await signIn(http, credentials);
+    await store.save(session);
+  }
   let answer = await shortToken(http, session);
   if (answer["errorCode"] === SESSION_EXPIRED) {
     session = await signIn(http, credentials);

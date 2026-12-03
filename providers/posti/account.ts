@@ -112,6 +112,9 @@ async function page(
   return { hits: objects(found["hits"]), pages: num(found["totalPages"], { strings: false }) ?? 1 };
 }
 
+/** More pages than this is not an account's list. */
+const MAX_PAGES = 25;
+
 async function allPages(deps: Deps, tokens: Tokens): Promise<Json[] | "refused"> {
   const hits: Json[] = [];
   for (let number = 1, pages = 1; number <= pages; number += 1) {
@@ -121,6 +124,9 @@ async function allPages(deps: Deps, tokens: Tokens): Promise<Json[] | "refused">
     }
     hits.push(...result.hits);
     pages = result.pages;
+    if (pages > MAX_PAGES) {
+      throw new UnexpectedResponseError(`Posti's account lists ${String(pages)} pages.`);
+    }
   }
   return hits;
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   carrierPattern,
+  ConnectionResetError,
   snapshot,
   TransientError,
   UnexpectedResponseError,
@@ -159,10 +160,7 @@ export async function trackDe(
       })
       .catch((error: unknown) => {
         // A reset connection is DPD's bot protection, not an outage; say so in the connection.
-        if (
-          error instanceof TransientError &&
-          /\((ECONNRESET|UND_ERR_SOCKET|EPIPE)\)/u.test(error.message)
-        ) {
+        if (error instanceof ConnectionResetError) {
           throw new TransientError(
             "DPD's public tracking is blocked by DPD's bot protection (the connection was reset). " +
               "Switch public tracking off for this source, or follow the parcels with a myDPD account.",
