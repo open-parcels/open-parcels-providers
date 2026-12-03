@@ -1,0 +1,17 @@
+# Paack theme
+
+Theme `carrier_paack` for Open Parcels: the look of Paack's website, light and dark. No logos, images or bundled fonts.
+
+## Sources
+
+- Based on a LibreWolf screenshot of https://www.paack.co/ on 2026-12-02.
+- Full style brief: [STYLE.md](STYLE.md).
+- Brand colours used: accent `#46a2db`, second colour `#0a253c` (glow and reached map route), page background `#f4f5f6`.
+- Corners: `4px` radius, after the site's buttons and cards.
+- Font: system stack `"Fira Sans", "Segoe UI", Roboto, Arial, sans-serif`; the site's own font is not bundled (licence does not clearly allow redistribution, or it is already a common system font).
+
+## Derived values
+
+- Light: accent `#46a2db` with `#0a253c` labels, page `#f4f5f6`, text `#141414`.
+- Dark: accent `#46a2db` with `#0a253c` labels, page `#061624`, text `#f3f5f6`.
+- Text, muted, link and focus colours were shifted in lightness only as far as the WCAG AA checks of the theme loader require.
