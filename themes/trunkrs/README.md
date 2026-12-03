@@ -4,15 +4,14 @@ Theme `carrier_trunkrs` for Open Parcels: the look of Trunkrs's website, light a
 
 ## Sources
 
-- Site: https://trunkrs.nl/ (homepage HTML fetched once on 2026-12-02).
-- Desktop screenshot (1366x900, headless Chromium) of https://trunkrs.nl/ taken 2026-12-02; kept outside the repository.
-- What was taken from it: dark purple headings and button, bright green button, purple photo frame.
-- Brand colours used: accent `#2ee07e`, second colour `#220c4a` (glow and reached map route), page background `#ffffff`.
-- Corners: `6px` radius, after the site's buttons and cards.
-- Font: system stack `"Montserrat", "Poppins", "Segoe UI", system-ui, Arial, sans-serif`; the site's own font is not bundled (licence does not clearly allow redistribution, or it is already a common system font).
+- Based on a LibreWolf screenshot of https://trunkrs.nl/ taken on 2026-12-03 (`shots/trunkrs.png`, kept outside this folder).
+- Full style brief: [STYLE.md](STYLE.md).
+- Brand colours used: accent `#2ce27e`, second colour `#8664ff` (glow and reached map route), page background `#ffffff`.
+- Corners: `8px` radius, after the site's buttons and cards.
+- Font: system stack `"Red Hat Text", "Segoe UI", Roboto, Arial, sans-serif`; the site's own font is not bundled (licence does not clearly allow redistribution, or it is already a common system font).
 
 ## Derived values
 
-- Light: accent `#2ee07e` with `#112219` labels, page `#f9fefb`, text `#112219`.
-- Dark: accent `#2ee07e` with `#000000` labels, page `#0d1c14`, text `#f3f6f5`.
-- Text, muted, link and status colours were shifted in lightness only as far as the WCAG AA checks of the theme loader require.
+- Light: accent `#2ce27e` with `#220c4a` labels, page `#ffffff`, text `#220c4a`.
+- Dark: accent `#2ce27e` with `#220c4a` labels, page `#120624`, text `#f4f7fc`.
+- Text, muted, link, status and focus colours were shifted in lightness only as far as the server's WCAG AA contrast check requires.

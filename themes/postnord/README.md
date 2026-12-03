@@ -4,15 +4,14 @@ Theme `carrier_postnord` for Open Parcels: the look of PostNord's website, light
 
 ## Sources
 
-- Site: https://www.postnord.com/ (homepage HTML fetched once on 2026-12-02).
-- Desktop screenshot (1366x900, headless Chromium) of https://www.postnord.com/ taken 2026-12-02; kept outside the repository.
-- What was taken from it: navy header, light blue logo, dark blue pill buttons.
+- Based on a LibreWolf screenshot of https://www.postnord.com/ taken on 2026-12-03 (`shots/postnord.png`, kept outside this folder).
+- Full style brief: [STYLE.md](STYLE.md).
 - Brand colours used: accent `#005d92`, second colour `#00a0d6` (glow and reached map route), page background `#ffffff`.
 - Corners: `20px` radius, after the site's buttons and cards.
-- Font: system stack `system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`; the site's own font is not bundled (licence does not clearly allow redistribution, or it is already a common system font).
+- Font: system stack `"PostNord Sans", "Segoe UI", Arial, sans-serif`; the site's own font is not bundled (licence does not clearly allow redistribution, or it is already a common system font).
 
 ## Derived values
 
-- Light: accent `#005d92` with `#ffffff` labels, page `#f7fafc`, text `#111c22`.
-- Dark: accent `#005d92` with `#ffffff` labels, page `#0d161c`, text `#f3f5f6`.
-- Text, muted, link and status colours were shifted in lightness only as far as the WCAG AA checks of the theme loader require.
+- Light: accent `#005d92` with `#ffffff` labels, page `#ffffff`, text `#1e1e1e`.
+- Dark: accent `#00a0d6` with `#111111` labels, page `#0a1a36`, text `#f2f2f2`.
+- Text, muted, link, status and focus colours were shifted in lightness only as far as the server's WCAG AA contrast check requires.

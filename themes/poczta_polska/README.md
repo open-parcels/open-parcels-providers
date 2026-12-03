@@ -4,15 +4,14 @@ Theme `carrier_poczta_polska` for Open Parcels: the look of Poczta Polska's webs
 
 ## Sources
 
-- Site: https://www.poczta-polska.pl/ (homepage HTML fetched once on 2026-12-02).
-- Desktop screenshot (1366x900, headless Chromium) of https://www.poczta-polska.pl/ taken 2026-12-02; kept outside the repository.
-- What was taken from it: red header, red pill buttons, grey panels, bold headings.
-- Brand colours used: accent `#d4141f`, second colour `#ffcc00` (glow and reached map route), page background `#ffffff`.
+- Based on a LibreWolf screenshot of https://www.poczta-polska.pl/ taken on 2026-12-03 (`shots/poczta_polska.png`, kept outside this folder).
+- Full style brief: [STYLE.md](STYLE.md).
+- Brand colours used: accent `#c43c2b`, second colour `#050049` (glow and reached map route), page background `#ffffff`.
 - Corners: `24px` radius, after the site's buttons and cards.
-- Font: system stack `"Montserrat", "Poppins", "Segoe UI", system-ui, Arial, sans-serif`; the site's own font is not bundled (licence does not clearly allow redistribution, or it is already a common system font).
+- Font: system stack `"Atkinson Hyperlegible", "Segoe UI", Verdana, Arial, sans-serif`; the site's own font is not bundled (licence does not clearly allow redistribution, or it is already a common system font).
 
 ## Derived values
 
-- Light: accent `#d4141f` with `#ffffff` labels, page `#fef8f8`, text `#221112`.
-- Dark: accent `#d4141f` with `#ffffff` labels, page `#1c0d0e`, text `#f6f3f3`.
-- Text, muted, link and status colours were shifted in lightness only as far as the WCAG AA checks of the theme loader require.
+- Light: accent `#c43c2b` with `#ffffff` labels, page `#ffffff`, text `#050049`.
+- Dark: accent `#c43c2b` with `#ffffff` labels, page `#0b0a1f`, text `#f4f4f7`.
+- Text, muted, link, status and focus colours were shifted in lightness only as far as the server's WCAG AA contrast check requires.

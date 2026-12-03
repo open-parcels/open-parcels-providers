@@ -4,15 +4,14 @@ Theme `carrier_speedee` for Open Parcels: the look of Spee-Dee Delivery's websit
 
 ## Sources
 
-- Site: https://www.speedeedelivery.com/ (homepage HTML fetched once on 2026-12-02).
-- Desktop screenshot (1366x900, headless Chromium) of https://www.speedeedelivery.com/ taken 2026-12-02; kept outside the repository.
-- What was taken from it: black top bar, red buttons and links, uppercase slab headings, square corners.
-- Brand colours used: accent `#e2231a`, second colour `#1a1a1a` (glow and reached map route), page background `#ffffff`.
-- Corners: `0px` radius, after the site's buttons and cards.
-- Font: system stack `system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`; the site's own font is not bundled (licence does not clearly allow redistribution, or it is already a common system font).
+- Based on a LibreWolf screenshot of https://speedeedelivery.com/ taken on 2026-12-03 (`shots/speedee.png`, kept outside this folder).
+- Full style brief: [STYLE.md](STYLE.md).
+- Brand colours used: accent `#ff4734`, second colour `#303030` (glow and reached map route), page background `#ffffff`.
+- Corners: `3px` radius, after the site's buttons and cards.
+- Font: system stack `PilcrowSoft, "Segoe UI", Arial, sans-serif`; the site's own font is not bundled (licence does not clearly allow redistribution, or it is already a common system font).
 
 ## Derived values
 
-- Light: accent `#e2231a` with `#ffffff` labels, page `#fef8f8`, text `#221111`.
-- Dark: accent `#e2231a` with `#ffffff` labels, page `#1c0e0d`, text `#f6f3f3`.
-- Text, muted, link and status colours were shifted in lightness only as far as the WCAG AA checks of the theme loader require.
+- Light: accent `#e81300` with `#ffffff` labels, page `#ffffff`, text `#000000`.
+- Dark: accent `#ff4734` with `#111111` labels, page `#121212`, text `#f3f3f3`.
+- Text, muted, link, status and focus colours were shifted in lightness only as far as the server's WCAG AA contrast check requires.

@@ -4,15 +4,14 @@ Theme `carrier_quickpac` for Open Parcels: the look of Quickpac's website, light
 
 ## Sources
 
-- Site: https://www.quickpac.ch/ (homepage HTML fetched once on 2026-12-02).
-- Desktop screenshot (1366x900, headless Chromium) of https://www.quickpac.ch/ taken 2026-12-02; kept outside the repository. Note: redirects to Quickmail.
-- What was taken from it: teal band, white page, heavy black headings, square corners.
-- Brand colours used: accent `#1f6f80`, second colour `#2f8193` (glow and reached map route), page background `#ffffff`.
+- Based on a LibreWolf screenshot of https://quickpac.ch/de taken on 2026-12-03 (`shots/quickpac.png`, kept outside this folder).
+- Full style brief: [STYLE.md](STYLE.md).
+- Brand colours used: accent `#34a02e`, second colour `#18687d` (glow and reached map route), page background `#ffffff`.
 - Corners: `0px` radius, after the site's buttons and cards.
-- Font: system stack `"Helvetica Neue", Helvetica, Arial, sans-serif`; the site's own font is not bundled (licence does not clearly allow redistribution, or it is already a common system font).
+- Font: system stack `futura-pt, Futura, "Century Gothic", "Segoe UI", sans-serif`; the site's own font is not bundled (licence does not clearly allow redistribution, or it is already a common system font).
 
 ## Derived values
 
-- Light: accent `#1f6f80` with `#ffffff` labels, page `#f8fbfb`, text `#111f22`.
-- Dark: accent `#1f6f80` with `#ffffff` labels, page `#0d191c`, text `#f3f6f6`.
-- Text, muted, link and status colours were shifted in lightness only as far as the WCAG AA checks of the theme loader require.
+- Light: accent `#2d8427` with `#ffffff` labels, page `#ffffff`, text `#374151`.
+- Dark: accent `#34a02e` with `#111111` labels, page `#0f170e`, text `#f0f7e9`.
+- Text, muted, link, status and focus colours were shifted in lightness only as far as the server's WCAG AA contrast check requires.
