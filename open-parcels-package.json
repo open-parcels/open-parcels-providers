@@ -1,0 +1,861 @@
+{
+  "schema": 1,
+  "package": "official",
+  "name": "Open Parcels official",
+  "version": "1.0.13",
+  "items": [
+    {
+      "kind": "theme",
+      "id": "carrier_4px",
+      "folder": "themes/4px",
+      "files": {
+        "open-parcels-theme.json": "7870e65e7c50a8636094f848fb09ba9c327ed77964d47e87bb5aaf359e966498",
+        "theme.css": "33e137aed43ead954c067917da40212222c1442eeb5780181e9e245569669b0c"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_acs_courier",
+      "folder": "themes/acs_courier",
+      "files": {
+        "open-parcels-theme.json": "c0e12180b80c97612e3dce2ec16992b91ef00e5ff3e5a86829915648630b4b72",
+        "theme.css": "e6242f97c4e4b530e5e9befc0920feb9da0ed0b8d5e66f53fafcbdac015548cb"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_airmee",
+      "folder": "themes/airmee",
+      "files": {
+        "open-parcels-theme.json": "83f9f58bc77cbefef458c43b6c2398b28b759ae7a73072acac35a5b416880584",
+        "theme.css": "536cca011abe37bc202da0113d70481bf5ed1b9e33ea00f9d51b25f38a5ae007"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_amazon",
+      "folder": "themes/amazon",
+      "files": {
+        "open-parcels-theme.json": "360a056817c9b0f7884e8476a9bd9180715c4eea1d029854c9233d17aeeafecb",
+        "theme.css": "7ad1bfe8e05640dd31c3f1e64f6aef315c914373a074a883b77bc678c666822f"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_amazon_shipping",
+      "folder": "themes/amazon_shipping",
+      "files": {
+        "open-parcels-theme.json": "adf646afac6791adf4cbe6f7a7efa6a089c1309389abb80cb79dc9661f6a1286",
+        "theme.css": "acfc26fe63cd68bdc52b25d3b7bad1aeb2075421ac15c9886a7a8ebcd16bed95"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_ampere",
+      "folder": "themes/ampere",
+      "files": {
+        "arc.svg": "9d6319c79b5fcd46bf4f0417cc9928e03f717476ee1c6228b8f70affb0e06678",
+        "open-parcels-theme.json": "17181c2ea45925e6447b91ab73dbe96a48a7b219c3adca5190f8865d23048f25",
+        "theme.css": "b7adebeb590c60416b92549ef87c9f5f34c13c4baeaca937096898187bb13b33"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_an_post",
+      "folder": "themes/an_post",
+      "files": {
+        "open-parcels-theme.json": "0f68f89734db08556a39df78f94bf07a733ec42a03ec4f4147bf8c00cc0d742f",
+        "theme.css": "d46729bf461a60b2ab5d22040ff8ea733a7f403ad55a064581338059afcac9ea"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_apple_express",
+      "folder": "themes/apple_express",
+      "files": {
+        "open-parcels-theme.json": "105255287988590e58a1a68c1239ae0d0641419570fb274dc51e3177eb407d16",
+        "theme.css": "167cfe5561d909dd9dfc8733bd2b08151b1e1d901fa9684945ec5dffbde76e53",
+        "tower.svg": "6f924a3a01acd8782ddc23bc291cc58087f9df2b76dfea1beb1c758b83f2e71a"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_aramex",
+      "folder": "themes/aramex",
+      "files": {
+        "open-parcels-theme.json": "e94c297fea87da6c4bb7356f33f3123814f8a42ec136265c8a8b20c5deb76e58",
+        "theme.css": "13d33efa67edb1ed95218b68f5e6052ee052aeb6b42facb761afa7cd72463469"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_better_trucks",
+      "folder": "themes/better_trucks",
+      "files": {
+        "map.svg": "c84be78006461edf5595df72445bec90e838c7fe2c2f5a92f07b069341f3e723",
+        "open-parcels-theme.json": "16989830d2b072643ed13304247d1a6250f60099706bb27e08914458d5250c50",
+        "theme.css": "a957888ebbbd9030fe322c2000b81ef0c6c8b63d9854095a14ee69877a5b1685"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_box_now",
+      "folder": "themes/box_now",
+      "files": {
+        "doodles.svg": "77ba3a08c2665175f772c80ab5de2e637f58ec0875a3abf4ce204294f208668c",
+        "open-parcels-theme.json": "f660c2f7db5fa003af65c9b15744a577abba4ba6d06fd48fd03943401c9e185f",
+        "theme.css": "3e19b38959dfe87d1303a61444ed7c4fd9f1d75a9503f8d98caf1edd4ddbfd6e"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_bpost",
+      "folder": "themes/bpost",
+      "files": {
+        "open-parcels-theme.json": "1b95cbad3394f8e228d55dacd58e41de45f0259bae1f2d33717832d67dd7376d",
+        "theme.css": "259437ad8b343c73771fb0100a76d60eb4d89072ce783c5741152127850fd928"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_brt",
+      "folder": "themes/brt",
+      "files": {
+        "open-parcels-theme.json": "24f609579260c2b4b494171674914c56d52b1199dd7b57721d28ec63259aa448",
+        "theme.css": "c79f8ce47dbc19dfb908b1a7bd0236ac37963948bf3af0217645a3a7766daa74"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_budbee",
+      "folder": "themes/budbee",
+      "files": {
+        "hex.svg": "92c6ff5f4be8c50d06dea59fed43173860d6069d118326ea32fb4b023b5270d5",
+        "open-parcels-theme.json": "49003424b5dcc14c99aaf57eaf1819c8a4ff8f6ec34c34243d8e321da53fb824",
+        "theme.css": "1bd08950ee3e4c3e429bac58135de1971c9c7e07e52ed3cdbe0748d365dcd607"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_cainiao",
+      "folder": "themes/cainiao",
+      "files": {
+        "open-parcels-theme.json": "02147c1aa2074481a32511c9b41ed104228c508472e11dec8a5ff515e6d8479a",
+        "streaks.svg": "5a6fe312222c1c08874210cd7a0e2e16e5d84fd09ef7b4f9b48083d5d2dedaa8",
+        "theme.css": "6239be4020cef72d263fb37727e8d33bb5425d646819eee89520c73af5abad14"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_canadapost",
+      "folder": "themes/canadapost",
+      "files": {
+        "open-parcels-theme.json": "c6a55d4b78235fe9b7ce2ec416db6affdc363012e7b7351d14e60283a30ba144",
+        "phone.svg": "5a2583c63c0c3dfc6cc3f88a53a5b9db63cdd53c9e200b0cda1dcfc1ac8f58f9",
+        "theme.css": "17a46185499a33e4225131e6417d27af844291a01f5133e2305ba4e392985cfb"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_canpar",
+      "folder": "themes/canpar",
+      "files": {
+        "arc-dark.svg": "debaad2f2ac05b39712b598a263cb3978f5dbe0edf8f836c66e2dc84722162cd",
+        "arc-light.svg": "b36e8d9afb04df045bde8a93f32c6a41ae81bdf2418606f7b267231003b733fa",
+        "open-parcels-theme.json": "9286919cac5d70c41df0f8a10a4b5b67ffadc8cc895e3f2561e7d979e4a841a2",
+        "theme.css": "2f855b1eb658bfbdaa5e0389ab36df5f22942ec5d5895587940400541023e345"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_cargus",
+      "folder": "themes/cargus",
+      "files": {
+        "open-parcels-theme.json": "760681db82d0004e3b03923ad228a5bd99b671674a7f3ded4b92ad283c0aad94",
+        "theme.css": "ae75ce7bccd40c0fcf0a29f58adacbee7c0a10453daf9acc0d7e71b491f63fe7"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_cdl",
+      "folder": "themes/cdl",
+      "files": {
+        "open-parcels-theme.json": "872ca373aafe3de325cefe9048425d2889695cb897bf7cf18ab96f3ed51631a2",
+        "skyline.svg": "1c7c3105eae639daaece290d0b1777ade9f1ba150990af2f1073fc2aa25864fe",
+        "theme.css": "bd4dfce4c38201b9ccf6a65e4e41f9615aaf41bfad72a422a1a87bd4e73e17b9"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_ceska_posta",
+      "folder": "themes/ceska_posta",
+      "files": {
+        "open-parcels-theme.json": "1a80ea6f311a6a377cef70b80bc8016d756d3fbd7c6f6a696ffc2131879ce9dc",
+        "theme.css": "42c2d971a03752a69a0f0785ea796c3c17cbfaa0be1111642e66e60bdc9218cb"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_colis_prive",
+      "folder": "themes/colis_prive",
+      "files": {
+        "open-parcels-theme.json": "19f44d89a5e42b52f7b6762ece63bd54bf7ee91d2b653df6c29019a04940a906",
+        "theme.css": "20cb17aa4c50aef0c2bc1153524a6fb9cf59f329acfa1efe0169cc49b5ca0153"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_colisweb",
+      "folder": "themes/colisweb",
+      "files": {
+        "open-parcels-theme.json": "93eed0dda2c3b9251f098fc9d9c75f62c7488770013c83193b7bc9d04420efbb",
+        "theme.css": "f1a68788bcd9394afb22113dca76bfe116d68ee93f2ca48794e6228ce2506a73",
+        "tiles.svg": "dc5cf451aa95995fa5f5f5fe05fa44c3c59784ae58ca689e9ba53718f664b754"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_correos",
+      "folder": "themes/correos",
+      "files": {
+        "facade.svg": "57003dcc7c0a6b76beff4359feb9c549670eaf58ce977208d26db094f27a8725",
+        "open-parcels-theme.json": "aad5a45bb74b7202cd375ab0ece9dc890535d492445a709723df1176d0eda995",
+        "theme.css": "1159bad3dfda8e8e1f036051b8885e3f3958b8b09895e2fb7217c8b3ca2a918b"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_ctt",
+      "folder": "themes/ctt",
+      "files": {
+        "open-parcels-theme.json": "3253e435e9a4c008f8279195011109772d750288ee1df32241ec14431ff84716",
+        "theme.css": "fe81e4688f1020ba4d8a5199931f967d89f28e5e7a43dc5e26d35bde97b5f2c2"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_dao",
+      "folder": "themes/dao",
+      "files": {
+        "mailboxes.svg": "723212c382d4a00518037063bcf21d90bf72d88d4897599df2fc0cb90d0b2330",
+        "open-parcels-theme.json": "7764d5630587c1cf98d2e8dd1a28491d5d257f8010b4789b74e2b2b6dfb1632a",
+        "theme.css": "b4162ede445c7cfad129c72d14d81c3860925c55ba2e5b010035baada152d183"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_delhivery",
+      "folder": "themes/delhivery",
+      "files": {
+        "open-parcels-theme.json": "b7254d78890f00b4a08b06f410797a5ca3b4ab4d686baf7f1353b92d0571e7c0",
+        "theme.css": "131947aad0694be67663aa0f28aaa21f0b8b363ec521abcd3d37c04603d77a67",
+        "yard.svg": "14982c7edf3056f2df1837d7ced76fd770faca5adf73357d7891f83c5e30b9f8"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_dhl",
+      "folder": "themes/dhl",
+      "files": {
+        "open-parcels-theme.json": "690e10310eb8479a24c2da286c1b0e37dfa1986da529605c95224d0b883bf53f",
+        "theme.css": "f77b9a85a45e47830102cdfd976bd26e793f27571be297f99ff9cc966fa91303",
+        "van.svg": "1170c7cc558074fe454b0a70a3ab0070828600b16e17cc1854f63b961bf4ef72"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_dpd",
+      "folder": "themes/dpd",
+      "files": {
+        "cube.svg": "db32e48c36d722f38ed9270d22e1a999ba53fe652a1a677898fffb34444f6ab4",
+        "open-parcels-theme.json": "79132dc0b0dc3a74f9592a498dd8de91ea8b9c4d559796e7d955f2b5927eaf24",
+        "theme.css": "38a4c2a90dfd049a5d513e77714b78b457d65a2b7d88b98e7a0978b9949b554e"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_dragonfly",
+      "folder": "themes/dragonfly",
+      "files": {
+        "open-parcels-theme.json": "f61ca908f35520fe4abc9cdccb05556a2dd34a26bc55b965c9ff9e188a7e0acc",
+        "stripes.svg": "23d99677eb93eaeb1b7e79b5f7a8455b58558868ef81468f737b2f507b824fc5",
+        "theme.css": "8e7dc7cce195a0f1a4c7250084925e87c375c87f9b47089e77c283923364046b"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_dynalogic",
+      "folder": "themes/dynalogic",
+      "files": {
+        "open-parcels-theme.json": "69b3fb3926e93186cc6d3b2e75a548fa068829571ebbac58adbc6742cf8ce010",
+        "theme.css": "44c0c0017da7c1947ec2b2a67777ce831909798414745682b6cb00275f6d0eff"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_early_bird",
+      "folder": "themes/early_bird",
+      "files": {
+        "fields.svg": "5f5fc5db9731ccbe4ebd752c33a6200df9e4484d05746f0ad73bd71ee63c635c",
+        "open-parcels-theme.json": "975fe99be646ac416a823e77d56a6b761031103be5a581d5a5f5182ac3d02674",
+        "theme.css": "824715869d74d5987954931bdca4452c2291107226a5c7914648448634a9327f"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_econt",
+      "folder": "themes/econt",
+      "files": {
+        "open-parcels-theme.json": "518ab37bd2d27cd136e748ad4fbbbc0f634a7f1ab8429c0594ef2287bc274ea8",
+        "theme.css": "1c01d195844adb4a2d9fa2951c8b44cb8128214ebeb2ec490471e1345fd63c74"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_ecoscooting",
+      "folder": "themes/ecoscooting",
+      "files": {
+        "open-parcels-theme.json": "f21cea33229814e69841236ef2593b1c728b45744ea8bde2fbb6d8e2c0f32f4a",
+        "theme.css": "319f8aef953c6519e7e26fc97cc316e6aac8151a89db9015fc2f21c604365926"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_elta_courier",
+      "folder": "themes/elta_courier",
+      "files": {
+        "open-parcels-theme.json": "2f976576010d22fe02d815110ad2c47b6599053a27847c9cea0bb3b5d654d3a5",
+        "theme.css": "80506ac53ab2bdafd90fa43a20d477faf00d1889ca5585ec7136272a198f7ade"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_evri",
+      "folder": "themes/evri",
+      "files": {
+        "open-parcels-theme.json": "31c23c8b72920f87f8853a3772d2c7a35975ebe64b3a4a056b57a866d6893ac5",
+        "theme.css": "e66de37fb164d4d5288500451367f759e9642997f45e104df80f07c6296850cd"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_fan_courier",
+      "folder": "themes/fan_courier",
+      "files": {
+        "city.svg": "c72568e52df5093fac30da8b7fcd1bf756da6a5c47636d96f812deb6f9482755",
+        "open-parcels-theme.json": "fb90a420fc77690aa42fa1328d9b7391e2c725e1bd218f6c382927a01c83d40e",
+        "theme.css": "82bb9b3a360f1db474ce17d3bbc19da007dbf4b1dcf66564680046a8509d77b3"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_fedex",
+      "folder": "themes/fedex",
+      "files": {
+        "open-parcels-theme.json": "ea466c8883ed0152acdc53f69ccef5ac31f70b5008fdcf9547a6636c3d4f6bd9",
+        "plane.svg": "c07c9c54394b09d49f0b25c3ebf4f949065c3d4a910b34a330a4ab5063e98dea",
+        "theme.css": "6ba809324a53cf6f38236947ef39df9c8cf5ccd3b1523f9a5ec02f2704530972"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_geniki_taxydromiki",
+      "folder": "themes/geniki_taxydromiki",
+      "files": {
+        "open-parcels-theme.json": "191f2f4f8a937708ca8d8302b9060e0bdee6377140e451aa94577149dd1f6f07",
+        "stripes.svg": "f4ccde4b5d7345f941073d18cad1fe1eef99fcb175b4efae05020bbd55bd1476",
+        "theme.css": "98de5c2514513c45bd5c88ea8870358da2a0a7bc53f92476a48005b81f959ad0"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_gls",
+      "folder": "themes/gls",
+      "files": {
+        "hall.svg": "8e1ba4205b71f0761c01f2ab558540d1192e815a72ebdf198481985a5bf6b06f",
+        "open-parcels-theme.json": "cc6866d7b087f1a1633664a0686dae25f88e6c4d2ff40d3af40f9bd99247c370",
+        "route.svg": "20609dc748034ee5b9750e77d934d22485111a871dc235dc1460f14e1cc5ddcb",
+        "theme.css": "d5f9b73dbd815ac66af63dc4b4d41ad24cab7731ecda172ea04f5e16353b54ae"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_gobolt",
+      "folder": "themes/gobolt",
+      "files": {
+        "open-parcels-theme.json": "122d5598349e6f6451513f4e9fc1be97260dcecee8632d9065d149529c945385",
+        "theme.css": "cae3368b63d3f684d028a2e9111d0bd4094870080ac202d0c613afa98ed52f7c"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_gofo",
+      "folder": "themes/gofo",
+      "files": {
+        "chevron-dark.svg": "2b25e45e20f64547d9068601aa2dac8e394072e16fb56ece75bfcd099da38622",
+        "open-parcels-theme.json": "9f64d9fdcdd784b62bebe00662655838e3f30996ee1185c26bac19510590a0b4",
+        "parcels.svg": "6f2302c22f008286d6184e043af1750f136de3af3e12745f9a40a174e85beec3",
+        "theme.css": "1ea6702d4c44167e7aaefe5532abe29dc2386aa306c2b988066a471cec824445"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_helthjem",
+      "folder": "themes/helthjem",
+      "files": {
+        "open-parcels-theme.json": "53e2d856752e2073028367000bade05ed9640fdb7e25c38e2d6b794df1470b80",
+        "robe.svg": "9f9ea181e35be97714a0948a5fc8f22e6559e3941aa779f1d33f753467a9109a",
+        "theme.css": "218f4e6f3f0e9612f4e1f13c331f72d4bcbd96e1bff76793f0780615eab5049d"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_hermes",
+      "folder": "themes/hermes",
+      "files": {
+        "open-parcels-theme.json": "0ea1a49365caa08d2e2792b9deaae7bf31be623f6a2f4f600aca9e49c6efcfa6",
+        "theme.css": "90cd67a7d6ea670cfe05f704150f3fdde453ce7085195b9792908b4880009e76"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_hrvatska_posta",
+      "folder": "themes/hrvatska_posta",
+      "files": {
+        "banner.svg": "c275443a768af5cfe1c59a6d180e01d7b7a5c38c2d243fdfa43543ca0795ba1a",
+        "open-parcels-theme.json": "a91b34b169a330e9453e0e403d870a7a12a8ace2b19dc4a11da9056d19a3970d",
+        "theme.css": "9d99e23629a2a224dc653032d576ee9f9259c36d0fe17888535a7693870305ee"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_ics_courier",
+      "folder": "themes/ics_courier",
+      "files": {
+        "boot.svg": "e19b173e2b94fa4a864b4d02fd0956a9cfd1cfd06fbe90bde1921e04505fdb3a",
+        "open-parcels-theme.json": "44017d2788d183657c06941b284a3efdaa072322dd4963bdcd95f939df59d38d",
+        "theme.css": "8b075a88ceefb09effe8abbd218c84ed542a31acaff2c32a34e5a7f1c9a1ad2c"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_inpost",
+      "folder": "themes/inpost",
+      "files": {
+        "open-parcels-theme.json": "32ea08d77130acded25896ff6e6969ef1bca3faf4b3b0b44a230fe4b1c5f2c34",
+        "theme.css": "69fb67bd84d5a7e594b0b0e50580e4a5a0f0bf4d44de87f4fd3d1354d6aad018"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_la_poste",
+      "folder": "themes/la_poste",
+      "files": {
+        "open-parcels-theme.json": "f620895d0d7f7eea6e52488d05a5392503cd36d989ce4e127760e9daf417dd0d",
+        "parcels.svg": "83c589aced286ee8b650ca7e9eac28f7a343ab04ce1b44a879947cdd61cc95cd",
+        "theme.css": "dfec1958b1f2d6b839ac4115aab2841f78974c06e89609ae52863f8be4e0ae3d"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_magyar_posta",
+      "folder": "themes/magyar_posta",
+      "files": {
+        "hall.svg": "e9050fc9dfc19d2ddd45c11e0733276d66340a36e8da9fa445bf3d89de3e0510",
+        "open-parcels-theme.json": "96aa6d64b7b79f942868de5c1b022a9c9f3bb404de64255f8fb08535a691584d",
+        "theme.css": "07e9de3dffc87ae9414130f052c2697b8168bf2bc86db741ebbe176a7767f35a"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_matkahuolto",
+      "folder": "themes/matkahuolto",
+      "files": {
+        "open-parcels-theme.json": "0ef4a377911071adc5eeacdc7edbd35a2174eaa80a1bc266813a3da741e82f36",
+        "stop.svg": "8fced660c4ae8fb27562f8a313e20f7710737ce492da3256bfd0bbce828a0a94",
+        "theme.css": "129b5c307fc8295c245be97d3deaa4ed619b214b1b1ade26e7145e51a268b224"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_mondial_relay",
+      "folder": "themes/mondial_relay",
+      "files": {
+        "locker.svg": "1f6442ae6c34a6d607ef77d19d47eb5dfd06427448d3ebc40471e71f38a46b35",
+        "open-parcels-theme.json": "d50b2b045ceee034e555e976c5631c376e68776a01dd39baeea9f50539baf29d",
+        "theme.css": "84d23097192d76ae81d2ba4ff894713c4ba9120676ef9583d45b4698fa36d6b8"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_nova_post",
+      "folder": "themes/nova_post",
+      "files": {
+        "lockers.svg": "d9b4e41a0435553f93e188c1ba7526f81c12304317390d4d03bd2b50c6123b9e",
+        "open-parcels-theme.json": "282a9cf524357cde26b81a15363145345f683d3d0fdc75add559f22031852cd8",
+        "theme.css": "00892b712d719accb82967c89bbd2a08d72451bea24774fb304e63831dc2139e"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_nz_post",
+      "folder": "themes/nz_post",
+      "files": {
+        "open-parcels-theme.json": "84550450b15d9e05b1a9669bbe99a19106cb4d4c92007cfc3c77427445f720a3",
+        "theme.css": "c0d2fe152df539fafd0092852f12c32dca9dca32b01814391b5244b5860fdf49",
+        "van.svg": "269427a30cd91bb5d8b1b811bf68da76eca3dcb1ba8cfc15f97020a207a03388"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_oesterreichische_post",
+      "folder": "themes/oesterreichische_post",
+      "files": {
+        "open-parcels-theme.json": "57750e5a7f6e16b427c25acb9eec9239c68fb50c4ec7c6e4f1493497d0422b48",
+        "postbox.svg": "9d92c8d0923d370a63e311b1928139def5f1d9057287263c5ce5ad2f01e82553",
+        "theme.css": "650bace73d0dc903a2203a8b8abf74626ab2840d5790f83691121df35a0b6898"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_ontrac",
+      "folder": "themes/ontrac",
+      "files": {
+        "open-parcels-theme.json": "c5057bbb93ad0363dd89a0bc35ba61ef3d7c4e7f6bca3f8d28c8ec13566f2360",
+        "theme.css": "8f25fb5e624c505653ee2ebf85bb49946bc57d6e69e1d56c6e5f99bf36e4756d"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_orlen_paczka",
+      "folder": "themes/orlen_paczka",
+      "files": {
+        "brush.svg": "6a7c31a9e4bdfffe0ccbda881b98e323eba907aa84fe84735b9d410420821276",
+        "open-parcels-theme.json": "e2db87a42657e59f13c7de35ac21e6b2350e238374b2628362c0d7899de35480",
+        "theme.css": "c0575172fa4d08c3e0d62e4a0d135347bafd0ebf686b0d443b1d1d160fda2265"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_paack",
+      "folder": "themes/paack",
+      "files": {
+        "open-parcels-theme.json": "c3d85e149568830afe9444f377c6d7b4fac77cc448e70f886762a182eb86d1fa",
+        "theme.css": "8cb3a19a0b023a31982feb53e12eaea918cd7fa8561fc3f3496e28f9878847c7"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_packeta",
+      "folder": "themes/packeta",
+      "files": {
+        "hall.svg": "a695eb262280633f08b805adb434c5ddea611f5c2ddc94e331afa35bc6607ada",
+        "open-parcels-theme.json": "ffb71d6cd8bac279eb70b17b0bfe61d19e0be9eb36ee9f0f3199396bbf625e0e",
+        "theme.css": "52fa4362e0386d26035e77f5e677675a53a017fa4a7d77d5829ec51782241183"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_pdn_express",
+      "folder": "themes/pdn_express",
+      "files": {
+        "open-parcels-theme.json": "117fef84e748166cc4f0968e2491cabd6a09517152275990269c4e9340b2b7e4",
+        "route.svg": "43d5093f47b282e085ae40e2533e682cf710367e3eba005c6cfc3357973e4636",
+        "theme.css": "4774590c419711fcd913d9fa467748791c9157ca915a7a6bc4c95a93d36e064e"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_planzer",
+      "folder": "themes/planzer",
+      "files": {
+        "alps.svg": "b5463c61f3326bdb311e7d3903c309d885931cd217609a1c7b1495aef26667c2",
+        "open-parcels-theme.json": "bdaa47c487253b868527762c663b3650ecce39c758d1cc1aa62fd797f0413256",
+        "theme.css": "2d702ac9e2f89258ce68b310915435f7c0742c6b02e7e246aee0851e572ff4ec"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_poczta_polska",
+      "folder": "themes/poczta_polska",
+      "files": {
+        "letter.svg": "b1c157fdb0890f576e30df3a37f52972872b540640973c63fa7f36c719c15cbc",
+        "open-parcels-theme.json": "985a71fceb5b785006fbf74b431c27b31991b5ab10d94db4a6411e7b4c769502",
+        "theme.css": "29b182a448644b21e877ff89a677bce05085da347c2279cd79af007170ebe845"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_posta_slovenije",
+      "folder": "themes/posta_slovenije",
+      "files": {
+        "open-parcels-theme.json": "40eade9a7730f42fe17f01df40f9081d386d5bfa5b540c5d4ff5e45a5f2756fa",
+        "sack.svg": "81975a6664ec46bb686aea4237b9ef36b52fcd2c13ac2d2455ac2b07c12f3ebe",
+        "theme.css": "718bd9d4e6c9993d4363ce196255281a0aa23d0217b014d40a8de4d4010d6e0e"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_posta_srbije",
+      "folder": "themes/posta_srbije",
+      "files": {
+        "open-parcels-theme.json": "154d5b9f766d3fa4e3309fb320791cdb3e2e69e9776aa2f687fd32db3f090af7",
+        "theme.css": "7b94dbd47f77bd2c739d84da4978f44cae05d0a03dd316ce23d6ca2d88c05280",
+        "vans.svg": "61c9505e6d3126c1d76d2a71b3cc7c41034631e9c4f99de7f9de05c6d4a08d13"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_poste_italiane",
+      "folder": "themes/poste_italiane",
+      "files": {
+        "bond.svg": "b62619600acec7538c0b0c0705432babc23ca5fcba9a8e83760b970a7f8225b3",
+        "open-parcels-theme.json": "1af5e24040d8868de970e35d74633b3f1c933a7a4a7381abe24e1e404c1b6e7d",
+        "theme.css": "ba829c171ce13a7a22ded0d9486554043f52d63065fd62461806e599de96db67"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_posten_bring",
+      "folder": "themes/posten_bring",
+      "files": {
+        "fjord.svg": "0a5ffd563a2b7f6061cc81cbda4e4586cdb372a3e7d66a843684940a2cf8adf0",
+        "open-parcels-theme.json": "c33d1527916a879a2a5af742b351a04348c175d0759d1afa1aa5ecdf451e1e03",
+        "theme.css": "26c01902bfe9ca9fe1916e0ac2cdc8ba3ee207f3ad874a3277f97acf89303e2e"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_posti",
+      "folder": "themes/posti",
+      "files": {
+        "locker.svg": "06565a68350b9260189578bdb4401d17ee6bca9396ea06dbe5704b400c26cbd7",
+        "open-parcels-theme.json": "e6c76f2c6122d7f6cd7c265d6c4a7a8701066823f2c3a0e211ee10a0453f5c6e",
+        "theme.css": "581f5ee3ef7ec973d7f1877e0d394820c3b1e2ab79372203ba43a7a1bf874280"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_postnl",
+      "folder": "themes/postnl",
+      "files": {
+        "open-parcels-theme.json": "a32c25864274f1767e5ece69064bc8b11097d5a1adbc46700ee6a0fcd519ba3f",
+        "theme.css": "17c6114c5c2853096e49fdeebf67f41d2c47d6c1b92a0364512f48681513ca61"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_postnord",
+      "folder": "themes/postnord",
+      "files": {
+        "open-parcels-theme.json": "8406542d336df0c91a74da46963b2ac30c2725379e85cd34e622d399e53552c7",
+        "packing.svg": "8bc96356ada3c0a5b013e40ad6b3a9f9114f28c91ea14419b89aab3d1558c08e",
+        "theme.css": "aae86df5806981d1e70c4267d3f3adf41355e3f6cc13e390d1eb0ca6cd085f57"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_ppl_cz",
+      "folder": "themes/ppl_cz",
+      "files": {
+        "open-parcels-theme.json": "f7cc445d001ec0406ec6ee68a560f93c070bdfbf73bc81c937fd7e8ecd88ddce",
+        "room.svg": "31a9f94b260578e7697ea8540411ccfcd4311d3f700e4f55f78b77945bc09be4",
+        "theme.css": "52d02104d2e19103fad21e669385a32bae1631bb2f4ac6b6ba4bf6c9a332ee99"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_purolator",
+      "folder": "themes/purolator",
+      "files": {
+        "open-parcels-theme.json": "640f9386416b24cb28d60c6e899a4a0be02dbd67085dffb23fa7a11e50907b33",
+        "street.svg": "3bfcde6e838630c71e830f7d9cbbd609c4dabd72c7bbc3b198f925831c6571fb",
+        "theme.css": "3e28ebb4f5c0e7678abcbed9e7cf3c45dbd92b3545f2d2e55328687e071867c9"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_quickpac",
+      "folder": "themes/quickpac",
+      "files": {
+        "open-parcels-theme.json": "883089008ac96bbc9aaab95f09484bbee43cfd01ef0e05975a1c0c905616b962",
+        "theme.css": "225294014de435a520baf619011f4d1eba37e234bf893d35973d8aa26826a5e0",
+        "vans.svg": "6185b7c3da71c27c0b8892c62cff48733a05e14fcf5388cd1e9104671fef677a"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_sameday",
+      "folder": "themes/sameday",
+      "files": {
+        "easybox.svg": "cd9dc049948583a091e18df110aaa59e7ba53251d82ce9e0f67665e7dbc1f716",
+        "open-parcels-theme.json": "3d0abd4e2fb5ffdc8c1c30003de63413250c0535098d230464a7d38020e34ae9",
+        "theme.css": "457c2a00efcefd03432f3b21f8ce001811db3ef204d94b290b8224d707097cf9"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_seur",
+      "folder": "themes/seur",
+      "files": {
+        "open-parcels-theme.json": "5ac76e699e306d56223c33587fb64952713343668f84dc69bfa88268fc830219",
+        "shop.svg": "6fa4f23d47bfdccb3c971d6959549cbbc10ae9ddf1a5b249a0c4e4ae479aa9a5",
+        "theme.css": "fcd545ea8dd8892e27f858ab17eb2742e1cefe97ea3d5f6055997274794f4bf1"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_shopee_xpress",
+      "folder": "themes/shopee_xpress",
+      "files": {
+        "banner.svg": "f47680156865e54c0c612da76d62d765e686afdcc3c703c96979481d047f1f4b",
+        "open-parcels-theme.json": "1f4ea53b8b479eab50ba2da14b4a4841ce477023556e4e3eb7487c7a0929f6ed",
+        "theme.css": "c58248b4c2b241d61dfd5c3dbb3c61983f81fb15c75f25a63fd87fdba76d8790"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_slovak_parcel_service",
+      "folder": "themes/slovak_parcel_service",
+      "files": {
+        "open-parcels-theme.json": "c2acb56bcd3c1f876c6656aab85feb16415ada0d9fd5509469c513f73c5f049e",
+        "parcels.svg": "2ca161a2031858a8e359c96b7cc482eeb8e08ea14e1bfaf9e32ea69d8ff203f3",
+        "skyline.svg": "5a43f219c0e2f4d64868e6a9ead6ffc3d4daeda75f8914e39dc18300b6a97f83",
+        "theme.css": "84a2c3ed5f3cd4c82c83603b47ed6df049cee34cb8417143c1753c995a1e89be"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_slovenska_posta",
+      "folder": "themes/slovenska_posta",
+      "files": {
+        "open-parcels-theme.json": "5425f137234c206895009fdd03473744b7e0f622c4ec3e7d10b28d6afc46b010",
+        "phone.svg": "69ea9edf359cad7dcae83a3751067d21be35c553bb3533599e935b457bf8e515",
+        "theme.css": "0aaa30f4a60729ba078e68109727abaf11b3e1487cd7b95e8a6823955c9c88e1"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_speedee",
+      "folder": "themes/speedee",
+      "files": {
+        "bridge.svg": "2d01a4c0384aee56f38fbb9899cc978afc2c44351ccaa60be3a0cdcce46d257d",
+        "open-parcels-theme.json": "0de4207ba7faa566f47b19381dc175531b64f4aebecdd58ddf87f10206ef19db",
+        "theme.css": "fafcbd225da0cb6923ce8b81e172bf2cda0654bb4689126b31e0325e75e753f5"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_speedx",
+      "folder": "themes/speedx",
+      "files": {
+        "open-parcels-theme.json": "59771b82d809643875848dcc89af0904f40ff39aaa8b285089278ce2c6dbc8ab",
+        "theme.css": "d2fbfcdd567dd662e32eed6c04861f232e8c967a39de7b80ec12ce5edfa66b0e",
+        "x.svg": "5272bbd0c84ffd056ca7b6e1cbd3a4aca7ee208870f3da0f326e43ac2174d862"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_straightship",
+      "folder": "themes/straightship",
+      "files": {
+        "forest.svg": "e01f148905e9155909fb36e2e1285180fc855046c7ad1c3cf3302d19e7ce0380",
+        "open-parcels-theme.json": "7d98ad98a24163536e360f6808cb49a9c6410c1bcc67442cb9123327e075a9eb",
+        "theme.css": "ef48ed29e558932d6cf2a931237dd37f3ba25f869247c5bc222241ee8f39e9b3"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_sunyou",
+      "folder": "themes/sunyou",
+      "files": {
+        "balloon.svg": "ad9d5a5c34d96d429f13b08bd605a44d5846da12b30deea63d3ef259ddc12adc",
+        "open-parcels-theme.json": "8e7bb53e233a592376b884ecf2296235651c6657e529c818c6ee365c200821f6",
+        "plane.svg": "bdd46c1d5ca0297bf02e92dd6ad268fe04adff47d73809f65146a8345ab307d7",
+        "skyline.svg": "896f3b1dc8110ab3dab684f4a2a1afbbdc6b1f301b3540ebd281cced5df72769",
+        "theme.css": "08f4af725d9db744a13c569f770d9b7ee9bb92baf8bfae4a4de84c3e35b3ce06"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_swiss_post",
+      "folder": "themes/swiss_post",
+      "files": {
+        "open-parcels-theme.json": "3d88090a6f9a9a752e73c4d567cb36df5690dd600b93e9cddd4eb3d5dd85aeba",
+        "plane.svg": "4da416c4d32e47c1026248f7c507efa753e3aebe09437105e2f98fafc9d6bf69",
+        "theme.css": "2da6cfd515b4956b247651b2f762f79f5df1fbb6d07d49ccbb970211f01d0307",
+        "van.svg": "0416450fbcb564470093844db813c1e3cab9d7604bb8961f547234a0bef0dc68"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_tipsa",
+      "folder": "themes/tipsa",
+      "files": {
+        "open-parcels-theme.json": "322b5a7523bfd0244fd1577f6d6239ee16206f16bb7d1d74cb8039fd3946cc8f",
+        "street.svg": "dfd1c0c216b64111ca2c539c6f24400bb7896c8aa9297513a4b8ce25d86b08f9",
+        "theme.css": "0c941eb6cfd8dc8d2e377304bd3af43db29ae42dcd021122b3ac06610f4622d5"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_trunkrs",
+      "folder": "themes/trunkrs",
+      "files": {
+        "door.svg": "896b8ce850828e4f7afa3f020b453d379896cdbec7f081609fef8fa6dbb3870a",
+        "open-parcels-theme.json": "4f72644602cd40925a05f646d5615801bed47be69c077635ffda27d3f49a6418",
+        "theme.css": "2e0972da859805976723e673351b0107a7aeb365f7725a9af5adc68611ce80ec"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_ukrposhta",
+      "folder": "themes/ukrposhta",
+      "files": {
+        "mock.svg": "d7fecda8bbbd08cdcb2cf20b0923f9d162585ab7e60cdbfee76eeedb5fa02514",
+        "open-parcels-theme.json": "0f1f08bddbeedbd8017e836228602bf1c9aa9e1255b7d5fb1609c4478099416b",
+        "theme.css": "9ce09766e412cdf996d89db47201ab33e7906c173ba9dbe89bb39554e1d6a48d"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_uniuni",
+      "folder": "themes/uniuni",
+      "files": {
+        "hex.svg": "339f97b4475298093176f43eb336ecdb894d7e5034969528e41c3914f3978b51",
+        "open-parcels-theme.json": "c059fcd29e1f12ba90be72ffc3757aa75e5e31396baf75244271aaa4609b230d",
+        "theme.css": "a97f5bff47b5b02629fa14ea20aa3a598172429ff00eb895dcd29401b773cff9"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_ups",
+      "folder": "themes/ups",
+      "files": {
+        "open-parcels-theme.json": "f7241ffe0ade6838dd25b1050143a5974a409101c365811aaf8f9710b534c9eb",
+        "theme.css": "36a80f049df0e7fbedd8d1a63d5d7c65a07490aaa50cf31ca1f20581d0c3ce8e",
+        "wave.svg": "80a4ae8e3d8dfe06e689ad5f00776f9dd00cf77c4243659b754ce7bc803e4fc6"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_usps",
+      "folder": "themes/usps",
+      "files": {
+        "mailbox.svg": "9610a35e2c4fe248e1f870325fabc0e9f01710ba826ded935749b45e2c4b43ae",
+        "open-parcels-theme.json": "96c2a6cb08bd0695e991df1ef16416ba91a92a7700a49cf809d2e75029d667e4",
+        "theme.css": "87b892bd1ed5474387747ab318448a0e09a8f4fe9e589b0bbde963bf01ccd27d"
+      }
+    },
+    {
+      "kind": "theme",
+      "id": "carrier_vinted_go",
+      "folder": "themes/vinted_go",
+      "files": {
+        "lockers.svg": "8d22a6323d18d55473fc492f48acc3de8285e7236301ff5ed21f1436d615c909",
+        "open-parcels-theme.json": "d65d13c023085ea143b0a8e20291a09ae01d6dd2c9ca7fd2d354ae27b23a6d05",
+        "theme.css": "9ad177fd0549d3f3a55633fbd1c0b82c4eecd3d40691ab5603bcb6ac818d1c38"
+      }
+    }
+  ]
+}

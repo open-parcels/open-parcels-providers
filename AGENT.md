@@ -42,6 +42,11 @@ with `--no-verify`.
 ## Releases
 
 - **One version for the repository**, tags `vX.Y.Z`; a provider has no version of its own.
+- **The signed package manifest** (`open-parcels-package.json`): every item with the SHA-256 of
+  each of its files, signed with the registry key (namespace `open-parcels-package`). Before a
+  release: `node tools/package-manifest.mjs X.Y.Z`, then `tools/sign-package <key>` (on the NAS:
+  `~/.config/open-parcels-registry/registry-1`), commit both. The server installs items of this
+  repository as verified only when the signature and every hash match. Deploy 1 lists the themes.
 - **Every change to `main` is released**: bump with `tools/release.sh <version>`, which tags the
   commit and builds the tarball (`git archive`, prefix `open-parcels-providers/`) that is
   attached to the GitHub release and printed with its SHA-256.
