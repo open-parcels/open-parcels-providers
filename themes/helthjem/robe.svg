@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 380" width="420" height="380">
+  <!-- a warm parcel with orange tape waiting on a soft rug, a heart and a few mint dots -->
+  <ellipse cx="210" cy="350" rx="170" ry="20" fill="#ffe7af"/>
+  <g stroke="#c98a00" stroke-width="3" stroke-linejoin="round">
+    <path d="M100 230 L210 186 L320 230 L210 274 Z" fill="#ffd25a"/>
+    <path d="M100 230 V320 L210 364 V274 Z" fill="#ffb202"/>
+    <path d="M320 230 V320 L210 364 V274 Z" fill="#e89b00"/>
+  </g>
+  <path d="M155 208 L265 252 V342" fill="none" stroke="#ff5a2c" stroke-width="16"/>
+  <rect x="120" y="270" width="58" height="34" fill="#ffffff" transform="skewY(22) translate(0 -58)"/>
+  <path d="M296 110c-14-18 8-38 20-18 12-20 34 0 20 18l-20 22z" fill="#ff5a2c"/>
+  <g fill="#bce0c8"><circle cx="60" cy="140" r="10"/><circle cx="90" cy="90" r="6"/><circle cx="372" cy="190" r="8"/></g>
+</svg>

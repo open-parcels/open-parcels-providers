@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMid slice" width="1600" height="420">
+  <!-- a dark room with a red parcel locker wall and a few boxes: the permanent Nova Post motif -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#140a09"/><stop offset="1" stop-color="#3b1613"/>
+    </linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8382b"/><stop offset="1" stop-color="#b81f14"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="420" fill="url(#bg)"/>
+  <rect y="372" width="1600" height="48" fill="#0b0505" opacity="0.6"/>
+  <g transform="translate(860 40)">
+    <rect width="560" height="336" rx="6" fill="#2a0f0d"/>
+    <g fill="url(#door)" stroke="#7a130b" stroke-width="2">
+      <rect x="14" y="14" width="124" height="72" rx="3"/><rect x="14" y="94" width="124" height="72" rx="3"/><rect x="14" y="174" width="124" height="148" rx="3"/>
+      <rect x="146" y="14" width="124" height="112" rx="3"/><rect x="146" y="134" width="124" height="72" rx="3"/><rect x="146" y="214" width="124" height="108" rx="3"/>
+      <rect x="422" y="14" width="124" height="72" rx="3"/><rect x="422" y="94" width="124" height="112" rx="3"/><rect x="422" y="214" width="124" height="108" rx="3"/>
+    </g>
+    <rect x="278" y="14" width="136" height="308" rx="3" fill="#ffffff"/>
+    <rect x="294" y="34" width="104" height="70" rx="4" fill="#1d1d1d"/>
+    <rect x="302" y="44" width="88" height="8" rx="2" fill="#da291c"/>
+    <rect x="302" y="60" width="60" height="6" rx="2" fill="#6b6b6b"/>
+    <g fill="#d9d9d9"><rect x="306" y="124" width="22" height="16" rx="3"/><rect x="335" y="124" width="22" height="16" rx="3"/><rect x="364" y="124" width="22" height="16" rx="3"/><rect x="306" y="146" width="22" height="16" rx="3"/><rect x="335" y="146" width="22" height="16" rx="3"/><rect x="364" y="146" width="22" height="16" rx="3"/></g>
+    <rect x="306" y="190" width="80" height="10" rx="5" fill="#1d1d1d"/>
+    <g fill="#ffffff" opacity="0.5"><rect x="122" y="44" width="8" height="12" rx="2"/><rect x="122" y="124" width="8" height="12" rx="2"/><rect x="122" y="240" width="8" height="12" rx="2"/><rect x="254" y="62" width="8" height="12" rx="2"/><rect x="254" y="164" width="8" height="12" rx="2"/><rect x="254" y="262" width="8" height="12" rx="2"/><rect x="530" y="44" width="8" height="12" rx="2"/><rect x="530" y="144" width="8" height="12" rx="2"/><rect x="530" y="262" width="8" height="12" rx="2"/></g>
+  </g>
+  <g transform="translate(1440 270)" stroke="#5a3a20" stroke-width="2">
+    <rect x="0" y="40" width="110" height="68" fill="#c99a62"/>
+    <rect x="18" y="0" width="76" height="42" fill="#d8ad78"/>
+    <path d="M0 62 H110 M18 18 H94" stroke="#da291c" stroke-width="7"/>
+  </g>
+</svg>

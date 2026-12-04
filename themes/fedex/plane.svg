@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 380" preserveAspectRatio="xMidYMid slice" width="1600" height="380">
+  <!-- a pale sky with a white cargo jet climbing out on the left and a purple/orange tail on the right -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9e4f2"/><stop offset="1" stop-color="#f8f7fb"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="380" fill="url(#sky)"/>
+  <path d="M0 300 Q400 270 800 296 T1600 290 V380 H0 Z" fill="#ffffff" opacity="0.7"/>
+  <g transform="translate(70 120) rotate(-9)">
+    <path d="M0 70 Q0 52 30 50 L300 44 Q336 44 350 60 Q336 76 300 78 L30 84 Q0 84 0 70 Z" fill="#ffffff" stroke="#c9c2d6" stroke-width="2"/>
+    <path d="M320 52 Q340 52 348 60 L326 60 Z" fill="#4d148c"/>
+    <path d="M130 66 L230 66 L120 150 L92 150 Z" fill="#f3f1f7" stroke="#c9c2d6" stroke-width="2"/>
+    <path d="M150 54 L230 54 L150 8 L126 8 Z" fill="#f3f1f7" stroke="#c9c2d6" stroke-width="2"/>
+    <path d="M6 54 L10 -6 L40 -6 L66 50 Z" fill="#4d148c"/>
+    <path d="M10 -6 L40 -6 L50 16 L14 16 Z" fill="#ff6200"/>
+    <path d="M20 70 L70 68 L64 80 L18 82 Z" fill="#4d148c"/>
+    <rect x="160" y="98" width="38" height="16" rx="8" fill="#d9d4e3"/>
+    <g fill="#4d148c" opacity="0.55"><circle cx="262" cy="58" r="3"/><circle cx="246" cy="58" r="3"/><circle cx="230" cy="59" r="3"/><circle cx="214" cy="59" r="3"/></g>
+  </g>
+  <path d="M1350 380 L1460 120 L1530 120 L1500 380 Z" fill="#4d148c" opacity="0.9"/>
+  <path d="M1460 120 L1530 120 L1518 190 L1432 190 Z" fill="#ff6200"/>
+</svg>

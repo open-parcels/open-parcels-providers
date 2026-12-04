@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" preserveAspectRatio="none" width="860" height="320">
+  <!-- a Finnish summer evening: pale sky, birch-lined shore and an orange parcel locker by the path -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfd9ea"/><stop offset="1" stop-color="#eef4f7"/>
+    </linearGradient>
+    <clipPath id="cut"><path d="M90 0 H860 V320 H0 Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#cut)">
+  <rect width="860" height="320" fill="url(#sky)"/>
+  <path d="M0 200 Q160 170 320 190 T640 180 T860 186 V320 H0 Z" fill="#7fa77a"/>
+  <path d="M0 230 Q200 210 420 228 T860 222 V320 H0 Z" fill="#5f8f5b"/>
+  <g fill="#3f6e43">
+    <ellipse cx="120" cy="150" rx="36" ry="54"/><ellipse cx="180" cy="160" rx="28" ry="44"/><ellipse cx="760" cy="140" rx="40" ry="62"/><ellipse cx="820" cy="160" rx="30" ry="46"/>
+  </g>
+  <g stroke="#f2f2f2" stroke-width="6"><path d="M120 200 V130 M180 206 V140 M760 196 V112 M820 204 V140"/></g>
+  <g stroke="#333" stroke-width="2" opacity="0.5"><path d="M117 170 h6 M177 180 h6 M757 150 h6 M817 170 h6"/></g>
+  <path d="M300 320 Q420 250 560 240 L600 240 Q520 260 470 320 Z" fill="#d8c9a8"/>
+  <g transform="translate(420 70)">
+    <rect x="-6" y="176" width="232" height="10" rx="3" fill="#000" opacity="0.15"/>
+    <rect width="220" height="180" rx="8" fill="#ff8000"/>
+    <rect x="0" y="0" width="220" height="22" rx="8" fill="#e06f00"/>
+    <g fill="#ff9a33" stroke="#d26800" stroke-width="2">
+      <rect x="12" y="32" width="56" height="40" rx="3"/><rect x="12" y="78" width="56" height="40" rx="3"/><rect x="12" y="124" width="56" height="46" rx="3"/>
+      <rect x="152" y="32" width="56" height="62" rx="3"/><rect x="152" y="100" width="56" height="70" rx="3"/>
+    </g>
+    <rect x="78" y="32" width="64" height="138" rx="3" fill="#ffffff"/>
+    <rect x="88" y="44" width="44" height="30" rx="3" fill="#2b2b2b"/>
+    <g fill="#d9d9d9"><rect x="88" y="86" width="12" height="10" rx="2"/><rect x="104" y="86" width="12" height="10" rx="2"/><rect x="120" y="86" width="12" height="10" rx="2"/><rect x="88" y="100" width="12" height="10" rx="2"/><rect x="104" y="100" width="12" height="10" rx="2"/><rect x="120" y="100" width="12" height="10" rx="2"/></g>
+  </g>
+  </g>
+  <path d="M74 0 H96 L6 320 H-16 Z" fill="#ff8000"/>
+</svg>

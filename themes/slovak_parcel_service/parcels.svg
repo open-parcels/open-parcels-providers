@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="200" height="300">
+  <!-- three stacked parcels with orange tape on a small hand truck -->
+  <path d="M30 120 V286 H176" fill="none" stroke="#43515a" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="58" cy="290" r="10" fill="#43515a"/><circle cx="150" cy="290" r="10" fill="#43515a"/>
+  <g stroke="#9a6b2f" stroke-width="3">
+    <rect x="44" y="196" width="120" height="84" fill="#d9a466"/>
+    <rect x="54" y="128" width="96" height="68" fill="#e3b57c"/>
+    <rect x="68" y="74" width="70" height="54" fill="#eec48f"/>
+  </g>
+  <g fill="#f58220"><rect x="96" y="196" width="16" height="84"/><rect x="94" y="128" width="14" height="68"/><rect x="96" y="74" width="12" height="54"/></g>
+  <rect x="56" y="218" width="34" height="20" fill="#ffffff"/>
+</svg>

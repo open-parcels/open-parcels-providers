@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 300" preserveAspectRatio="xMidYMid slice" width="1140" height="300">
+  <!-- a warm grey town wall with a yellow letter box and a few letters: the permanent post motif -->
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2a2622"/><stop offset="0.5" stop-color="#5a5148"/><stop offset="1" stop-color="#857a6d"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f2bd00"/><stop offset="0.6" stop-color="#ffcc00"/><stop offset="1" stop-color="#e0b000"/>
+    </linearGradient>
+  </defs>
+  <rect width="1140" height="300" fill="url(#wall)"/>
+  <g stroke="#000" stroke-opacity="0.12" stroke-width="2">
+    <path d="M560 60 H1140 M560 120 H1140 M560 180 H1140 M560 240 H1140"/>
+    <path d="M620 0 V60 M760 0 V60 M900 0 V60 M1040 0 V60 M690 60 V120 M830 60 V120 M970 60 V120 M1110 60 V120 M620 120 V180 M760 120 V180 M900 120 V180 M1040 120 V180 M690 180 V240 M830 180 V240 M970 180 V240 M1110 180 V240 M620 240 V300 M760 240 V300 M900 240 V300 M1040 240 V300"/>
+  </g>
+  <rect x="0" y="270" width="1140" height="30" fill="#000" opacity="0.18"/>
+  <!-- letter box -->
+  <rect x="826" y="250" width="20" height="50" fill="#3a3632"/>
+  <path d="M736 66 Q736 34 768 34 H904 Q936 34 936 66 V252 Q936 262 926 262 H746 Q736 262 736 252 Z" fill="url(#box)"/>
+  <path d="M736 66 Q736 34 768 34 H904 Q936 34 936 66 V78 H736 Z" fill="#000" opacity="0.08"/>
+  <rect x="770" y="96" width="132" height="14" rx="4" fill="#1a1a1a"/>
+  <rect x="766" y="90" width="140" height="6" rx="3" fill="#c79a00"/>
+  <rect x="786" y="136" width="100" height="62" rx="4" fill="#ffffff" opacity="0.92"/>
+  <path d="M798 152 H874 M798 166 H860 M798 180 H868" stroke="#9a9a9a" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="836" cy="230" r="12" fill="none" stroke="#1a1a1a" stroke-width="5"/>
+  <path d="M826 230 H846" stroke="#1a1a1a" stroke-width="4"/>
+  <!-- letters -->
+  <g transform="rotate(-8 1010 210)">
+    <rect x="964" y="180" width="96" height="60" rx="3" fill="#f7f3ea"/>
+    <path d="M964 180 L1012 214 L1060 180" fill="none" stroke="#cfc6b4" stroke-width="3"/>
+    <rect x="1036" y="186" width="16" height="18" fill="#ffcc00"/>
+  </g>
+  <g transform="rotate(10 1070 120)">
+    <rect x="1030" y="92" width="84" height="54" rx="3" fill="#ffffff"/>
+    <rect x="1092" y="98" width="14" height="16" fill="#ffcc00"/>
+    <path d="M1040 124 H1080 M1040 134 H1070" stroke="#bbbbbb" stroke-width="3"/>
+  </g>
+</svg>

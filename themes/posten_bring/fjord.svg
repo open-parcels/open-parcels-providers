@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1136 240" preserveAspectRatio="xMaxYMid slice" width="1136" height="240">
+  <!-- a calm fjord in summer: soft mountains, water, a green shore with a red parcel box on a post -->
+  <rect width="1136" height="240" fill="#cfe0e6"/>
+  <path d="M0 150 L120 70 L220 120 L330 40 L470 130 L560 80 L700 140 L820 60 L960 130 L1060 70 L1136 110 V170 H0 Z" fill="#8fa9b3"/>
+  <path d="M0 170 L160 110 L300 160 L420 100 L560 165 L720 105 L880 160 L1010 110 L1136 150 V180 H0 Z" fill="#6f8d97"/>
+  <rect y="170" width="1136" height="70" fill="#9fc3cf"/>
+  <path d="M520 192 H700 M760 206 H980 M600 220 H760" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+  <path d="M640 240 Q760 190 900 186 Q1040 182 1136 176 V240 Z" fill="#5f8a58"/>
+  <path d="M700 240 Q820 206 980 204 Q1070 202 1136 200 V240 Z" fill="#4c7446"/>
+  <rect x="912" y="112" width="8" height="96" fill="#5b4a3c"/>
+  <rect x="872" y="70" width="88" height="56" rx="10" fill="#e32d22"/>
+  <rect x="872" y="70" width="88" height="14" rx="7" fill="#c3241b"/>
+  <rect x="890" y="96" width="52" height="6" rx="3" fill="#7a1510"/>
+  <circle cx="916" cy="114" r="5" fill="#ffffff"/>
+  <g fill="#ffffff" opacity="0.9"><ellipse cx="200" cy="40" rx="46" ry="12"/><ellipse cx="236" cy="32" rx="30" ry="12"/><ellipse cx="620" cy="30" rx="40" ry="10"/></g>
+</svg>

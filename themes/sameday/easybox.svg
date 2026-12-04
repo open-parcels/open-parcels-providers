@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320">
+  <!-- white chalk lines on the dark-red slide: a parcel locker, stacked parcels, a bolt and a route -->
+  <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+    <rect x="300" y="40" width="250" height="250" rx="6"/>
+    <path d="M300 100 H550 M300 160 H550 M300 220 H550 M383 40 V290 M466 40 V290"/>
+    <rect x="395" y="112" width="60" height="38" rx="3"/>
+    <path d="M405 124 H445 M405 136 H432"/>
+    <path d="M370 66 v8 M453 66 v8 M536 66 v8 M370 186 v8 M536 186 v8 M370 246 v8 M453 246 v8 M536 246 v8"/>
+    <path d="M610 290 V210 H700 V290 Z M626 210 V170 H690 V210 M610 236 H700 M626 186 H690"/>
+    <path d="M190 70 L150 140 H185 L160 210 L235 120 H198 L225 70 Z"/>
+    <path d="M40 270 C90 230 120 290 170 250 S250 240 280 262" stroke-dasharray="2 12"/>
+    <circle cx="40" cy="270" r="8"/>
+  </g>
+  <g fill="#ff1e23"><path d="M190 70 L150 140 H185 L160 210 L235 120 H198 L225 70 Z" opacity="0.55"/></g>
+</svg>

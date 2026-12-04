@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" width="1200" height="300">
+  <!-- a Swiss valley: pale sky, snow-capped peaks all year, green meadows and a white truck with a red stripe on the road -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d3e6"/><stop offset="1" stop-color="#eef4f8"/></linearGradient>
+  </defs>
+  <rect width="1200" height="300" fill="url(#sky)"/>
+  <path d="M0 190 L140 80 L230 140 L360 40 L480 150 L600 70 L720 150 L860 50 L1000 140 L1100 90 L1200 150 V230 H0 Z" fill="#8a9aa8"/>
+  <path d="M310 82 L360 40 L410 86 L384 80 L362 92 L340 78 Z M820 84 L860 50 L902 90 L878 84 L858 96 L838 82 Z M110 104 L140 80 L172 106 L150 100 Z M570 94 L600 70 L630 96 L610 92 Z" fill="#ffffff"/>
+  <path d="M0 220 Q200 170 420 200 T820 190 T1200 196 V300 H0 Z" fill="#8fbf6a"/>
+  <path d="M0 250 Q260 220 560 240 T1200 236 V300 H0 Z" fill="#74a957"/>
+  <path d="M0 272 H1200 V300 H0 Z" fill="#6b6f73"/>
+  <path d="M0 285 H1200" stroke="#ffffff" stroke-width="3" stroke-dasharray="30 26"/>
+  <g transform="translate(860 186)">
+    <rect x="0" y="0" width="260" height="66" fill="#ffffff" stroke="#c9ccd0" stroke-width="2"/>
+    <rect x="0" y="46" width="260" height="8" fill="#a71923"/>
+    <rect x="20" y="16" width="96" height="14" fill="#a71923"/>
+    <path d="M260 16 H300 L326 40 V66 H260 Z" fill="#f4f4f4" stroke="#c9ccd0" stroke-width="2"/>
+    <path d="M272 24 H298 L314 40 H272 Z" fill="#3a4650"/>
+    <circle cx="44" cy="70" r="13" fill="#2b2f33"/><circle cx="44" cy="70" r="5" fill="#c9ccd0"/>
+    <circle cx="200" cy="70" r="13" fill="#2b2f33"/><circle cx="200" cy="70" r="5" fill="#c9ccd0"/>
+    <circle cx="290" cy="70" r="13" fill="#2b2f33"/><circle cx="290" cy="70" r="5" fill="#c9ccd0"/>
+  </g>
+</svg>
