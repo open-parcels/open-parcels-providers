@@ -787,3 +787,56 @@ tbody tr:hover {
     clip: auto;
   }
 }
+
+/* Header fit: the header holds the longest labels (German) at every width; when they do not fit,
+   its rows wrap instead of running into each other. */
+@media (width > 480px) {
+  .topbar,
+  .topbar-tools {
+    flex-wrap: wrap;
+  }
+  .topbar-tools {
+    margin-left: auto;
+  }
+}
+/* Above the width where the nav gets its own scrolling row it keeps its full width, so the bar
+   wraps rather than letting the nav run under its neighbours. */
+@media (width > 1440px) {
+  .topbar > nav {
+    min-width: max-content;
+  }
+}
+/* The theme list holds every installed theme: its widest name must not push the header apart. */
+.topbar .theme-picker select {
+  max-width: 12rem;
+}
+/* The live mark follows the add link in its own column instead of a fixed offset. */
+.topbar-tools > .header-link:first-child {
+  grid-column: 1;
+}
+.topbar-tools > .live {
+  grid-column: 2;
+  margin-left: 0;
+}
+/* German labels need the narrow header (nav on its own row) up to 1440px. */
+@media (1180px < width <= 1440px) {
+  .topbar {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 46px 100px auto;
+    padding-bottom: 10px;
+    gap: 0 20px;
+  }
+  .topbar-tools > .topbar-inline:has(.theme-picker) {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .topbar > nav {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    overflow-x: auto;
+  }
+  .nav-item {
+    padding-left: 0;
+    padding-right: 16px;
+  }
+}

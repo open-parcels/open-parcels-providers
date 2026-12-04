@@ -917,3 +917,67 @@ tbody tr:hover {
     color: #14532d;
   }
 }
+
+/* Header fit: the header holds the longest labels (German) at every width; when they do not fit,
+   its rows wrap instead of running into each other. */
+@media (width > 480px) {
+  .topbar,
+  .topbar-tools {
+    flex-wrap: wrap;
+  }
+  .topbar-tools {
+    margin-left: auto;
+  }
+}
+/* The nav has no scrolling row of its own here: its items wrap within it instead of running under
+   its neighbours. */
+@media (width > 480px) {
+  .topbar > nav {
+    min-width: 0;
+  }
+  .nav {
+    flex-wrap: wrap;
+  }
+}
+/* The theme list holds every installed theme: its widest name must not push the header apart. */
+.topbar .theme-picker select {
+  max-width: 12rem;
+}
+/* On the narrowest phones the wordmark may break onto two lines so the menu button stays on screen. */
+@media (width <= 400px) {
+  .brand {
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.05;
+  }
+}
+/* Tablets: a shorter theme list and tighter tools keep the tools on one line. */
+@media (480px < width <= 1100px) {
+  .topbar-tools {
+    column-gap: 10px;
+  }
+  .topbar .theme-picker select {
+    max-width: 7.5rem;
+  }
+}
+/* Tablets: the tools get their own line in the yellow bar, under the wordmark. */
+@media (480px < width <= 1000px) {
+  .topbar {
+    grid-template-columns: 1fr;
+    grid-template-rows: 63px 40px auto;
+    background: linear-gradient(var(--dh-yellow) 0 103px, var(--dh-surface) 103px);
+  }
+  .topbar-tools {
+    grid-row: 2;
+    grid-column: 1;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+  .topbar > nav {
+    grid-row: 3;
+  }
+  .topbar .theme-picker select {
+    max-width: 12rem;
+  }
+}

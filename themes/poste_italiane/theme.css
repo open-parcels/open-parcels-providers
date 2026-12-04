@@ -785,3 +785,72 @@ tbody tr:hover {
     clip: auto;
   }
 }
+
+/* Header fit: the header holds the longest labels (German) at every width; when they do not fit,
+   its rows wrap instead of running into each other. */
+@media (width > 480px) {
+  .topbar,
+  .topbar-tools {
+    flex-wrap: wrap;
+  }
+  .topbar-tools {
+    margin-left: auto;
+  }
+}
+/* Above the width where the nav gets its own scrolling row it keeps its full width, so the bar
+   wraps rather than letting the nav run under its neighbours. */
+@media (width > 1280px) {
+  .topbar > nav {
+    min-width: max-content;
+  }
+}
+/* The theme list holds every installed theme: its widest name must not push the header apart. */
+.topbar .theme-picker select {
+  max-width: 12rem;
+}
+/* Each tool has a column of its own instead of a fixed offset, so longer labels push their
+   neighbours along; the wordmark stays centred across the whole bar. */
+@media (width > 480px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+  .topbar > nav {
+    grid-column: 1;
+  }
+  .brand {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .topbar-tools > .live {
+    grid-column: 2;
+    margin: 0 0 0 24px;
+  }
+  .topbar-tools > .role-badge {
+    grid-column: 3;
+    margin: 0 0 0 24px;
+  }
+  .topbar-tools > .topbar-inline:has(.theme-picker) {
+    grid-column: 2 / 4;
+    margin: 0 0 0 24px;
+  }
+  .topbar-tools
+    > :is(.header-link.topbar-inline, .topbar-inline:has(.language-picker), .header-menu) {
+    grid-column: 4;
+    margin-left: 20px;
+  }
+  .topbar-tools > .header-link:first-child {
+    grid-column: 1;
+  }
+}
+@media (480px < width <= 900px) {
+  .topbar > nav {
+    grid-column: 1 / -1;
+  }
+  .topbar .theme-picker select {
+    max-width: 8rem;
+  }
+}
+/* The nav keeps its own scrolling strip rather than wrapping inside the thin top bar. */
+.nav {
+  flex-wrap: nowrap;
+}

@@ -699,3 +699,40 @@ tbody tr:hover {
     padding: 7px 13px;
   }
 }
+
+/* Header fit: the header holds the longest labels (German) at every width; when they do not fit,
+   its rows wrap instead of running into each other. */
+@media (width > 480px) {
+  .topbar,
+  .topbar-tools {
+    flex-wrap: wrap;
+  }
+  .topbar-tools {
+    margin-left: auto;
+  }
+}
+/* Above the width where the nav gets its own scrolling row it keeps its full width, so the bar
+   wraps rather than letting the nav run under its neighbours. */
+@media (width > 1000px) {
+  .topbar > nav {
+    min-width: max-content;
+  }
+}
+/* The theme list holds every installed theme: its widest name must not push the header apart. */
+.topbar .theme-picker select {
+  max-width: 12rem;
+}
+/* On tablets the utility strip becomes one flowing row that may wrap. */
+@media (480px < width <= 1000px) {
+  .topbar {
+    grid-template-rows: minmax(var(--ap-strip), auto) 64px auto;
+  }
+  .topbar-tools {
+    display: flex;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px 16px;
+  }
+}

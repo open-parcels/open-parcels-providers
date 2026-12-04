@@ -905,3 +905,29 @@ tbody tr:hover {
     clip: auto;
   }
 }
+
+/* Header fit: the header holds the longest labels (German) at every width; when they do not fit,
+   its rows wrap instead of running into each other. */
+@media (width > 480px) {
+  .topbar,
+  .topbar-tools {
+    flex-wrap: wrap;
+  }
+  .topbar-tools {
+    margin-left: auto;
+  }
+}
+/* The nav has no scrolling row of its own here: its items wrap within it instead of running under
+   its neighbours. */
+@media (width > 480px) {
+  .topbar > nav {
+    min-width: 0;
+  }
+  .nav {
+    flex-wrap: wrap;
+  }
+}
+/* The theme list holds every installed theme: its widest name must not push the header apart. */
+.topbar .theme-picker select {
+  max-width: 12rem;
+}

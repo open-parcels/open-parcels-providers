@@ -638,6 +638,10 @@ tbody tr:hover {
     margin-left: auto;
   }
 }
+/* The theme list holds every installed theme: its widest name must not push the header apart. */
+.topbar .theme-picker select {
+  max-width: 12rem;
+}
 @media (width <= 720px) {
   .content {
     --ac-edge: 14px;
@@ -689,4 +693,27 @@ tbody tr:hover {
   .segmented label {
     padding: 10px 14px;
   }
+}
+
+/* Header fit: the header holds the longest labels (German) at every width; when they do not fit,
+   its rows wrap instead of running into each other. */
+@media (width > 480px) {
+  .topbar,
+  .topbar-tools {
+    flex-wrap: wrap;
+  }
+  .topbar-tools {
+    margin-left: auto;
+  }
+}
+/* Above the width where the nav gets its own scrolling row it keeps its full width, so the bar
+   wraps rather than letting the nav run under its neighbours. */
+@media (width > 1500px) {
+  .topbar > nav {
+    min-width: max-content;
+  }
+}
+/* The theme list holds every installed theme: its widest name must not push the header apart. */
+.topbar .theme-picker select {
+  max-width: 12rem;
 }

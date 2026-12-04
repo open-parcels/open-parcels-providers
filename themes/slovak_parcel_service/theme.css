@@ -824,3 +824,50 @@ tbody tr:hover {
     clip: auto;
   }
 }
+
+/* Header fit: the header holds the longest labels (German) at every width; when they do not fit,
+   its rows wrap instead of running into each other. */
+@media (width > 480px) {
+  .topbar,
+  .topbar-tools {
+    flex-wrap: wrap;
+  }
+  .topbar-tools {
+    margin-left: auto;
+  }
+}
+/* The nav has no scrolling row of its own here: its items wrap within it instead of running under
+   its neighbours. */
+@media (width > 480px) {
+  .topbar > nav {
+    min-width: 0;
+  }
+  .nav {
+    flex-wrap: wrap;
+  }
+}
+/* The theme list holds every installed theme: its widest name must not push the header apart. */
+.topbar .theme-picker select {
+  max-width: 12rem;
+}
+/* The add button sits at the right end of the nav row: keep room for its longest label. */
+@media (width > 1280px) {
+  .topbar > nav {
+    margin-right: 200px;
+  }
+}
+/* Below 1500px the nav takes its own row, as below 1280px, so long labels never wrap inside the bar. */
+@media (1280px < width <= 1500px) {
+  .topbar {
+    grid-template-rows: 64px 70px auto;
+  }
+  .topbar > nav {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    margin-right: 0;
+  }
+  .topbar-tools > .header-link:first-child {
+    top: 80px;
+  }
+}

@@ -748,3 +748,55 @@ tbody tr:hover td {
     clip: auto;
   }
 }
+
+/* Header fit: the header holds the longest labels (German) at every width; when they do not fit,
+   its rows wrap instead of running into each other. */
+@media (width > 480px) {
+  .topbar,
+  .topbar-tools {
+    flex-wrap: wrap;
+  }
+  .topbar-tools {
+    margin-left: auto;
+  }
+}
+/* Above the width where the nav gets its own scrolling row it keeps its full width, so the bar
+   wraps rather than letting the nav run under its neighbours. */
+@media (width > 1600px) {
+  .topbar > nav {
+    min-width: max-content;
+  }
+}
+/* The theme list holds every installed theme: its widest name must not push the header apart. */
+.topbar .theme-picker select {
+  max-width: 12rem;
+}
+/* On the narrowest phones the wordmark may break onto two lines so the menu button stays on screen. */
+@media (width <= 400px) {
+  .brand {
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.05;
+  }
+}
+/* German labels need the narrow header (nav on its own row) up to 1600px. */
+@media (1280px < width <= 1600px) {
+  .topbar {
+    padding-inline: 24px;
+    grid-template-rows: 50px 76px auto;
+    padding-bottom: 8px;
+  }
+  .topbar > nav {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    overflow-x: auto;
+  }
+  .nav-item {
+    padding-left: 0;
+    padding-right: 24px;
+  }
+  .nav-item:hover {
+    background: none;
+  }
+}
