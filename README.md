@@ -4,9 +4,10 @@ The official providers of [open-parcels](https://github.com/open-parcels/open-pa
 self-hosted parcel and order tracking server: one folder per provider, listed by the repo manifest
 [`open-parcels-repo.json`](open-parcels-repo.json).
 
-Every open-parcels image ships a pinned release of this repository as its built-in providers, so
-the Home Assistant app and offline installs have every official carrier without installing
-anything.
+Every open-parcels image ships a pinned release of this repository as its starter copy: on the
+first start its providers and themes are installed into the data folder (no network needed) and
+from then on update from this repository's signed releases, so the Home Assistant app and offline
+installs have every official carrier without installing anything.
 
 ## Layout
 
@@ -14,6 +15,8 @@ anything.
 |---|---|
 | `open-parcels-repo.json` | The repo manifest (format 1): every provider (`id`, `kind`, `folder`), themes and consumers |
 | `providers/<id>/` | One provider: `open-parcels-provider.json` (what it is, every host it may reach), its code and email rules |
+| `providers/<id>/provider.mjs` | Its bundle, built by `tools/build-bundles.mjs`: what the server installs and runs |
+| `providers/<id>/i18n/<lang>.json` | Its own texts in the server's languages, keyed by the English text |
 | `providers/<id>/test/` | Its tests, run by the server's test suite against recorded, made-up answers |
 | `providers/<id>/fixtures/` | Made-up fixtures (`fixtures/email/*.eml`); never real tracking numbers, names or addresses |
 

@@ -1,0 +1,7 @@
+{
+  "Address": "Adres",
+  "Address of the universal-lookup service, for example https://lookup.example.com": "Adres van de universal-lookupdienst, bijvoorbeeld https://lookup.example.com",
+  "Allow an address on your own network": "Adres op je eigen netwerk toestaan",
+  "No sign-in": "Geen login",
+  "On: the address may be on your own network (a LAN address). Off, such an address is refused.": "Aan: het adres mag op je eigen netwerk staan (een LAN-adres). Uit: zo’n adres wordt geweigerd."
+}

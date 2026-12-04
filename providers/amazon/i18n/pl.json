@@ -1,0 +1,13 @@
+{
+  "Device serial number": "Numer seryjny urządzenia",
+  "Import history": "Importuj historię",
+  "Leave empty to read back to the first order.": "Zostaw puste, aby wczytać aż do pierwszego zamówienia.",
+  "Oldest year": "Najstarszy rok",
+  "Reads every order on the account, back to the first one, and keeps it as history.": "Wczytuje wszystkie zamówienia na koncie, aż do pierwszego, i zachowuje je w historii.",
+  "Refresh token": "Token odświeżania",
+  "Sign in in your browser": "Zaloguj się w przeglądarce",
+  "Storefront": "Wersja sklepu",
+  "The Amazon storefront the account orders from.": "Wersja sklepu Amazon, w której konto składa zamówienia.",
+  "This reads your whole order history, slowly. It can take hours.": "To wczytuje całą historię Twoich zamówień i trwa wolno. Może zająć kilka godzin.",
+  "Your orders": "Twoje zamówienia"
+}

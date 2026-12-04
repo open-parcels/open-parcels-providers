@@ -27,13 +27,22 @@ function files(folder) {
   return out;
 }
 
-// Deploy 1 lists the themes; the providers join once their releases carry built bundles.
-const items = (repo.themes ?? []).map(({ id, folder }) => ({
-  kind: "theme",
-  id,
-  folder,
-  files: files(folder),
-}));
+/**
+ * What a provider installs: its manifest, its bundle (tools/build-bundles.mjs) and its
+ * translations; never its sources, tests or fixtures.
+ */
+function providerFiles(folder) {
+  const all = files(folder);
+  const runtime = (name) =>
+    name === "open-parcels-provider.json" || name === "provider.mjs" || /^i18n\/[a-z]{2}\.json$/.test(name);
+  if (all["provider.mjs"] === undefined) throw new Error(`${folder} has no provider.mjs (tools/build-bundles.mjs)`);
+  return Object.fromEntries(Object.entries(all).filter(([name]) => runtime(name)));
+}
+
+const items = [
+  ...repo.providers.map(({ id, folder }) => ({ kind: "provider", id, folder, files: providerFiles(folder) })),
+  ...(repo.themes ?? []).map(({ id, folder }) => ({ kind: "theme", id, folder, files: files(folder) })),
+];
 const manifest = { schema: 1, package: "official", name: "Open Parcels official", version, items };
 writeFileSync("open-parcels-package.json", `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`open-parcels-package.json: ${items.length} items, version ${version}`);

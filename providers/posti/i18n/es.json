@@ -1,0 +1,13 @@
+{
+  "Device": "Dispositivo",
+  "Device ID": "ID del dispositivo",
+  "How do you want to identify yourself to Posti?": "¿Cómo quieres identificarte ante Posti?",
+  "ID token": "Token de ID",
+  "No sign-in": "Sin inicio de sesión",
+  "OmaPosti (bank or mobile ID)": "OmaPosti (banco o identidad móvil)",
+  "Open the address, identify yourself, and paste the address your browser ends on.": "Abre la dirección, identifícate y pega la dirección en la que termina tu navegador.",
+  "Private key": "Clave privada",
+  "Role tokens": "Tokens de rol",
+  "Salt": "Salt",
+  "Subject": "Asunto"
+}

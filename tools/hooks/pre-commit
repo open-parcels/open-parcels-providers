@@ -18,9 +18,14 @@ if [ -n "$bad_files" ]; then
 fi
 
 added=$(git diff --cached -U0 --no-color --diff-filter=ACMR | grep -E '^\+[^+]' || true)
+# Generated from sources this hook checked already: the bundles, and the translations, whose keys
+# are field labels such as "Password" (tools/build-bundles.mjs; the server's i18n split).
+added_sources=$(git diff --cached -U0 --no-color --diff-filter=ACMR -- . \
+  ':(exclude,glob)providers/*/provider.mjs' ':(exclude,glob)providers/*/i18n/*.json' \
+  | grep -E '^\+[^+]' || true)
 
 # Literal strings assigned to password or secret keys (build test values from parts instead).
-literal=$(printf '%s\n' "$added" \
+literal=$(printf '%s\n' "$added_sources" \
   | grep -inE '(password|passwd|secret)["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'`][^"'"'"'`]+["'"'"'`]' || true)
 if [ -n "$literal" ]; then
   printf 'pre-commit: literal password or secret values:\n%s\n' "$literal" >&2

@@ -34,13 +34,13 @@ function parcel(overrides: Record<string, unknown> = {}): Record<string, unknown
 }
 
 describe("DHL Netherlands sign-in", () => {
-  it("is the account flow for NL sources only", () => {
+  it("is the account flow for NL sources only", async () => {
     const world = new World(dhl);
-    const ids = (config: unknown) =>
-      world.provider.signInFlows("account", config).map((flow) => flow.id);
-    expect(ids({})).toEqual(["de_account"]);
-    expect(ids(NL)).toEqual(["nl_account"]);
-    expect(world.provider.signInFlows("tracking", NL).map((flow) => flow.type)).toEqual([
+    const ids = async (config: unknown) =>
+      (await world.provider.signInFlows("account", config)).map((flow) => flow.id);
+    expect(await ids({})).toEqual(["de_account"]);
+    expect(await ids(NL)).toEqual(["nl_account"]);
+    expect((await world.provider.signInFlows("tracking", NL)).map((flow) => flow.type)).toEqual([
       "api_key",
     ]);
   });

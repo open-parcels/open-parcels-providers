@@ -16,7 +16,7 @@ import {
   shipmentKey,
 } from "../../../src/carriers/amazon/pages.js";
 import { STOREFRONTS } from "../../../src/carriers/amazon/storefronts.js";
-import { BUILTIN_CARRIERS } from "../../../src/engine/builtin-carriers.js";
+import { OFFICIAL_CARRIERS } from "../../official-carriers.js";
 import {
   CaptchaError,
   SignInRejectedError,
@@ -666,8 +666,8 @@ describe("Amazon courier map", () => {
 });
 
 describe("Amazon registration", () => {
-  it("is shipped as a built-in shop with a pasted-link sign-in", () => {
-    const amazon = BUILTIN_CARRIERS.find((entry) => entry.info.id === "amazon");
+  it("is registered as a shop with a pasted-link sign-in", () => {
+    const amazon = OFFICIAL_CARRIERS.find((entry) => entry.info.id === "amazon");
     expect(amazon?.info).toMatchObject({ connectionKinds: ["shop"], signIn: "interactive" });
     expect(amazon?.info.signInFlows.map((flow) => flow.id)).toEqual(["pasted_redirect"]);
     expect(amazon?.canReadLive).toBe(true);
@@ -675,7 +675,7 @@ describe("Amazon registration", () => {
   });
 
   it("starts a sign-in with a fresh device and finishes it from the pasted address", async () => {
-    const amazon = BUILTIN_CARRIERS.find((entry) => entry.info.id === "amazon");
+    const amazon = OFFICIAL_CARRIERS.find((entry) => entry.info.id === "amazon");
     if (amazon === undefined) {
       throw new Error("Amazon is not registered.");
     }

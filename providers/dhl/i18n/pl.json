@@ -1,0 +1,19 @@
+{
+  "API key": "Klucz API",
+  "Account": "Konto",
+  "Cookies": "Pliki cookie",
+  "DHL API key (optional)": "Klucz API DHL (opcjonalnie)",
+  "DHL Germany account (sign in in your browser)": "Konto DHL Niemcy (logowanie w przeglądarce)",
+  "DHL Netherlands account": "Konto DHL Niderlandy",
+  "DHL Netherlands account (email and password)": "Konto DHL Niderlandy (e-mail i hasło)",
+  "Device ID": "ID urządzenia",
+  "Email": "E-mail",
+  "Mój DHL account": "Konto Mój DHL",
+  "Mój DHL account (Poland, SMS code)": "Konto Mój DHL (Polska, kod SMS)",
+  "Password": "Hasło",
+  "Phone number (Poland, 9 digits)": "Numer telefonu (Polska, 9 cyfr)",
+  "Refresh token": "Token odświeżania",
+  "Regional DHL networks to ask as well. PL: Mój DHL's public lookup asks every client to compute a proof of work first (up to 2,000,000 SHA-256 hashes, at most 4 seconds of CPU per lookup), which open-parcels does; it never answers a challenge meant for a person. With a DHL API key (optional sign-in) Polish parcels come from DHL's official API instead, without the proof of work.": "Regionalne sieci DHL, o które też pytać. PL: publiczne wyszukiwanie Mój DHL każe każdemu klientowi najpierw obliczyć dowód pracy (do 2 000 000 skrótów SHA-256, najwyżej 4 sekundy procesora na wyszukiwanie), co open-parcels robi; nigdy nie odpowiada na wyzwanie przeznaczone dla człowieka. Z kluczem API DHL (opcjonalne logowanie) polskie paczki pochodzą z oficjalnego API DHL, bez dowodu pracy.",
+  "Regions": "Regiony",
+  "The email and password of your my.dhlecommerce.nl account.": "E-mail i hasło do Twojego konta my.dhlecommerce.nl."
+}

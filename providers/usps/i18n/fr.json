@@ -1,0 +1,14 @@
+{
+  "API key": "Clé API",
+  "Addresses": "Adresses",
+  "Consumer key": "Consumer key",
+  "Consumer secret": "Consumer secret",
+  "Informed Delivery": "Informed Delivery",
+  "No": "Non",
+  "Password": "Mot de passe",
+  "Refresh token": "Jeton d’actualisation",
+  "Time zone": "Fuseau horaire",
+  "USPS Informed Delivery (username, password and verification)": "USPS Informed Delivery (nom d’utilisateur, mot de passe et vérification)",
+  "USPS username": "Nom d’utilisateur USPS",
+  "Yes": "Oui"
+}

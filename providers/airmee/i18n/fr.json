@@ -1,0 +1,10 @@
+{
+  "API key": "Clé API",
+  "Access token": "Jeton d’accès",
+  "Airmee account (code by text message)": "Compte Airmee (code par SMS)",
+  "Country code (e.g. +46)": "Indicatif du pays (p. ex. +46)",
+  "Phone number": "Numéro de téléphone",
+  "Phone number (hashed)": "Numéro de téléphone (haché)",
+  "Refresh token": "Jeton d’actualisation",
+  "The phone number Airmee delivers to. Airmee texts a code to it.": "Le numéro de téléphone auquel Airmee livre. Airmee y envoie un code par SMS."
+}

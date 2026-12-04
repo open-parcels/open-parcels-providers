@@ -1,0 +1,7 @@
+{
+  "Address": "Adres",
+  "Address of the universal-lookup service, for example https://lookup.example.com": "Adres usługi uniwersalnego wyszukiwania, na przykład https://lookup.example.com",
+  "Allow an address on your own network": "Zezwól na adres w Twojej sieci",
+  "No sign-in": "Bez logowania",
+  "On: the address may be on your own network (a LAN address). Off, such an address is refused.": "Włączone: adres może należeć do Twojej sieci (adres LAN). Wyłączone: taki adres jest odrzucany."
+}

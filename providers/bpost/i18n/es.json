@@ -1,0 +1,10 @@
+{
+  "Language": "Idioma",
+  "Language of bpost's event texts.": "Idioma de los textos de eventos de bpost.",
+  "No sign-in": "Sin inicio de sesión",
+  "Password": "Contraseña",
+  "Postcode": "Código postal",
+  "The recipient's postcode; bpost's tracking needs it with every barcode.": "El código postal del destinatario; el seguimiento de bpost lo necesita con cada código de barras.",
+  "Username": "Nombre de usuario",
+  "Username and password": "Nombre de usuario y contraseña"
+}

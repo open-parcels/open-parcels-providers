@@ -2,8 +2,1343 @@
   "schema": 1,
   "package": "official",
   "name": "Open Parcels official",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "items": [
+    {
+      "kind": "provider",
+      "id": "4px",
+      "folder": "providers/4px",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "81ffbd2f2a64caa6e6f48c401e3901aae9729be1b149ace07401668cf73c4555",
+        "provider.mjs": "f5980bf2790b8d4535d027a49d1b3761ba8f53b393581cf2d207f787060dff0a"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "acs_courier",
+      "folder": "providers/acs_courier",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "2def2bed6804a030f5c0393d189108e037e23eeea322e381d3c7beadda53f372",
+        "provider.mjs": "0e5323c55432a59cadea2c10f5b68d0757771a41ffb3bb61a9d2a152bd98270c"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "airmee",
+      "folder": "providers/airmee",
+      "files": {
+        "i18n/de.json": "fbe81a3737eac319b9d30c969d12142917394eaf91740a8ab6eb5122da1afc98",
+        "i18n/es.json": "3ae4ba0355cfb9b4fceb9240fcbe2a024750356def9f8f15dc218fef565de3f1",
+        "i18n/fr.json": "7e35eff6810718c71a3246a3fbe8614868a5f9625bec0d3e59e24fd0650daff2",
+        "i18n/it.json": "f3883bdabb24d4505f98f3445d86c2fa736ed6cc753ba361d965a47acbf40606",
+        "i18n/nl.json": "87363063167dc668d72f094f23aecc9b826799d0bab9d19c3b30ab5dc5e50351",
+        "i18n/pl.json": "391b6838bb83fd190457cfcdc96d890dd3d3d8a62bf1e54ae9c50014befd0c1a",
+        "open-parcels-provider.json": "dc93a6853cf89741624c7958768b6f5aa1daa3c85f5dda2542a641f465ffa62a",
+        "provider.mjs": "b99bb4f617de92eb161582e94377d39b355534e6208035d060d2ac2490bb4cbd"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "amazon",
+      "folder": "providers/amazon",
+      "files": {
+        "i18n/de.json": "b7f6d38c8641f9e8d9bde552a55ab8a7d97fff8421a471466437c21b4b7e7496",
+        "i18n/es.json": "e96c2f68b5a3d03bbb508ab882e69fda260270ba225cbf8c39305d916e8c2994",
+        "i18n/fr.json": "679850bc90e2160298d5c5f3febc9b016418db52f10b2df5998d714f9bd55077",
+        "i18n/it.json": "2287205ecdb44ae0f2e941e7f230754e4a6330a08a2d27dd92619f85d6bcff75",
+        "i18n/nl.json": "8e6f746cc622ebff315a55b7ef55bf728c8634ee73ab826c87c7e9cf662277af",
+        "i18n/pl.json": "fdfe03ce221a164433d672e4c3b971417b3444907a8de331b488179638dd4485",
+        "open-parcels-provider.json": "230f7764f8b6eb54498cfa783e221bcc5e008ad5010b565b14083c0436a58e2b",
+        "provider.mjs": "b5b40676cb7b800692ceac60971e65dc3d7f4e48ab6f10854f147f8b2bb34b9b"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "amazon_shipping",
+      "folder": "providers/amazon_shipping",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "15dc5691c2eaa78d1e68247f592c130134f26d5438bc4e8e0a041a2645639be7",
+        "provider.mjs": "7d50deddb4be2e9cab7a4b7e947fb6f1478d91ff7218025b82af3f712f2dacb4"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "ampere",
+      "folder": "providers/ampere",
+      "files": {
+        "i18n/de.json": "195e03246ba45ec8cb4d408f3a5eda3e4154a18a50e0928fc43ae2a9af40bf1c",
+        "i18n/es.json": "9177d8b4128b03ca08f315abc213ca0fe30351b605182160c979342f99363170",
+        "i18n/fr.json": "b534f2f91a6897a7c8188555fd21c608ddba19bb3c58632b585fe1a784fba648",
+        "i18n/it.json": "a3aa58d9dc61666e753d9a589e23c37d1d231a6c6e9517fade25cb95ec4962f5",
+        "i18n/nl.json": "fe4b65d02cb413bfc37ce5bf38c4dbb7314849bb65d460cd03841a5acc04d7b9",
+        "i18n/pl.json": "09549b183260be6eb7241c46de0f7ff1764e73dc0ace1e3d6716777aced187cd",
+        "open-parcels-provider.json": "8830574adccc6ce894f890b3eebb4b95b57154846af9273db73d9f980c398cea",
+        "provider.mjs": "4845f9e310a7dec0abff747d2e04a42e613452b8f6f58ece5bba8c8d170e2214"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "an_post",
+      "folder": "providers/an_post",
+      "files": {
+        "i18n/de.json": "a396b27e17085a212b2e36237e61fc7818175df655ea51d05386ac11e2c94447",
+        "i18n/es.json": "cffc3c781bd6a29e3542745786a127ea2dec8de020d07298a0e695d5657867e0",
+        "i18n/fr.json": "bb22fe4022e1ff8e5716d5b84ab814f95fbdecce7b29d0186285a6f23e8c4843",
+        "i18n/it.json": "828f8c9c673f776303206598195773fa5b2093e73bf80b58c66589cc587ad3b4",
+        "i18n/nl.json": "a6958173b801579c86e96478cfde920d74aca84591454c79e87b0f88a78f85c0",
+        "i18n/pl.json": "efeade57b6ff82fad2ecec577f3c6faac9628aeb357a9ccfd1bd491c3405ec48",
+        "open-parcels-provider.json": "98c0a9688afbf4e966cfb8ee7162a8e005074d8f1a13be964b15e0615b66012f",
+        "provider.mjs": "a98c3c55744062f40746ada20750fc4e60e2bacd5e012f298245000007763f52"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "apple_express",
+      "folder": "providers/apple_express",
+      "files": {
+        "i18n/de.json": "731229002ace57c8fcd12e1d9f30b8afa97a0877bffe5bb846a6bee07e34493b",
+        "i18n/es.json": "7b18fea0b59918ad16ed8f24f6fc337660aa4f2981ff61b52b0d883476b6f99a",
+        "i18n/fr.json": "c2c10d9de6913b379f6f85050be081b63584aed0376ce7663b2a075ba5588b69",
+        "i18n/it.json": "c6d7cda5d8a418c92ff417ee6a2027e792093367896bf3a9b436693f229ce6c6",
+        "i18n/nl.json": "7ba2b115176f4cfdeb644d4189008558a9a8aa2b94a7cfaed2863adec2188fe7",
+        "i18n/pl.json": "dc0dc9ee710587359286c8892b4b19707b32d8879d9b2a560b8a410aae4f1954",
+        "open-parcels-provider.json": "3f77163a6ab3337af278b9f008edbe9a1ca95001912b5878c317d0ed5c318f82",
+        "provider.mjs": "f7dc43be0336b17525437e6cdc700c9cdd248c9d9b5fd2e18b7dd1a15ed59c24"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "aramex",
+      "folder": "providers/aramex",
+      "files": {
+        "i18n/de.json": "85f140ae938666053580c842090d966f4f50b25afccda5ccedc90bc5225dff3b",
+        "i18n/es.json": "cd317b2cc9a512bf761d8a24aedb243822f07f9b875de4cd577a24b964f96e00",
+        "i18n/fr.json": "e8cfe351d7e31ad550b092f900e9ebcdeaa6b0eff29e945c2100fc1dbbe65784",
+        "i18n/it.json": "ef15949e0b6b4ff750ad0d2057e7f1c2d218be36aa1dd41a6dd0bd89550979d6",
+        "i18n/nl.json": "f81be6f3217e41f4d79068ef8ec6226edb833bd171265cc23b03d4393d91d064",
+        "i18n/pl.json": "7a61ff0076761474f18c4a3c5085ed1bbea545d39f65e617ea7fcf40de3d0a70",
+        "open-parcels-provider.json": "d8b726f0856c52b150a381625653ed66877fd52e06223b9586be3cf741b01d4f",
+        "provider.mjs": "e0780f39ce5b39eb7e736b09c1c543235f97994bf80090b3998fd76ca13623c4"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "better_trucks",
+      "folder": "providers/better_trucks",
+      "files": {
+        "i18n/de.json": "fd89cc4f95d08986b3a6ee3789162c3f4cde3fc50a4f018280e8296b66282951",
+        "i18n/es.json": "12a1454dd851390b9be69e89013e1a4c0198696c2a1cd54d4ad36618557029bb",
+        "i18n/fr.json": "4501ed5deb98c4bfd2c58eebece428267f919ca4185bb56ff70253481e8d4e2c",
+        "i18n/it.json": "85a5ea4217dfb2aaabeb763d45be5318d8b1cb171ec286c3ea598983dcdaf211",
+        "i18n/nl.json": "1f472ee53bb863727cb325e6be456a8a18e1abc735b0baf6853ce79620cd60bd",
+        "i18n/pl.json": "92f70ae68b53d462df29c1f97344271d71fb1264ff293660c2835469d62604ea",
+        "open-parcels-provider.json": "33fd5ec1bcb52398b4f52ae2542ac52e4e24aed8f62940929ef7aaefbb69969c",
+        "provider.mjs": "907394c0b9e7ba4ed86cbfaf4fa8d28c908539b2079a8b4babd9cfade599235b"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "box_now",
+      "folder": "providers/box_now",
+      "files": {
+        "i18n/de.json": "6efa184717df75cb70466cc92b9792a81a9570c9fb214359176f41c4ca9aa85b",
+        "i18n/es.json": "713c0b38140677415fcd4ef46f9a8ba27bf00a0981ee8023059f6528b265f8e0",
+        "i18n/fr.json": "f4473a66fe029bf63f534b84e989016351914ccbb70ce4249ef9821f08bd67c7",
+        "i18n/it.json": "0ac240dda2ce6a5fd231d9e636c238c40933c81a33539aeb1aa75b7a513575cc",
+        "i18n/nl.json": "ccfbd0be209edcef644cd6130a162f51186b8b812a33e53908241e3492c20e9b",
+        "i18n/pl.json": "eaacfea0e2f8b03ea4be70946170ec0f782e6c7311b1092e051beb065e4d4248",
+        "open-parcels-provider.json": "be6a4cb3af41b9e75644c2f1f87eddc7255cdc99814a2016eb370de2822be2de",
+        "provider.mjs": "e43f225cf560e815a71a45bf8158c95f53993c23aac6d3173e9c37e02d53d1a7"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "bpost",
+      "folder": "providers/bpost",
+      "files": {
+        "i18n/de.json": "70545e613cf1d120962cdd40fe14edfd667e72a3f49a708be6cdc93dacbe3cc5",
+        "i18n/es.json": "1f00c0f24ffe2135636d36650893cea28e6075c895e3339414cb93a0e548e88c",
+        "i18n/fr.json": "814f8b02a0422f71456d2b600a0eb9dea9a2f648ef845c105cc9b4126ac8b217",
+        "i18n/it.json": "f9e2a9809d4a1664aed96040be230bc4875df0ad0c67b310d78b8467fa4c65fa",
+        "i18n/nl.json": "1eb61e5906f5e8dd408b30ad1d170809c03ae54ed1b20f843cee4f3be113237e",
+        "i18n/pl.json": "ed058affaf31c3c957f5756d38ef287f5c16fa4e45dfbe4dc020cb13a44cdd86",
+        "open-parcels-provider.json": "367a6d5695c043fe24b4f1e6679af28b11f5cd32ddbc8d93cc130044ec986208",
+        "provider.mjs": "399e1f918ed29fd2ff529da2131418d3fafa88cbe66cc1e22b2b8f1be5d2974a"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "brt",
+      "folder": "providers/brt",
+      "files": {
+        "i18n/de.json": "a396b27e17085a212b2e36237e61fc7818175df655ea51d05386ac11e2c94447",
+        "i18n/es.json": "cffc3c781bd6a29e3542745786a127ea2dec8de020d07298a0e695d5657867e0",
+        "i18n/fr.json": "bb22fe4022e1ff8e5716d5b84ab814f95fbdecce7b29d0186285a6f23e8c4843",
+        "i18n/it.json": "828f8c9c673f776303206598195773fa5b2093e73bf80b58c66589cc587ad3b4",
+        "i18n/nl.json": "a6958173b801579c86e96478cfde920d74aca84591454c79e87b0f88a78f85c0",
+        "i18n/pl.json": "efeade57b6ff82fad2ecec577f3c6faac9628aeb357a9ccfd1bd491c3405ec48",
+        "open-parcels-provider.json": "1afe0afbde18e3fc26e89afa62d8becc4bc19f11c8513c39699a675d246ad920",
+        "provider.mjs": "8dce98285153312075300c36e528202ae32bbb0a3db0cbafcb311bd6c09733eb"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "budbee",
+      "folder": "providers/budbee",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "4550a4fc9c7474fc1dc46cd96b1e7aef84c6bd8da02c03bd65e63faf82f5cb7f",
+        "provider.mjs": "af32c0e74a8d93410384af0a93a03e77a66779b8d4497cbd39d6e93c0d268840"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "cainiao",
+      "folder": "providers/cainiao",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "1837efaf5d5ee3c636d7396b8a93f9a1b90a7fc190f1744ba6157e68024a7895",
+        "provider.mjs": "071358abdcc0df9f5a0339974bf5be652d16ce9fbff644d43c0363060cc0120d"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "canadapost",
+      "folder": "providers/canadapost",
+      "files": {
+        "i18n/de.json": "b07eb2a89c2d46f658ad6953e231644a5cb87f86bf0f6e7eb25948c61675acbe",
+        "i18n/es.json": "921da5f347e7e720f5575183f28ec73c7bcf1196775f299ac3bb3d71f5c9d36a",
+        "i18n/fr.json": "f32b9e8456e743b655dd3db100a72174b5791affe97661975483c0954f4b48a4",
+        "i18n/it.json": "e022a66f52a38e175b9e6fed2f5d2193ba91ad3db669fb21b6984d0ca94d13d1",
+        "i18n/nl.json": "307a1d71a6666b069df1477b117a7a1abf2f081f3208cffd5f90a811c9e5141d",
+        "i18n/pl.json": "47c7d9b4b8c2c6df1e3e0e400861b63fdcda60f1f83d4f12810772437299aa01",
+        "open-parcels-provider.json": "2f95bed44dec8451a134bf581aaaf3adc3313ec4c88010b2f12f8245c3e634fb",
+        "provider.mjs": "f73fda95f5a59d294226237dc2075851d40d9e9c899aab680b1d14a270a1a97e"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "canpar",
+      "folder": "providers/canpar",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "e3afaf4f21bbbd18bec4ad883397374ee49f5dd25b8d0f4cf5547e571f87f7a6",
+        "provider.mjs": "cbda53409f09b6591230ae1b563291cede98bb45ade8fe45c3c10146c6c8d70b"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "cargus",
+      "folder": "providers/cargus",
+      "files": {
+        "i18n/de.json": "66152875c628994a368c02340084fa1eb41c178dc449798153be75f40a306a0d",
+        "i18n/es.json": "5935da1a165d5e6e5c47c2e248c042061dc02f02c63168a2c6626b77660f89fb",
+        "i18n/fr.json": "bd5ac0f444f42c11000d984710a59509e41e2958eaa9e130d3f180701266e9d7",
+        "i18n/it.json": "85378ddfca3b61b97c7fb4314d474b7f6838a8e9d9814e1719a9d15ee37a0463",
+        "i18n/nl.json": "4a55a4525ff97390607cc7cbcc7e5b5e611e4586b306e20bb6320bebc442557c",
+        "i18n/pl.json": "696c74ff6fb649d396141a320c717aaa9cb2b27a493a11f19ddea1eeaf3698da",
+        "open-parcels-provider.json": "b11a64cf4dbbb38d8a2e289a56793234b0c1c2a39f7ae3156d32d399fd89ba76",
+        "provider.mjs": "e94db2b99893ffc8cc3a7683e63e3a0b16e97507f2c877ed84375a16833ffe25"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "cdl",
+      "folder": "providers/cdl",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "6742424b85f0c7bb9ab0dfcfa2a188ffee81965f47fb4c2fc797971ad7377851",
+        "provider.mjs": "77cadb8698d9fffa155de7fed2a379bfb85b928de6e34a30c170b1c10610c483"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "ceska_posta",
+      "folder": "providers/ceska_posta",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "d0bcfdd0776116bbd64250a9adc91d2e63ab7574c27fdd9ef672f81d80cb0632",
+        "provider.mjs": "3a433573c7893ead5117f683dc3edd16bd8030e7df23cfd7dec622c81c846f96"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "colis_prive",
+      "folder": "providers/colis_prive",
+      "files": {
+        "i18n/de.json": "9ebf50cd8a6faf912dcb944f3e2a345eac45fe36613f0ccd5ccabc25a6840dd5",
+        "i18n/es.json": "d19dbfd50a431b25ca0fd2e3e52e6a0fdb03b1f2e835813780ecba8b2ec007b8",
+        "i18n/fr.json": "a8f179e23db82f9478c6690179b6842df56b104ae73e40cc4da2a90895518f35",
+        "i18n/it.json": "173aeb7c0f746f3cafee27810e527be5ffd0dd181e9869b9a9f8197e8f442be3",
+        "i18n/nl.json": "460ff9221c24da0cae223511308554cbbd0f3534501d2a18db99deddc6916294",
+        "i18n/pl.json": "0bb792862156546403e1b709aab474237f28fa30ad53e9945611b2aa6d37f8ce",
+        "open-parcels-provider.json": "753aa551ae4df37353e7be12ad11e352f7ee82d9c3eb93cf9f1ddd3d9d1dc335",
+        "provider.mjs": "c047b91176a82bde4261f43084d7d077e2e0c469d060c21bf31488444e9f80da"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "colisweb",
+      "folder": "providers/colisweb",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "2c969d1f85cfa063d0bfc9d3863acfd9c5f8ee9522a34f89930e015e9615b380",
+        "provider.mjs": "933ea8a6a5058a6af7c0fba85c592bb802e6932d4a1a5f5b4594019ab0f3bcd8"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "correos",
+      "folder": "providers/correos",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "89787dd5468de720072d5090e85ff6045182f3ec37087c88a5437a05a60e9718",
+        "provider.mjs": "ed11f9579e34016c8f21f1337bd99cad5b20ebac4c95cc15756dcca919a41745"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "ctt",
+      "folder": "providers/ctt",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "b4ade7de129e58bbd11f6d1e8fc59890336b5bb487b24982c4b8ae3c1e49dd96",
+        "provider.mjs": "e6880f25df8cccf4a2688912d0603412a1b50d9504d0830e3eb8146ff6bfdfa9"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "dao",
+      "folder": "providers/dao",
+      "files": {
+        "i18n/de.json": "f6b48c248c2608a9b70d5a7f19c5acc8edcf0ff78370bd9098757b3ac914f98b",
+        "i18n/es.json": "7dd0b5dd54654bd2b051941d17d839112aee66fe17378126b99e789762225633",
+        "i18n/fr.json": "2bbaad1f7f61e48da598e2cffd491ce4e7dd8cdffcd93754ce13e36eab951866",
+        "i18n/it.json": "673df6f2fb82133a799839f9bb6b76cbe2670c996d917152c158ec865d14d434",
+        "i18n/nl.json": "a9c6cd79ccfe6a1e9cb0125995648a5e246c8f64d2ee0f00ac5bd8e3e7f934bc",
+        "i18n/pl.json": "7aff462beacefa407e6d5dacd751debbc6b38faf71bcd983735072f2f41c55da",
+        "open-parcels-provider.json": "1fe85972ace8a0847c49a0b37cfe73702a705ac16c3d753cb268648d09d109cc",
+        "provider.mjs": "161763da22d87f590790166a12d4d87a0687bdfb3d0aadc51d2be4956480d8bd"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "delhivery",
+      "folder": "providers/delhivery",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "475eb1b4e5322458485e164c7728227e95c823bbc569985174ca6cb1ddaae927",
+        "provider.mjs": "4bd7dca97959f1e36d01ada1f4b8d7b6f0879a5afb928f2ac94c3b2d55a1078e"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "dhl",
+      "folder": "providers/dhl",
+      "files": {
+        "i18n/de.json": "5efe6346b2b9594cde126c515c09f78ce4621a0afd69006ed8c9f05ee9db981d",
+        "i18n/es.json": "ee7779dfb9c9d93dd1800a11de7c86d39acc13834c6df71c0f004a0526d5182c",
+        "i18n/fr.json": "7bdb8865bab97498bad93b64e8af03b40b84e0099bce58ab58dd10d2c298e980",
+        "i18n/it.json": "fc9c40a3211f7b91de6178a042d1239dc8c90fb9e45bc8bab4c17830ca4ba112",
+        "i18n/nl.json": "6eb92cce1259f5c2a00b65ebe40ccf9e1c202a2c5656314d692dfae9eb2e5a60",
+        "i18n/pl.json": "d519f2c1e651f76b18a27834738534562a7a46ae875d679e2e5e18657ac26017",
+        "open-parcels-provider.json": "a050423bdec8610b78c6a9a2eae1a4c2e4588bda9e0e8a7126f07ca73485b55d",
+        "provider.mjs": "b13b73c223fc9dc76bf9786fae409d982d45d5cde80cf8ee2cc45abc0d0708c3"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "dpd",
+      "folder": "providers/dpd",
+      "files": {
+        "i18n/de.json": "aa4459b11ef34028b5b08ab7d016381ea24e128cb8c6727e7345a35d0a16d299",
+        "i18n/es.json": "85a24b102764972c469a69072bdfdebb9700086c22a2d4f50cb19faf95a7e315",
+        "i18n/fr.json": "1753f92c8dea6396d5609f76eb8672369213f7293149c9c3dcadadaae31ffb6c",
+        "i18n/it.json": "104a83f1ac2262793ce736d074e5b4d17224cd2b20e35e91157c0e3b10df9cf9",
+        "i18n/nl.json": "41d84d9cfe4796f7802f7ebcb4bc5ab20a2a70283d689dafb930113228c7d0f2",
+        "i18n/pl.json": "b9ea85a21aeb180549ce0357d1e20024b2f43de830e17fa12bcfabdd50258da2",
+        "open-parcels-provider.json": "4142cfb598d8ad5343818967d5db9a04ddef924f0abe29b4b5a843b20fc8b71e",
+        "provider.mjs": "bedfcc42394a4d9d893c5446540df0062c2e71e4148cf6b49bd9c7be933c9ef4"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "dragonfly",
+      "folder": "providers/dragonfly",
+      "files": {
+        "i18n/de.json": "84f063b711e4bbe0f74cbcaaabee1b15e3fb4acbd18fb62e1f01ebcd73565efb",
+        "i18n/es.json": "1ce259c143dca990e0452e1c4422b781c8b92253a853867f66a0fd34a6d7b1b9",
+        "i18n/fr.json": "071dadf725fcd6a66e7ee4c1b737dd327ef96dcccb5e7146cca63484cfe8eb98",
+        "i18n/it.json": "2d8c22117e9d45f6a5f7cd70ecfd5dedc02ff253900fddf723565f6879b7bf12",
+        "i18n/nl.json": "6a64e60d481c76b07682f3f4c54e486956c097c0a42b3d2d2ffa90ea21ed7ccf",
+        "i18n/pl.json": "926ae5f9636cae15429d0e91e5af4ef668702394791b7e0effd835db5ae30f64",
+        "open-parcels-provider.json": "f69ec8c80dd410241154ced4cb486019a43f02e39ef0d73b4e7294c544c3de66",
+        "provider.mjs": "3075c2d007958960ca345c3c8568043bcc58c6c2b508de8d776c2ac08bb4f31b"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "dynalogic",
+      "folder": "providers/dynalogic",
+      "files": {
+        "i18n/de.json": "620103bb6eb0e8d7be61293d4c6bfe517dfd9f97524e39e8aedbd3e755bbc5a8",
+        "i18n/es.json": "a42ed1116869d99fb5fc21f806289979d92aa3213b21a728aef77978fa9b04d5",
+        "i18n/fr.json": "52b2052631f6b17d6de64f858e65513f449bd95c93502160cdfeeb582239e7e8",
+        "i18n/it.json": "f3a2fe7f8242542e4672513c48511da331c64f513407b55bf99e9e8e93cc9345",
+        "i18n/nl.json": "ec3872b8974371591a7267a2ff029e189f4498026cdb727cec039eb374f129dc",
+        "i18n/pl.json": "81942e5c06754518b8b8767dc2d132550535425eae96afb1ffca806e3f637408",
+        "open-parcels-provider.json": "344de56804b88d2ef62a6b045b0597514183711323f8a4463cc48a47420f73cf",
+        "provider.mjs": "86f398c680cad9ad07938edb663d9ce925185e89a9c4d3eaed7fd034936468eb"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "early_bird",
+      "folder": "providers/early_bird",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "d7433c60890010904d836654a997dc931948678acab4dd75a75a87b5f621965d",
+        "provider.mjs": "85d65a30ad4812d7fa5aa2cc200e6c2dfddb44b5d83b49d988a16e4cc20370b6"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "econt",
+      "folder": "providers/econt",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "5237cfaf2d2ff0810cc1b3df81b9eaa59bfd8661276601d84b94a84e99e6564d",
+        "provider.mjs": "5842b73128d0e265f459c0ba7d39b83859cfc9d5b82401027f2ffd80656fd59c"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "ecoscooting",
+      "folder": "providers/ecoscooting",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "ebd5aa9aa4330b531cf85d86a7e488afedd30e4551fc345d68981c28cd9c83fc",
+        "provider.mjs": "36e0a6314b60ca4637e6ebde080a8d034ef3f7c7930ff790fc9410cae5bc7d9a"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "elta_courier",
+      "folder": "providers/elta_courier",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "8a27488238a4682870611642539d9e0fe258b6500b4204fc8f8a428cdf1dbce0",
+        "provider.mjs": "06878c1b508b5dcc2660eef60fc3739670fcceb30a035d6d67039e4de16a13b5"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "evri",
+      "folder": "providers/evri",
+      "files": {
+        "i18n/de.json": "620103bb6eb0e8d7be61293d4c6bfe517dfd9f97524e39e8aedbd3e755bbc5a8",
+        "i18n/es.json": "a42ed1116869d99fb5fc21f806289979d92aa3213b21a728aef77978fa9b04d5",
+        "i18n/fr.json": "52b2052631f6b17d6de64f858e65513f449bd95c93502160cdfeeb582239e7e8",
+        "i18n/it.json": "f3a2fe7f8242542e4672513c48511da331c64f513407b55bf99e9e8e93cc9345",
+        "i18n/nl.json": "ec3872b8974371591a7267a2ff029e189f4498026cdb727cec039eb374f129dc",
+        "i18n/pl.json": "81942e5c06754518b8b8767dc2d132550535425eae96afb1ffca806e3f637408",
+        "open-parcels-provider.json": "0df97e79eca11e994b12c6a3b7da7fa0f6a9aeaebe5a6cd93e40552087d8a78f",
+        "provider.mjs": "e0d3abe1147e3070ad5a26211583b557bd4140c7fd3ae63edea8549dd774875b"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "fan_courier",
+      "folder": "providers/fan_courier",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "f6fe008010a27253fe7911cc1c68b2f83d446154b13ed7f702b56350cc88bfdd",
+        "provider.mjs": "0e8892d0505a9c7b5d06f9683d3d685f4e904b0fdb34d5ee1fbd046196bc8bed"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "fedex",
+      "folder": "providers/fedex",
+      "files": {
+        "i18n/de.json": "3e2ed03e7b67209d9a1b7afef2bf0bf7ba6aa9091715a92d102f5bd4810e179b",
+        "i18n/es.json": "28e6877b24371d1b662b64c7cfd18927206d3d47be2437fc32e93bd70ec054ea",
+        "i18n/fr.json": "8ed3a0255b13f1c02fd8d48ced5a6212aca6c44f8a321b52bba5195a9bca6537",
+        "i18n/it.json": "7f12cd5cc44f385a71b61c4ff1eb276a627f8c1eff73a62c501abb936d98a66d",
+        "i18n/nl.json": "42fcf3d45e7b6b875ab6f2b108e75d6be9fc16fe012eb36b5d89e42b103ab74d",
+        "i18n/pl.json": "0dbf8550787cdfa4ea09cdf375301942c67d833ad8c337dfb0e85b38e4973996",
+        "open-parcels-provider.json": "343ab92dd3aea08d49701540b8cd5bc57268d2a664d85ca0519a7462bdf61cba",
+        "provider.mjs": "595e39ae25ac60412415f6d55178643a61063fec6870f37c5729244a497084ed"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "geniki_taxydromiki",
+      "folder": "providers/geniki_taxydromiki",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "c0eb96e7637191235d50593ed66e94242461f4ea20816ddc6cf9ced823bc45c5",
+        "provider.mjs": "655ce71bf4a6aaaed84d850faa4dd6467ca677ff42ada8f59dcbc2fe17fd9872"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "gls",
+      "folder": "providers/gls",
+      "files": {
+        "i18n/de.json": "a6131e04862bb7ff708505884fe251be2563ccdd82f00bbb6d7967291944a44e",
+        "i18n/es.json": "bd2367d2ba3df368dced121f5519a2b4cd10f98508959cc8cd4915324cefd1e7",
+        "i18n/fr.json": "2e9a7a611c01aa45462cc6fc101c82434d0d988ffc5039ddc2b424c52ace3c68",
+        "i18n/it.json": "02cbe43559ab328e8b94d85b6619d4f27336e11b09c3f8a50eb31043073ea51b",
+        "i18n/nl.json": "ed335e0141cfd706e9e5ddc55171cfd5248eaccfb27546d7de71747a85dbf751",
+        "i18n/pl.json": "683b705f00857f52a5e9014b4b9604d797b1a3b27576460e41fc5505e2c1e51b",
+        "open-parcels-provider.json": "84c2b3462365da5f42d78de6802bcb0483e902254f1847ffeee613e8a3fd1193",
+        "provider.mjs": "39d4c402710485494aeeed6d7fb529d50a17a46cf2963e6a3f13f922ef9f9dc7"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "gobolt",
+      "folder": "providers/gobolt",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "f318bf48ad88bebad8b61d58f780f2eb69a1f12bc16ce497748f18e06664b0ef",
+        "provider.mjs": "68b23e86023d5c72564ce91cf78b4b06adf474cba10ddbbf32e4e1d7cecb8028"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "gofo",
+      "folder": "providers/gofo",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "d728ee863b6fef27ded1905085df97026fff57b4c33af568bb8fc388b65e919c",
+        "provider.mjs": "bdb2e2fad75a54306b3a536b741dec0af774c99d0bad555a86496b759c71327e"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "helthjem",
+      "folder": "providers/helthjem",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "8e1e8cf7119b5f213836a1313ce69855c78f6aca9eb2342ad35fd8244477c9d6",
+        "provider.mjs": "920f0003aaabc9baf4dd2cf68647c2ff26497c728a88e9f7eb32840982722d89"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "hermes",
+      "folder": "providers/hermes",
+      "files": {
+        "i18n/de.json": "ee089d06eeb7895bba8355bc8da286f8a871d97ef1f3c04441cedbe56e6f9232",
+        "i18n/es.json": "2a173fb6e90863268ac1e5b17ad57720747bff31bb0862e111ec8b4c88cafb3c",
+        "i18n/fr.json": "6e4f0ad5b4993c23996d810f7c91e6d3e2da51ed903cfb8e59a256f1324ce2b1",
+        "i18n/it.json": "9692b3e5673d87c2872527e7ac618d43aee3e902c66519858defe674e52980ee",
+        "i18n/nl.json": "1df03bf3cd64de5e34f451e5f3f0450761ecc258d233bdf102c39f3123eec906",
+        "i18n/pl.json": "503fcb409bd1e4ae33c08811db72a6ee28a0fa23efb852c5fde00c8195a36c58",
+        "open-parcels-provider.json": "85ce479b2f2bb5b62ca6a51cb3231d5d92e84ff150e7081e2e3d20c01f0f8e5f",
+        "provider.mjs": "83f0bc24fc699c5cb5f18a82f03300b4d01a3586a454182f25ce26b37ae716e2"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "hrvatska_posta",
+      "folder": "providers/hrvatska_posta",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "fe427b71428b385ff47d2fd98829c0bf580ef085783a7e8c55157635854bf151",
+        "provider.mjs": "d4c5f4d3f0c64c138ed7eb36bcd8fe2563229ba2cd6db19651736a87896b0cad"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "ics_courier",
+      "folder": "providers/ics_courier",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "0d6f062b5e94222194661915e4f723e2ec787e4a5d359c88585e25a91cc84d54",
+        "provider.mjs": "f07c52717a9adcfa98a7922a14489bccad87999a459c06962fbae7d01b2355dd"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "inpost",
+      "folder": "providers/inpost",
+      "files": {
+        "i18n/de.json": "6101775fed4a4ef582b3fa84d8fd19a2eec0dec5650e08ee4958c9a3f8055f32",
+        "i18n/es.json": "e4dfc0ea6538f44a5e1eba3eaf5d1dd09a7d23488ea3d4db1572bfdb6ad3d676",
+        "i18n/fr.json": "00b15137e7c57c9be44dde2fdf797aa020c64db47856639d43aef2d9b87f9bf4",
+        "i18n/it.json": "989da3058da2922f577de7112f5462da0c0f6d871fab3e082ce5e3df4ad6ccfc",
+        "i18n/nl.json": "e30dfe06cd35f19d8cbee8aee9f67cacc73ea9537b63cdd60299ef38c7bc3e39",
+        "i18n/pl.json": "b85fc2f1aedc1107ea6d20aa5e077dc96b8cd5b221a1001cbc888d2d180b2706",
+        "open-parcels-provider.json": "d7e5767d8a6d8a4f61a58d1b8441de1cc9b19ccb7264c44b4dfdc9669cb514f3",
+        "provider.mjs": "990cf37e2ec8c8093a6b7bcacf02834e756ab1fd14000d1f15ee7d1b5fcb4734"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "la_poste",
+      "folder": "providers/la_poste",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "bd98a1829274c5e28ad105a8fc1c2c382e5572eaa60fd2e6a23c0c337811b441",
+        "provider.mjs": "940c4e7420e71be1152920dc7bfa4d7785d7d4ccf3d8ef8a13d91c9a788000f6"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "magyar_posta",
+      "folder": "providers/magyar_posta",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "f046857c66621835fd6211c42de2c40b7a03f7137102be86b23202d7e684865d",
+        "provider.mjs": "655ca90d990a54b849ba75ce0baee70e75eb76dbb4b0c23d37369dd45173a131"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "matkahuolto",
+      "folder": "providers/matkahuolto",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "33cfd780545eca1764963fb8d5e9f848b095f71c5d9bfe642b990d757292a565",
+        "provider.mjs": "df72bd3e270411ecc27a50dbf0a4b547139fcd8d97357392d62fb875137bf7fb"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "mondial_relay",
+      "folder": "providers/mondial_relay",
+      "files": {
+        "i18n/de.json": "d39a0b236407a4dcf93919a5fb324e8535227ad32317b22b1d88a78474101f4c",
+        "i18n/es.json": "1cd916e50975aa8f6be5727b0d32ab1abd92df5a5f2dcab2efbb5fa71f34dd95",
+        "i18n/fr.json": "3b9c267b84edf39e02744ac677571dfa8ffff2f9bbca2fc619bba19273c5bf40",
+        "i18n/it.json": "c4687aca4692bd0427533c2f37ab74bd7646e68f45a95ae8ebbbea6022d95df5",
+        "i18n/nl.json": "67e2fa646a27fb702c114e33d0d26f055bc065f7c55d29533b02c08d802c6bce",
+        "i18n/pl.json": "600d3fa632d12de1680fdd4ebabc2ca86f6dcf4812823e519aee59db42a0ef83",
+        "open-parcels-provider.json": "221247679fd9a62f570fc5b5b68d626d89613aed31443bff560eb06e4072f044",
+        "provider.mjs": "16d1c11ab06faa9a441c84c74f143b89c45d869c104fd88b0f77ecf2f5bc7226"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "nova_post",
+      "folder": "providers/nova_post",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "e11f4b4a13b7bfa60d9af4714b910fbae2626c3db0cf90a07941f084ad624ad1",
+        "provider.mjs": "f5f5a0fb9e497a5f287f0f01aa7c08555e44cfca5cb3585c87ca957bad7d23ef"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "nz_post",
+      "folder": "providers/nz_post",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "9ab33440c5689a56b36502930f4f55e4ad91b8b4168bfa10bf41f28552b705b0",
+        "provider.mjs": "f40dfd282cd888c6dcada0b27491252438dfa35f433f42487653f77b2dcffa30"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "oesterreichische_post",
+      "folder": "providers/oesterreichische_post",
+      "files": {
+        "i18n/de.json": "d9a711e845dc8a33f7fa1749f126aab14af5421b09947406b757d9b7fe977d73",
+        "i18n/es.json": "1cf66d3b95ecf87b90f9307f7692b48c1b4a0602bc4d985e48925ac7e1c496ab",
+        "i18n/fr.json": "c313d59b6220f42261ada0de0ccc146c13c3746b7f01841ef3b58ede923073a1",
+        "i18n/it.json": "7f5406128cf87f8b39e7ad4175c1f3fff689fa8815bf2ecb8386a8458c4bd8a8",
+        "i18n/nl.json": "3ca4a63580da9c2d3a7f7efbe7cf044305b0f94d2a6c2cb73b3ab994b869f32e",
+        "i18n/pl.json": "445fb9d425b5a2fff482c45db40fdcf616adb1dc622d3ca9b191e50bb7512e14",
+        "open-parcels-provider.json": "adbb1be9610ca5de69d2e51300cc9b30c8b7f67448c7356c50743bf66236a126",
+        "provider.mjs": "c76cb48c941771db0531b85a5bcb67a8a870fb278157bbd835e31a53afe67b3c"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "ontrac",
+      "folder": "providers/ontrac",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "6feea622c22909c7abb4fcb7e0c00258bc507a9f7912bedb336a9d4fa6de2fdd",
+        "provider.mjs": "2bea476cd4785372d83f79a661322eb7c281bfc1a07fe1d2b5d658e9fbe428c7"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "orlen_paczka",
+      "folder": "providers/orlen_paczka",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "2623f0c81ade98e02513c8700a2271bd1e9963966a10660a8fe44e7ca115ff97",
+        "provider.mjs": "e0af8f7e8907c2f609a9f286c459cc0289e21cf2ea4bc764d9c9e6523365541c"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "paack",
+      "folder": "providers/paack",
+      "files": {
+        "i18n/de.json": "511ff54af4e15de431811d7cad0662be5998ffe340ff64b777b041581b6fccb3",
+        "i18n/es.json": "94f33b9358e9e2163af1ead1cd4877f3c73ca91003149093ef245cd1964d3236",
+        "i18n/fr.json": "c81b7608981d5c8039072662d286c47e65b39c2dbe94f4b0d0c134bdc1650463",
+        "i18n/it.json": "8437a733fe887b4a3c0442d2a6bc6264e9bf6e1dda36b622a1c452350bd561eb",
+        "i18n/nl.json": "1e3e7f2c8d9b30c276a62d14d4a1bf91121172b0d047f1f3eeb13378eafb27e2",
+        "i18n/pl.json": "190f9fbb4f1c40c06c009c5b6aabf80fcd926925d516fcffbb6e79663e0d01cf",
+        "open-parcels-provider.json": "97c2551c5adf5127a6847e39b0953d6f67c63902d72e9a997cef1e869271edfd",
+        "provider.mjs": "bf4a8467590584af7be4f8a1a97de4cc9f882eb9c70b745c46dbe64c22f0f5e1"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "packeta",
+      "folder": "providers/packeta",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "84371692f3b4a4d71a72c33e49eedca0a2d7926a7c340e1c228b2d80ccbfa353",
+        "provider.mjs": "0caa7339ab73cae16b4f9e30be71ae64104df2048b5566ea8f44a0d21972f5ed"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "pdn_express",
+      "folder": "providers/pdn_express",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "b79bbdce523357d8c8c8d6e9dc3705006b3be32e89ebd2c9cdb29567cda2c699",
+        "provider.mjs": "7d5f383505426472da44256ff963ace3323def23770ff46fbd253358afa21935"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "planzer",
+      "folder": "providers/planzer",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "2467c5890f56e7267c38c2a1eee03542fb7477bd0b2cbdb0df1d3e1535adbe2f",
+        "provider.mjs": "d4b479534f05a5bf9a2cd0d96c92a665b7edc5471a3054cccf92a25d18da4286"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "poczta_polska",
+      "folder": "providers/poczta_polska",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "dfd2e2b4fc8b2fe810e666885127d382eed9a895bad1e8b6bb1a9659b27628db",
+        "provider.mjs": "769683c08392dd8e929527a8a52b933f651ca67887bcc990fd608b32073b0ce6"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "posta_slovenije",
+      "folder": "providers/posta_slovenije",
+      "files": {
+        "i18n/de.json": "13626cf94e1ddb08827f0393a296f79f068fdd3e16eb92f6108596edc85d1235",
+        "i18n/es.json": "f3c37c4b2d5238efa68fa52e2087444e5f13500e7bce9786d32ab21e891bcc7d",
+        "i18n/fr.json": "afaf9bce6edd9ba7f16dab0d5a4b6bbde5e1c0811bf9f3c6c97ad0d8a5e87027",
+        "i18n/it.json": "5e8863fb4c9514dd6728f16bb42b5f059b2b87091b9e1d1bb04305d22669fab8",
+        "i18n/nl.json": "e717da9a2152ae89eaecef170dc80ff0bc7b6961e773e756e81df8135f6aa3db",
+        "i18n/pl.json": "57926da99457a7919d1986d74c6d489b4bbf423a0e0ead6704c83853fa8dbece",
+        "open-parcels-provider.json": "6a0f45316025cf0f16ac783aaa79ad7eaf1cc7571b5cc0cbd6d5a073922a3611",
+        "provider.mjs": "f09bac1101083331cd7f628c70c1b86b9512840c8aaa554d29eb56b46bba8db4"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "posta_srbije",
+      "folder": "providers/posta_srbije",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "4984b0b36af8f03ec2c35abcd863573992c3bcc725ec525b9dff7bf8ade5732b",
+        "provider.mjs": "27721c6c9932c57290a05b0c2503518cc99f099b5da46e1b65cf81efc06bbebb"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "poste_italiane",
+      "folder": "providers/poste_italiane",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "3863cc7bd3b97d0daef28e807599db46623d3e3d276462c8bdd997ab077847f1",
+        "provider.mjs": "f73c1d367c68340fb5a9b9d9aff7f7dd5512243e2c939e4887e84eb83ce3e8af"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "posten_bring",
+      "folder": "providers/posten_bring",
+      "files": {
+        "i18n/de.json": "e476920b77d5f614db3460847614cfb87c63510575f825e33adb702cb4e64110",
+        "i18n/es.json": "d37ca9c39d31a85ff9b1cca60d3b36f777035be7f1a3fbe06fe87cb8ae16179a",
+        "i18n/fr.json": "64949264580d5986bee05e595929f03efbcaa18c2e53687d4c37f7e028a05ca0",
+        "i18n/it.json": "a0c0c51bbd900b39fdd0e3d7d827b7028f40b8cba00a77371f01579ce9090f2b",
+        "i18n/nl.json": "9b959ef0792e3f88427c11a1bb2dee4243fb5a829083fabbc1c2aaa352968255",
+        "i18n/pl.json": "60089aa7a1e1d8225decb16fbc965098e834823a745fbeab12dd93d7b0a8d126",
+        "open-parcels-provider.json": "a2b017d2580ec5fedb7bcce770e3299d63625df4527f23c346d5fd3d9c865052",
+        "provider.mjs": "52b04fa63e94266546626cc295bf5ff31cac89b24e1d6a157fa0e88e5b294545"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "posti",
+      "folder": "providers/posti",
+      "files": {
+        "i18n/de.json": "0257b16237abed2101e984c379fe6062720810c62a7d06cb81bd44a501f8d97d",
+        "i18n/es.json": "e6e64e52c983ccbaa18d60d0b631c5adee62d86d2b46b09978d0272bf4251fa9",
+        "i18n/fr.json": "f9f6f9d7d477d56b3b02081446ce40586bbd103c4ca1d6247829c7d9d888c617",
+        "i18n/it.json": "365d281257069ac6883f54c1c594931eb6513e4699ab3df375874627c18aeb15",
+        "i18n/nl.json": "e0e67b1dbac70fa937307859f8105a15e563be21c70ce9ef0e6213fad4add8c0",
+        "i18n/pl.json": "78ef9aab8d87d8054cc75414a81a905327ba2fb37fb4755ffa591e228a39ee9e",
+        "open-parcels-provider.json": "b77435e2f2ab92b53fb741ffdaebe13bf1ca4354e68565154745e7d50c66cd5d",
+        "provider.mjs": "649399044944233c13d95e4547b3cfe1669783a1b3b5f0e706c9c0d907e0add4"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "postnl",
+      "folder": "providers/postnl",
+      "files": {
+        "i18n/de.json": "208f1a2c1fd540194b7509819b5071750007c0358ad86d95a232613479937d16",
+        "i18n/es.json": "4759c0ec9efdf4667ce6faeba107831a327d64efc86355d629255b790c8bfa66",
+        "i18n/fr.json": "84fdc04e40a91decbaae755d882a6d350b1127bb3e2127037c325f9669602ecc",
+        "i18n/it.json": "0437a49297bb2c0f6083dea356497c8793516d2c27c154a3167a251bd63de4f2",
+        "i18n/nl.json": "6505faf1303ec51f9ffd15020318cdcd2c55a5d6e8ebba53c2655685babb10c8",
+        "i18n/pl.json": "8321e7514fffef329ee1fc8815883bfe75d585a3459688c8b54b259874a51348",
+        "open-parcels-provider.json": "667c2a4dc0fb39221bbad3c4ecf353701ce3edee3fa1dab1b897afc2442b12d5",
+        "provider.mjs": "fd22b0d3b99c1eb986e801797f582195847f6161d71d16e0f89c2c5bb2c2d75c"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "postnord",
+      "folder": "providers/postnord",
+      "files": {
+        "i18n/de.json": "ed68cb41d453b546dde01b67220f5244ee30b4d1e6c00fbe1b5d4cb5102ec9ac",
+        "i18n/es.json": "04ce4a9f46cf43837ec5e2f2336bb3c6dbf8d206beaf82b9b0adbd7e892894a0",
+        "i18n/fr.json": "efdc45b37804054af7b949933cdb8d9d4a269c561da5312f4a8c5919fb79ce62",
+        "i18n/it.json": "e9140b6ceb846addba86d88e16c5f3936c81a041cc8fdaddb0bcdec0eb1c82f9",
+        "i18n/nl.json": "00293c4a4fca6205decdece9308c72d53cfb161a731300d75d89fdfd3e21704b",
+        "i18n/pl.json": "8b14a999f0dbad2bd7bc7015c6b4280c372c8bc5defd8308dea3dded29103ac4",
+        "open-parcels-provider.json": "bb0572119bc81128f69c9598ebac0e0b4f15b63aaea6da5cb2cfc81251981102",
+        "provider.mjs": "5a7510f5ac67bf1541c7e852c31d1e6eceb14966a390a4c5ebb1337113e58cc2"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "ppl_cz",
+      "folder": "providers/ppl_cz",
+      "files": {
+        "i18n/de.json": "28e446d8f6670464721c9f2f16591a43198881dab04ee1d074b1b2217e75ef88",
+        "i18n/es.json": "07305906e28010e937cb36631925a12e5a5bf3a87e593ecad24924276d13af56",
+        "i18n/fr.json": "97c5c5a22b934f3ebafe49aa54c8f43538f2362565432cd5dda29dde935e2c9b",
+        "i18n/it.json": "2e0eb6e444f6977fd3c35362ee551172c6f63b97d5bb6fa3a385c3cfaf8ecc49",
+        "i18n/nl.json": "75add95cd40aa0d0b298f5c638a46ef176a23c15ffd040f8d517afe27a97a294",
+        "i18n/pl.json": "7ee15fc16cd42ac18941a07947826b9e69cac1866caf98b875c4939107c4910b",
+        "open-parcels-provider.json": "dfd1f959fce7995ac6f8309dedb249bc4ea6822790773c550135b6ce375e2430",
+        "provider.mjs": "27d4732f7d997b71d5c70e7b7064f3152f7fa12af9839e84af4212851032cb02"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "purolator",
+      "folder": "providers/purolator",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "9705b9a5a4439a556de4b038b2a86ce1bd2cd571ee1f4280de9c7512684223aa",
+        "provider.mjs": "216c77458833cd09eee1554188f7086ab8a7fbd6c0e2e71ce211a3ca869e55dc"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "quickpac",
+      "folder": "providers/quickpac",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "b7dccd2e3c79d65509ea41568d2370b9e961e323094b95f53d9c288de45ba406",
+        "provider.mjs": "6133b6c1710cc73d52b7b5683eb55242d7aaf6c69e9bc17f18530adbfa6fceeb"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "sameday",
+      "folder": "providers/sameday",
+      "files": {
+        "i18n/de.json": "84f063b711e4bbe0f74cbcaaabee1b15e3fb4acbd18fb62e1f01ebcd73565efb",
+        "i18n/es.json": "1ce259c143dca990e0452e1c4422b781c8b92253a853867f66a0fd34a6d7b1b9",
+        "i18n/fr.json": "071dadf725fcd6a66e7ee4c1b737dd327ef96dcccb5e7146cca63484cfe8eb98",
+        "i18n/it.json": "2d8c22117e9d45f6a5f7cd70ecfd5dedc02ff253900fddf723565f6879b7bf12",
+        "i18n/nl.json": "6a64e60d481c76b07682f3f4c54e486956c097c0a42b3d2d2ffa90ea21ed7ccf",
+        "i18n/pl.json": "926ae5f9636cae15429d0e91e5af4ef668702394791b7e0effd835db5ae30f64",
+        "open-parcels-provider.json": "001dd621cee0a08139423b7be23e527e2f94496b478233afe3b1786124f300f5",
+        "provider.mjs": "9b0fce7c3bb106cf1892b32fbcb345c3967bd3c736006d21dbc7bc50b6e508d9"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "seur",
+      "folder": "providers/seur",
+      "files": {
+        "i18n/de.json": "a396b27e17085a212b2e36237e61fc7818175df655ea51d05386ac11e2c94447",
+        "i18n/es.json": "cffc3c781bd6a29e3542745786a127ea2dec8de020d07298a0e695d5657867e0",
+        "i18n/fr.json": "bb22fe4022e1ff8e5716d5b84ab814f95fbdecce7b29d0186285a6f23e8c4843",
+        "i18n/it.json": "828f8c9c673f776303206598195773fa5b2093e73bf80b58c66589cc587ad3b4",
+        "i18n/nl.json": "a6958173b801579c86e96478cfde920d74aca84591454c79e87b0f88a78f85c0",
+        "i18n/pl.json": "efeade57b6ff82fad2ecec577f3c6faac9628aeb357a9ccfd1bd491c3405ec48",
+        "open-parcels-provider.json": "6c16bdc485e86c719cb6c7236b4b5796e422e9911564d5af8b637cb8f7c9da80",
+        "provider.mjs": "a2081e1d595986a12172c096c6ba6ae27d839c34c39d617e81066161e637cde7"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "17track",
+      "folder": "providers/seventeen_track",
+      "files": {
+        "i18n/de.json": "3438f93ef81b5864c9cab4768405642bc5f87e72d8dbdf2ac39c03c41637c3d0",
+        "i18n/es.json": "8fe2819ea84bc4be4dc9d396d66ac47178f5783689549bfb4f75ac65e77ce978",
+        "i18n/fr.json": "4e85b734a90df353290b2bfbe1ac13e2fff9f94cffaf4b315f051b7286650d72",
+        "i18n/it.json": "cb54dcf7c823685e14d6a0ee4872e073380d8dbb600b2f78c82ed9402b328bf0",
+        "i18n/nl.json": "249f7c3dfd5368482b3a2a88b6a3c6ef70b54c818a76a21e27869512e6ee4fc0",
+        "i18n/pl.json": "c3ecdc0a3bdebe6d4579f514413ad0ab8bf0235109d953cea2843a07fa84830c",
+        "open-parcels-provider.json": "23843b2e9190994695d836f2e76c1f0fd060c7caf55a4b59f2c55b7b7cf39940",
+        "provider.mjs": "6c50366942f92fee61fe37aa8b6b6a8d0543d3eee611f6ce9b92264a71e2cfe0"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "shopee_xpress",
+      "folder": "providers/shopee_xpress",
+      "files": {
+        "i18n/de.json": "50001019ae0ccf047cdfed5021314b534fc14a087af72cd6b9a995981c3b41ad",
+        "i18n/es.json": "472245412e129fe7e0fbd7aa6ea9d7cb9c4d57bf48be8d5c71548b5a9b99c27b",
+        "i18n/fr.json": "9210379360c7f7f88b5377937fd248cc046ba7d20667cd4f5745a0893a74dd78",
+        "i18n/it.json": "991d8db0e800112a6b7d621e23fb646a222626d07fd516df941dfb743f598c4f",
+        "i18n/nl.json": "5c04a21c608acbd17e7d1d5300c3aa8a812c03b6228e1744e85c507734df9a06",
+        "i18n/pl.json": "fcef81f085f92cd00f2b5933e2d22f84a5eb7bab31f9f85442373ea998443404",
+        "open-parcels-provider.json": "c767408fa8d2d45addb959b2ff9d5e2e6c72c945a7ec2f011e2d012a608f8b1a",
+        "provider.mjs": "0b7015a0ff7b90c426d56cb17279756a6d56c7531f0d0ad2b43c20176de8432b"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "slovak_parcel_service",
+      "folder": "providers/slovak_parcel_service",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "e6fc250ea83900f4fb1cec1929a559e7fd41caef40e8b897d7dcf8486e283ca3",
+        "provider.mjs": "8895ac5c1024dcfc9191adf6e4effe49efc1cbe2373f7294081f456bdcf9a90f"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "slovenska_posta",
+      "folder": "providers/slovenska_posta",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "931a555645a9f54164e5b2a3d8614dce503b1b2cd5e8f4dbdd32c9a8e72a4729",
+        "provider.mjs": "8506096bf0827936e2a2a151dae27d2538fa2ceb6a41330c0d51bca75bcbeac4"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "speedee",
+      "folder": "providers/speedee",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "d5ec5b3ea89b61faccf19c75603e08bee6cfd40ebb09d5b424ed2c271d7f678d",
+        "provider.mjs": "019bd9fc096cb619f5432d74c14ce7d401aec5c2b153715ac222e3d4a2d698fe"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "speedx",
+      "folder": "providers/speedx",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "854c9683a63b8313a8b4915ccc34f8cc51deeef80f564105ff14032c361f4478",
+        "provider.mjs": "86de3bed130eaf1eba97508a26d4e8a4ec5318e0c02ded831ead5f5fa5b79805"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "straightship",
+      "folder": "providers/straightship",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "62c2c0af47b55ff0572d30c15bfc11035c7f5cbc599fbddac0c1af19ab2284e8",
+        "provider.mjs": "13101b38e23dc99a77a444e31f51af1965df405c6a89b3d4ae7f4890a3110e3d"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "sunyou",
+      "folder": "providers/sunyou",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "e89cd92475f6684fc99df696c3e000965190dbe3307ae59b8692c75e4c44a13e",
+        "provider.mjs": "5e02d00cf499ab3498ebb64ef8f06d4b3bc15996700c03b158f56b450cff367e"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "swiss_post",
+      "folder": "providers/swiss_post",
+      "files": {
+        "i18n/de.json": "6f60520c2b0424424c7244d712c11cedce6fb7c65998ac7bfdd0d14ce5ea4747",
+        "i18n/es.json": "1b7e5bfa9e52cccead371bbe7c4fa77c74fed9cab267da7245ab0e9b299fe665",
+        "i18n/fr.json": "6b3c0acde9b654b3cc13b66525b8c6cc2d8271d201f3576cfd1703c337607fe6",
+        "i18n/it.json": "2f933be8e92b2109c3bb985ae65c3f0cd5d22fc78eefff6ee9021a78daa47969",
+        "i18n/nl.json": "26747261730c2353a272564fcbcb3438ff1e43c678d11e4592a981e99fa4fb27",
+        "i18n/pl.json": "b91dd8b6034e4ad96715ee0ab47b902f65ff5acd83ca0934d00073288135051a",
+        "open-parcels-provider.json": "cbe6fc401a2f4cb385eb8b10651943514ca648175e6f600c4d708632f0f19a6e",
+        "provider.mjs": "f7f77eaa2533fcb146010cb16b3976459879e90127297e2481795e9f2125c043"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "tipsa",
+      "folder": "providers/tipsa",
+      "files": {
+        "i18n/de.json": "620103bb6eb0e8d7be61293d4c6bfe517dfd9f97524e39e8aedbd3e755bbc5a8",
+        "i18n/es.json": "a42ed1116869d99fb5fc21f806289979d92aa3213b21a728aef77978fa9b04d5",
+        "i18n/fr.json": "52b2052631f6b17d6de64f858e65513f449bd95c93502160cdfeeb582239e7e8",
+        "i18n/it.json": "f3a2fe7f8242542e4672513c48511da331c64f513407b55bf99e9e8e93cc9345",
+        "i18n/nl.json": "ec3872b8974371591a7267a2ff029e189f4498026cdb727cec039eb374f129dc",
+        "i18n/pl.json": "81942e5c06754518b8b8767dc2d132550535425eae96afb1ffca806e3f637408",
+        "open-parcels-provider.json": "525b07a225b586e476c9a33d188538df3b1833167837c4864da9f9e27147e77f",
+        "provider.mjs": "f896ae735dc9389b43240eb85cfbee782891be143a8fd237d8196b13cf574ca5"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "trunkrs",
+      "folder": "providers/trunkrs",
+      "files": {
+        "i18n/de.json": "620103bb6eb0e8d7be61293d4c6bfe517dfd9f97524e39e8aedbd3e755bbc5a8",
+        "i18n/es.json": "a42ed1116869d99fb5fc21f806289979d92aa3213b21a728aef77978fa9b04d5",
+        "i18n/fr.json": "52b2052631f6b17d6de64f858e65513f449bd95c93502160cdfeeb582239e7e8",
+        "i18n/it.json": "f3a2fe7f8242542e4672513c48511da331c64f513407b55bf99e9e8e93cc9345",
+        "i18n/nl.json": "ec3872b8974371591a7267a2ff029e189f4498026cdb727cec039eb374f129dc",
+        "i18n/pl.json": "81942e5c06754518b8b8767dc2d132550535425eae96afb1ffca806e3f637408",
+        "open-parcels-provider.json": "e6f4c47a2e08340064c5edf3a9f98aa1a1d66c2664048f8aebf3076cccb5a88f",
+        "provider.mjs": "bef347251213a18e162b00c77a1c41f0ad981892774118c44a668ac1b6e6f00c"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "ukrposhta",
+      "folder": "providers/ukrposhta",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "4fba950b3f3316675af5821498a3f7ab8e471c4f6edcd28e5433067054f07f00",
+        "provider.mjs": "4d5c0e6a4af97d6c812b6555b4319fe4283f625f02220db4e82a111949afb6db"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "uniuni",
+      "folder": "providers/uniuni",
+      "files": {
+        "i18n/de.json": "6410c6ae57b90039fcba40704e305e035cbc31338ebeb68fb48c24348bb775c3",
+        "i18n/es.json": "ff810466853cbf50a02df9994ad446f318deff52cfa3e9abe34ea5dc4232db86",
+        "i18n/fr.json": "06c6701124d476915a15e0ee8ccc8c48a21cedc4169bcd51edbf99b4ee59ca2a",
+        "i18n/it.json": "dbd12711fb61bcda74aafed0e467f7093981c9c7b33cc2e55bd286b5fc643974",
+        "i18n/nl.json": "352870d8b14e8f091399ea4a13643c6af03dc6b0786d634ee442eab2a0942a83",
+        "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
+        "open-parcels-provider.json": "9c7755c07fab3ddb49463f3c86c8d1279b542f8fcafee81628dddc0f1df16319",
+        "provider.mjs": "6c5c5cc4a63cb5466b2def83ba0e7eed87699a9d196a54593cfce80fdf2bec8b"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "universal_lookup",
+      "folder": "providers/universal_lookup",
+      "files": {
+        "i18n/de.json": "94f18bb938c0476faa0a244705205dce683e99c4d33335a4a99a9efa7e7cec01",
+        "i18n/es.json": "7e77d9908aad89fa827e974d01caee5f936e16a097cc22ac55891dbc4938c438",
+        "i18n/fr.json": "720d66a5007a0cc785d59d1d81ee3a4ff5239a69de3487ec6400b4ebb4d8ca05",
+        "i18n/it.json": "1a6440dd4ecae531c156bd609e8f01b81bc928605417233ecf8b9e3e7e886645",
+        "i18n/nl.json": "494c3ba4fc79bfb22db7de1fd9fc539063d238498e146fd1c5a2c5a7bc42deb4",
+        "i18n/pl.json": "b54a6a22fdc915531fef50b343f397beceece5bd4e5bf1cfa8aba00f18736067",
+        "open-parcels-provider.json": "51568e927a693c86328664bd0c14c767a7d204ccfb96e10e107a96740d08af1f",
+        "provider.mjs": "38c21e50d4ea64837769da2c5f1c48d0f121606ee26894d1f51ebad08b9fe68e"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "ups",
+      "folder": "providers/ups",
+      "files": {
+        "i18n/de.json": "f0bd4f1138a9a19a4feb02b48ad71a30e9d63fe12999fa81b306561d5cf6f29c",
+        "i18n/es.json": "ab2597896132733663152ad40f141179522f80c1a2512964cce91977d54b5c22",
+        "i18n/fr.json": "3b5de6daa75a9c5ce966e44385ac75a05ad6186872d0de4c0ad6a59af593edf6",
+        "i18n/it.json": "8a0980d6f3e8af4f33939999d2cf2f8e124fe9f6bffb7ad56bb353971120e04d",
+        "i18n/nl.json": "23767677e887f8d1ee6a9f8040a8c9244e0790c6f99d92df0df535a16295e7f6",
+        "i18n/pl.json": "a62980cef4d0526c6ea9a22e2ed3a0cd93b175c8af9629bdf83affff80d9d66d",
+        "open-parcels-provider.json": "050ee7fccd636f76502fef554445ec41b8f7265dfbae43ac9ed52b29536a9446",
+        "provider.mjs": "0b521eecd8ccc41aa2a329300621095e450601033bbf5b527f0b0e8c0157170a"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "usps",
+      "folder": "providers/usps",
+      "files": {
+        "i18n/de.json": "5d7889ae1b44b0370184dcc680107749598cc4cc4f20bd2a37875b3ede38d029",
+        "i18n/es.json": "1ede82e50fa7b0e949cd2bb763d2fb43c94ec2e477a6fa214d63a9a1def296dc",
+        "i18n/fr.json": "bddce1794456dc02d4c416dacf95fb72a3c5d6e9aeeebee4c2f2952f609cc247",
+        "i18n/it.json": "86d0fa3aa214838988250968a103fcf8d82b58009131e48f678d4c71b4c97aba",
+        "i18n/nl.json": "532b11e0b778e4b902abd8f6eae13b86bea5ce52f7464b7f7bcaa8286c704973",
+        "i18n/pl.json": "068130573358698442e876612a2bdb74681263f0733147862b658f1dd038b2e9",
+        "open-parcels-provider.json": "daeba029d6e58843c706d22e5897454c70e11faa7989888f296e0f8bfd3eee06",
+        "provider.mjs": "86109833bc23dad82f5844e61d3ac8df1c06c0b2bc38daf49d0b26f232d8138d"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "vinted_go",
+      "folder": "providers/vinted_go",
+      "files": {
+        "i18n/de.json": "cec90447afad6a7c9c2c9f682e6296e0227e4899bbc11f0202c7c9eb9f3c0fe9",
+        "i18n/es.json": "ba2e76a2be3dcaca10d6fbbd6c8d9bf0fdb08baceb58b13b8c47ee3d46884736",
+        "i18n/fr.json": "46f5db19a7212e2d0b415d9d4d82145a7fe57722bd7690b6d0f3f78979b48a99",
+        "i18n/it.json": "ced4a3b4048289e5f9f858e3c3242424e1ce10242fea54baa9e5d25fb7143ec4",
+        "i18n/nl.json": "f2edbeaf9cf77f4e37a70aef4c736a1d437b484d199f7d101730bcdf9a9cb9bc",
+        "i18n/pl.json": "04e0088f25697593d2510854acd7f458ad7baca8f3cdd7ad35308ef124ba30ef",
+        "open-parcels-provider.json": "5233d67cd038d03691b80a8429a0461628d403847a52dec2e3f8222a28fe5e68",
+        "provider.mjs": "26328ca44b1834dc8916b43759a1c54c37a095f46afc0b9ad33ed6e4776b8b01"
+      }
+    },
     {
       "kind": "theme",
       "id": "carrier_4px",

@@ -1,0 +1,13 @@
+{
+  "Device serial number": "Serienummer van het apparaat",
+  "Import history": "Geschiedenis importeren",
+  "Leave empty to read back to the first order.": "Laat leeg om terug te lezen tot de eerste bestelling.",
+  "Oldest year": "Oudste jaar",
+  "Reads every order on the account, back to the first one, and keeps it as history.": "Leest elke bestelling van het account, tot de eerste, en bewaart ze als geschiedenis.",
+  "Refresh token": "Vernieuwingstoken",
+  "Sign in in your browser": "Inloggen in je browser",
+  "Storefront": "Storefront",
+  "The Amazon storefront the account orders from.": "De Amazon-storefront waar het account bestelt.",
+  "This reads your whole order history, slowly. It can take hours.": "Dit leest je hele bestelgeschiedenis, langzaam. Het kan uren duren.",
+  "Your orders": "Je bestellingen"
+}

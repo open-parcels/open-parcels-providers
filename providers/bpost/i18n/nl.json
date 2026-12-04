@@ -1,0 +1,10 @@
+{
+  "Language": "Taal",
+  "Language of bpost's event texts.": "Taal van de gebeurtenisteksten van bpost.",
+  "No sign-in": "Geen login",
+  "Password": "Wachtwoord",
+  "Postcode": "Postcode",
+  "The recipient's postcode; bpost's tracking needs it with every barcode.": "De postcode van de ontvanger; de tracking van bpost heeft die bij elke barcode nodig.",
+  "Username": "Gebruikersnaam",
+  "Username and password": "Gebruikersnaam en wachtwoord"
+}

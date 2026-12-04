@@ -12,7 +12,11 @@ first: the server defines the provider API, the manifest format and the gate.
 
 - **One folder per provider:** `providers/<id>/`, the folder name equal to the manifest's `id`.
   It holds `open-parcels-provider.json`, the code, `email-rules.ts` where the provider reads
-  emails, `test/` and `fixtures/<kind>/`. A folder is complete on its own.
+  emails, `i18n/<lang>.json` (its own texts, keyed by the English text), the built
+  `provider.mjs`, `test/` and `fixtures/<kind>/`. A folder is complete on its own.
+- **Bundles:** `OPENPARCELS_SERVER_DIR=../open-parcels node tools/build-bundles.mjs` builds every
+  `provider.mjs` (never edit one by hand); commit them with the sources. The server installs the
+  bundle, its manifest and its translations, never the sources.
 - **The repo manifest lists every provider** (`open-parcels-repo.json`: `id`, `kind` (`code` or
   `declarative`), `folder`), and `themes` and `consumers` the same way. A folder not listed, or a
   listed folder missing, fails the server's test.
@@ -44,9 +48,10 @@ with `--no-verify`.
 - **One version for the repository**, tags `vX.Y.Z`; a provider has no version of its own.
 - **The signed package manifest** (`open-parcels-package.json`): every item with the SHA-256 of
   each of its files, signed with the registry key (namespace `open-parcels-package`). Before a
-  release: `node tools/package-manifest.mjs X.Y.Z`, then `tools/sign-package <key>` (on the NAS:
-  `~/.config/open-parcels-registry/registry-1`), commit both. The server installs items of this
-  repository as verified only when the signature and every hash match. Deploy 1 lists the themes.
+  release: `node tools/build-bundles.mjs`, `node tools/package-manifest.mjs X.Y.Z`, then
+  `tools/sign-package <key>` (on the NAS: `~/.config/open-parcels-registry/registry-1`), commit.
+  The server installs items of this repository as verified only when the signature and every hash
+  match: the providers (manifest, bundle, translations) and the themes.
 - **Every change to `main` is released**: bump with `tools/release.sh <version>`, which tags the
   commit and builds the tarball (`git archive`, prefix `open-parcels-providers/`) that is
   attached to the GitHub release and printed with its SHA-256.

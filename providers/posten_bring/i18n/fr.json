@@ -1,0 +1,6 @@
+{
+  "Brand": "Marque",
+  "Open the address and sign in. The browser then tries to open the app; copy that posten:// or bring:// address (from the address bar or the developer tools) and paste it.": "Ouvrez l’adresse et connectez-vous. Le navigateur tente ensuite d’ouvrir l’application ; copiez cette adresse posten:// ou bring:// (depuis la barre d’adresse ou les outils de développement) et collez-la.",
+  "Refresh token": "Jeton d’actualisation",
+  "Sign in in your browser": "Se connecter dans votre navigateur"
+}

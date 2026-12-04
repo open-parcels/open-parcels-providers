@@ -1,0 +1,13 @@
+{
+  "Device serial number": "Geräte-Seriennummer",
+  "Import history": "Verlauf importieren",
+  "Leave empty to read back to the first order.": "Leer lassen, um bis zur ersten Bestellung zu lesen.",
+  "Oldest year": "Ältestes Jahr",
+  "Reads every order on the account, back to the first one, and keeps it as history.": "Liest jede Bestellung des Kontos bis zur ersten und behält sie als Verlauf.",
+  "Refresh token": "Aktualisierungstoken",
+  "Sign in in your browser": "Im Browser anmelden",
+  "Storefront": "Shop-Land",
+  "The Amazon storefront the account orders from.": "Die Amazon-Länderseite, bei der das Konto bestellt.",
+  "This reads your whole order history, slowly. It can take hours.": "Das liest deinen ganzen Bestellverlauf, langsam. Es kann Stunden dauern.",
+  "Your orders": "Deine Bestellungen"
+}

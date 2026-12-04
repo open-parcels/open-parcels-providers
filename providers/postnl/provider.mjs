@@ -1,0 +1,426 @@
+// Built by tools/build-bundles.mjs from this folder's sources; do not edit.
+var __defProp = Object.defineProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// providers/postnl/index.ts
+var postnl_exports = {};
+__export(postnl_exports, {
+  postnl: () => postnl
+});
+import { z as z2 } from "zod";
+import {
+  asObject as asObject2,
+  defineCarrier,
+  pastedRedirect,
+  isObject as isObject2,
+  objects as objects2,
+  readObject,
+  SignInRejectedError as SignInRejectedError2,
+  text as text3,
+  TransientError as TransientError2,
+  UnexpectedResponseError as UnexpectedResponseError2
+} from "open-parcels/provider";
+
+// providers/postnl/auth.ts
+import { createHash, randomBytes } from "node:crypto";
+import { z } from "zod";
+import {
+  carrierKey,
+  isObject,
+  num,
+  SignInRejectedError,
+  text,
+  TransientError,
+  UnexpectedResponseError
+} from "open-parcels/provider";
+var STRINGS = { numbers: false };
+var DECIMAL = { decimalComma: true };
+var LOGIN_HOST = "login.postnl.nl";
+var base = () => `https://${LOGIN_HOST}/${carrierKey("postnl", "tenant_id")}/login`;
+var clientId = () => carrierKey("postnl", "client_id");
+var REDIRECT_URI = "https://www.postnl.nl/";
+var SCOPE = "openid poa-profiles-api offline_access";
+var DEFAULT_LIFETIME_S = 300;
+var MARGIN_MS = 6e4;
+var signInStateSchema = z.object({ verifier: z.string(), state: z.string() });
+function startSignIn() {
+  const verifier = randomBytes(48).toString("base64url");
+  const state = randomBytes(24).toString("base64url");
+  const url = new URL(`${base()}/authorize`);
+  url.search = new URLSearchParams({
+    client_id: clientId(),
+    response_type: "code",
+    scope: SCOPE,
+    redirect_uri: REDIRECT_URI,
+    state,
+    nonce: randomBytes(24).toString("base64url"),
+    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    code_challenge_method: "S256"
+  }).toString();
+  return { url: url.toString(), state: { verifier, state } };
+}
+async function postToken(http, form) {
+  const response = await http.request(new URL(`${base()}/token`), {
+    method: "POST",
+    redirect: "manual",
+    headers: { accept: "application/json", "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: clientId(), ...form })
+  });
+  let payload;
+  try {
+    payload = response.json();
+  } catch {
+    throw new UnexpectedResponseError(
+      `PostNL sign-in answered HTTP ${response.status} without JSON.`
+    );
+  }
+  const body = isObject(payload) ? payload : {};
+  const accessToken = text(body["access_token"], STRINGS);
+  if (response.status === 200 && accessToken !== null) {
+    return {
+      accessToken,
+      refreshToken: text(body["refresh_token"], STRINGS),
+      lifetimeMs: (num(body["expires_in"], DECIMAL) ?? DEFAULT_LIFETIME_S) * 1e3
+    };
+  }
+  const error = text(body["error"], STRINGS);
+  if ((response.status === 400 || response.status === 401) && error === "invalid_grant") {
+    throw new SignInRejectedError("PostNL no longer accepts this sign-in; sign in again.");
+  }
+  throw new TransientError(
+    `PostNL sign-in answered HTTP ${response.status} (${error ?? "no error"}).`
+  );
+}
+async function finishSignIn(http, rawState, pasted) {
+  const expected = signInStateSchema.parse(rawState);
+  let url;
+  try {
+    url = new URL(pasted.trim());
+  } catch {
+    throw new SignInRejectedError("Paste the full address the browser ended on.");
+  }
+  const code = url.searchParams.get("code");
+  if (url.origin + url.pathname !== REDIRECT_URI || url.searchParams.get("state") !== expected.state || code === null) {
+    throw new SignInRejectedError("The pasted address does not belong to this sign-in.");
+  }
+  const tokens = await postToken(http, {
+    grant_type: "authorization_code",
+    code,
+    redirect_uri: REDIRECT_URI,
+    code_verifier: expected.verifier
+  });
+  if (tokens.refreshToken === null) {
+    throw new SignInRejectedError("PostNL did not grant offline access.");
+  }
+  return { refreshToken: tokens.refreshToken };
+}
+var storedSchema = z.object({
+  base: z.string(),
+  refreshToken: z.string(),
+  accessToken: z.string().nullable(),
+  expiresAt: z.number()
+});
+var fingerprint = (token) => createHash("sha256").update(token).digest("hex").slice(0, 16);
+var PostnlSession = class {
+  constructor(deps, signedInWith) {
+    this.deps = deps;
+    const parsed = storedSchema.safeParse(deps.session.load());
+    const base2 = fingerprint(signedInWith);
+    this.#stored = parsed.success && parsed.data.base === base2 ? parsed.data : { base: base2, refreshToken: signedInWith, accessToken: null, expiresAt: 0 };
+  }
+  deps;
+  #stored;
+  #renewed = false;
+  async accessToken() {
+    const { accessToken, expiresAt } = this.#stored;
+    if (accessToken !== null && expiresAt - MARGIN_MS > this.deps.clock.now().getTime()) {
+      return accessToken;
+    }
+    return this.renew();
+  }
+  /**
+   * Refreshes now, at most once per run: a token renewed this run (for its age, or after a
+   * refusal) that PostNL refuses again means the sign-in itself is gone.
+   */
+  async renew() {
+    if (this.#renewed) {
+      throw new SignInRejectedError("PostNL refused a freshly renewed session.");
+    }
+    this.#renewed = true;
+    const tokens = await postToken(this.deps.http, {
+      grant_type: "refresh_token",
+      refresh_token: this.#stored.refreshToken
+    });
+    this.#stored = {
+      base: this.#stored.base,
+      refreshToken: tokens.refreshToken ?? this.#stored.refreshToken,
+      accessToken: tokens.accessToken,
+      expiresAt: this.deps.clock.now().getTime() + tokens.lifetimeMs
+    };
+    await this.deps.session.save(this.#stored);
+    return tokens.accessToken;
+  }
+};
+
+// providers/postnl/parcel.ts
+import {
+  asObject,
+  isoTime,
+  num as num2,
+  objects,
+  snapshot,
+  text as text2
+} from "open-parcels/provider";
+
+// providers/postnl/status.ts
+import { rulesStatus } from "open-parcels/provider";
+var CARRIER_ID = "postnl";
+function observationStatus(code) {
+  const status = rulesStatus(CARRIER_ID, { code })?.status ?? null;
+  return status === "unknown" ? null : status;
+}
+function isMetaCode(code) {
+  return rulesStatus(CARRIER_ID, { code })?.status === "unknown";
+}
+function phaseStatus(message) {
+  const folded = message.toLowerCase().replace(/-/g, " ");
+  return rulesStatus(CARRIER_ID, { text: folded })?.status ?? null;
+}
+
+// providers/postnl/parcel.ts
+var CARRIER_ID2 = "postnl";
+var STRINGS2 = { numbers: false };
+var DECIMAL2 = { decimalComma: true };
+var INSTANT = { naive: "utc", epoch: "ms" };
+function walk(observations) {
+  const ordered = observations.map((entry) => ({ entry, at: isoTime(entry["observationDate"], INSTANT) })).filter((item) => item.at !== null).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  let stage = "registered";
+  let recognised = false;
+  let deliveredAt = null;
+  const unknownCodes = [];
+  const history = [];
+  for (const { entry, at } of ordered) {
+    const code = text2(entry["observationCode"], STRINGS2) ?? "";
+    let status = observationStatus(code);
+    if (status !== null) {
+      stage = status;
+      recognised = true;
+      deliveredAt = status === "delivered" ? at : deliveredAt;
+    } else if (isMetaCode(code)) {
+      status = stage;
+      recognised = true;
+    } else if (code !== "") {
+      unknownCodes.push(code);
+    }
+    const description = text2(entry["description"], STRINGS2) ?? code;
+    if (description !== "") {
+      history.push({ at, status, rawStatus: description, location: null });
+    }
+  }
+  return {
+    history: history.reverse(),
+    stage: recognised ? stage : null,
+    deliveredAt,
+    unknownCodes
+  };
+}
+var observationsOf = (colli2) => {
+  const all = objects(asObject(colli2["analyticsInfo"])["allObservations"]);
+  return all.length > 0 ? all : objects(colli2["observations"]);
+};
+function plannedWindow(shipment, colli2) {
+  const route = asObject(colli2["routeInformation"]);
+  const eta = asObject(colli2["eta"]);
+  if (Object.keys(route).length > 0) {
+    const window = asObject(route["plannedDeliveryTimeWindow"]);
+    const from = isoTime(window["startDateTime"], INSTANT);
+    const to = isoTime(window["endDateTime"], INSTANT);
+    const expected = isoTime(route["expectedDeliveryTime"], INSTANT);
+    const inside = expected !== null && from !== null && to !== null && Date.parse(from) <= Date.parse(expected) && Date.parse(expected) <= Date.parse(to);
+    return { from: inside ? expected : from, to };
+  }
+  if (Object.keys(eta).length > 0) {
+    return { from: isoTime(eta["start"], INSTANT), to: isoTime(eta["end"], INSTANT) };
+  }
+  return {
+    from: isoTime(shipment["deliveryWindowFrom"], INSTANT),
+    to: isoTime(shipment["deliveryWindowTo"], INSTANT)
+  };
+}
+function postnlLink(value) {
+  const url = value === null ? null : URL.parse(value);
+  return url !== null && url.protocol === "https:" && (url.hostname === "postnl.nl" || url.hostname.endsWith(".postnl.nl")) ? url.toString() : null;
+}
+function shipmentSnapshot(input, report) {
+  const { shipment, colli: colli2 } = input;
+  const details = colli2 ?? {};
+  const walked = walk(observationsOf(details));
+  for (const code of walked.unknownCodes) {
+    report("observation_code", code);
+  }
+  const phase = text2(asObject(details["statusPhase"])["message"], STRINGS2);
+  let status = walked.stage ?? (phase === null ? null : phaseStatus(phase));
+  if (walked.stage === null && phase !== null && status === null) {
+    report("status_text", phase);
+  }
+  if (shipment["delivered"] === true) {
+    status = "delivered";
+  }
+  const delivered = status === "delivered";
+  const window = delivered ? { from: null, to: null } : plannedWindow(shipment, details);
+  const dimensions = asObject(asObject(details["details"])["dimensions"]);
+  const grams = num2(dimensions["weight"], DECIMAL2);
+  const receiverTitle = text2(shipment["receiverTitle"], STRINGS2);
+  return snapshot({
+    carrier: CARRIER_ID2,
+    trackingNumber: text2(shipment["barcode"], STRINGS2) ?? "",
+    direction: input.direction,
+    status,
+    rawStatus: phase ?? (delivered ? "Pakket is bezorgd" : null),
+    delivered,
+    deliveredAt: delivered ? isoTime(shipment["deliveredTimeStamp"], INSTANT) ?? walked.deliveredAt : null,
+    expectedFrom: window.from,
+    expectedTo: window.to,
+    pickup: shipment["deliveryAddressType"] === "ServicePoint",
+    url: postnlLink(text2(shipment["detailsUrl"], STRINGS2)),
+    sender: text2(shipment["title"], STRINGS2),
+    receiver: text2(asObject(asObject(details["recipient"])["names"])["personName"], STRINGS2) ?? receiverTitle,
+    weightKg: grams !== null && grams > 0 ? grams / 1e3 : null,
+    history: walked.history,
+    externalRef: text2(shipment["key"], STRINGS2),
+    raw: { shipment, colli: colli2 }
+  });
+}
+
+// providers/postnl/index.ts
+var API_HOST = "jouw.postnl.nl";
+var STRINGS3 = { numbers: false };
+var DETAIL_LIMIT = 25;
+var SHIPMENTS_QUERY = `query {
+  trackedShipments {
+    receiverShipments { ...shipment }
+    senderShipments { ...shipment }
+  }
+}
+fragment shipment on TrackedShipmentResultType {
+  key creationDateTime title barcode delivered deliveredTimeStamp deliveryWindowFrom
+  deliveryWindowTo deliveryWindowType detailsUrl shipmentType receiverTitle deliveryAddressType
+}`;
+var configSchema = z2.object({});
+var secretSchema = z2.object({ refreshToken: z2.string().min(1).meta({ title: "Refresh token" }) }).nullable();
+async function signed(context, session, url, body) {
+  const send = async (token) => context.http.request(url, {
+    method: body === void 0 ? "GET" : "POST",
+    redirect: "manual",
+    headers: {
+      accept: "application/json",
+      authorization: `Bearer ${token}`,
+      ...body === void 0 ? {} : { "content-type": "application/json" }
+    },
+    ...body === void 0 ? {} : { body }
+  });
+  let response = await send(await session.accessToken());
+  if (response.status === 401) {
+    response = await send(await session.renew());
+    if (response.status === 401) {
+      throw new SignInRejectedError2("PostNL refuses a freshly refreshed sign-in.");
+    }
+  }
+  return response;
+}
+async function shipments(context, session) {
+  const url = new URL(`https://${API_HOST}/account/api/graphql`);
+  const response = await signed(context, session, url, JSON.stringify({ query: SHIPMENTS_QUERY }));
+  if (response.status !== 200) {
+    throw new TransientError2(`PostNL's account answered HTTP ${response.status}.`);
+  }
+  const payload = readObject(response, "PostNL's account");
+  const tracked = asObject2(payload["data"])["trackedShipments"];
+  if (!isObject2(tracked)) {
+    throw new UnexpectedResponseError2("PostNL's account answered without a shipment list.");
+  }
+  return tracked;
+}
+async function colli(context, session, shipment) {
+  const key = text3(shipment["key"], STRINGS3);
+  const barcode = text3(shipment["barcode"], STRINGS3);
+  if (key === null || barcode === null) {
+    return null;
+  }
+  const url = new URL(
+    `https://${API_HOST}/track-and-trace/api/trackAndTrace/${encodeURIComponent(key)}`
+  );
+  url.searchParams.set("language", "nl");
+  const response = await signed(context, session, url);
+  if (response.status === 404) {
+    return null;
+  }
+  if (response.status !== 200) {
+    throw new TransientError2(`PostNL track & trace answered HTTP ${response.status}.`);
+  }
+  const found = asObject2(readObject(response, "PostNL track & trace")["colli"])[barcode];
+  return isObject2(found) ? found : null;
+}
+async function fetchAccount(context) {
+  if (context.secret === null) {
+    throw new SignInRejectedError2("Sign in to your PostNL account first.");
+  }
+  const session = new PostnlSession(context, context.secret.refreshToken);
+  const tracked = await shipments(context, session);
+  if (!Array.isArray(tracked["receiverShipments"]) && !Array.isArray(tracked["senderShipments"])) {
+    throw new UnexpectedResponseError2("PostNL answered without its shipment lists.");
+  }
+  const report = (kind, key) => {
+    context.reportUnknown(kind, key);
+  };
+  const snapshots = [];
+  let details = 0;
+  const lists = [
+    ["receiverShipments", "receiving"],
+    ["senderShipments", "sending"]
+  ];
+  for (const [list, direction] of lists) {
+    for (const shipment of objects2(tracked[list])) {
+      if (text3(shipment["barcode"], STRINGS3) === null) {
+        continue;
+      }
+      const wantDetail = shipment["delivered"] !== true && details < DETAIL_LIMIT;
+      details += wantDetail ? 1 : 0;
+      const found = wantDetail ? await colli(context, session, shipment) : null;
+      snapshots.push(shipmentSnapshot({ shipment, direction, colli: found }, report));
+    }
+  }
+  return { snapshots, complete: true };
+}
+var postnl = defineCarrier({
+  id: CARRIER_ID2,
+  configSchema,
+  secretSchema,
+  signIn: pastedRedirect({
+    start: () => Promise.resolve(startSignIn()),
+    finish: (context, state, pasted) => finishSignIn(context.http, state, pasted)
+  }),
+  http: {
+    limits: {
+      [API_HOST]: { intervalMs: 4e3, burst: 2 },
+      [LOGIN_HOST]: { intervalMs: 3e4, burst: 2 },
+      "*": { intervalMs: 1e4, burst: 1 }
+    }
+  },
+  fetchAccount
+});
+
+// postnl.entry.ts
+var values = Object.values(postnl_exports);
+var objects3 = values.filter((value) => typeof value === "object" && value !== null);
+var functions = values.filter((value) => typeof value === "function");
+if (objects3.length > 1 || objects3.length === 0 && functions.length !== 1) {
+  throw new Error("providers/postnl/index.ts must export one provider");
+}
+var postnl_entry_default = objects3.length === 1 ? objects3[0] : functions[0]();
+export {
+  postnl_entry_default as default
+};

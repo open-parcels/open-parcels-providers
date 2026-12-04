@@ -1,0 +1,147 @@
+// Built by tools/build-bundles.mjs from this folder's sources; do not edit.
+var __defProp = Object.defineProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// providers/uniuni/index.ts
+var uniuni_exports = {};
+__export(uniuni_exports, {
+  uniuni: () => uniuni
+});
+import { z } from "zod";
+import {
+  carrierPattern,
+  echoRef,
+  defineCarrier,
+  snapshot,
+  TransientError,
+  UnexpectedResponseError
+} from "open-parcels/provider";
+import {
+  asObject,
+  carrierKey,
+  isObject,
+  ruleStatus,
+  isoTime,
+  objects,
+  readJson,
+  text
+} from "open-parcels/provider";
+var CARRIER_ID = "uniuni";
+var API_HOST = "delivery-api.uniuni.ca";
+var publicKey = () => carrierKey(CARRIER_ID, "public_key");
+var BARCODE_PATTERN = carrierPattern("uniuni");
+var configSchema = z.looseObject({});
+var secretSchema = z.null();
+async function lookUp(http, barcode) {
+  const url = new URL(`https://${API_HOST}/cargo/trackinguniuninew`);
+  url.searchParams.set("id", barcode);
+  url.searchParams.set("key", publicKey());
+  url.searchParams.set("source", "web");
+  const response = await http.request(url, { headers: { accept: "application/json" } });
+  if (response.status !== 200 && response.status !== 400) {
+    throw new TransientError(`UniUni answered HTTP ${response.status}.`);
+  }
+  const payload = readJson(response, "UniUni");
+  if (response.status === 400) {
+    throw new UnexpectedResponseError("UniUni refused the public tracking request.");
+  }
+  const records = asObject(asObject(payload)["data"])["valid_tno"];
+  if (!Array.isArray(records)) {
+    throw new UnexpectedResponseError("UniUni answered without a record list.");
+  }
+  const first = records.find(isObject);
+  return isObject(first) ? first : null;
+}
+function mapState(code) {
+  return ruleStatus(CARRIER_ID, code);
+}
+function eventTime(dateTime) {
+  const fromTs = typeof dateTime["ts"] === "number" ? isoTime(dateTime["ts"], { naive: { zone: "America/Vancouver" }, epoch: "s" }) : null;
+  if (fromTs !== null) {
+    return fromTs;
+  }
+  const zone = text(dateTime["timezone"]);
+  if (zone === null) {
+    return null;
+  }
+  try {
+    return isoTime(dateTime["localTime"], { naive: { zone }, dateOnly: false });
+  } catch {
+    return null;
+  }
+}
+function history(raw) {
+  const events = [];
+  for (const entry of objects(raw["spath_list"])) {
+    const at = eventTime(asObject(entry["dateTime"]));
+    const code = text(entry["state"]);
+    const rawStatus = text(entry["description_en"]) ?? code;
+    if (at !== null && rawStatus !== null) {
+      events.push({ at, status: mapState(code), rawStatus, location: null });
+    }
+  }
+  return events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
+function uniuniSnapshot(raw, barcode, report) {
+  const code = text(raw["state"]);
+  const status = mapState(code);
+  if (code !== null && status === null) {
+    report(code);
+  }
+  const events = history(raw);
+  const delivered = status === "delivered";
+  return snapshot({
+    carrier: CARRIER_ID,
+    trackingNumber: barcode,
+    externalRef: echoRef(text(raw["tno"]), barcode),
+    status,
+    rawStatus: code,
+    delivered,
+    // UniUni has no separate delivery time; the delivered event is the anchor.
+    deliveredAt: delivered ? events.find((event) => event.status === "delivered")?.at ?? null : null,
+    pickup: status === "at_pickup_point",
+    history: events,
+    raw
+  });
+}
+async function track(context, barcodes) {
+  const snapshots = [];
+  const report = (code) => {
+    context.reportUnknown("state", code);
+  };
+  for (const barcode of barcodes) {
+    if (!BARCODE_PATTERN.test(barcode)) {
+      continue;
+    }
+    const raw = await lookUp(context.http, barcode);
+    if (raw !== null) {
+      snapshots.push(uniuniSnapshot(raw, barcode, report));
+    }
+  }
+  return { snapshots, complete: true };
+}
+var uniuni = defineCarrier({
+  id: CARRIER_ID,
+  configSchema,
+  secretSchema,
+  signIn: { type: "none" },
+  http: {
+    limits: { [API_HOST]: { intervalMs: 5e3, burst: 2 }, "*": { intervalMs: 1e4, burst: 1 } }
+  },
+  track
+});
+
+// uniuni.entry.ts
+var values = Object.values(uniuni_exports);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
+var functions = values.filter((value) => typeof value === "function");
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
+  throw new Error("providers/uniuni/index.ts must export one provider");
+}
+var uniuni_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
+export {
+  uniuni_entry_default as default
+};
