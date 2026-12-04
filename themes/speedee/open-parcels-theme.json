@@ -109,7 +109,5 @@
   "radius": "2px",
   "space": "18px",
   "css": "theme.css",
-  "images": [
-    "bridge.svg"
-  ]
+  "images": ["bridge.svg"]
 }

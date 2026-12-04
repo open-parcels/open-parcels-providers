@@ -109,7 +109,5 @@
   "radius": "12px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "banner.svg"
-  ]
+  "images": ["banner.svg"]
 }

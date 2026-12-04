@@ -109,7 +109,5 @@
   "radius": "8px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "door.svg"
-  ]
+  "images": ["door.svg"]
 }

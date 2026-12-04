@@ -109,7 +109,5 @@
   "radius": "32px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "robe.svg"
-  ]
+  "images": ["robe.svg"]
 }

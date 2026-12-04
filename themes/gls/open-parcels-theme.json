@@ -109,7 +109,5 @@
   "radius": "10px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "hall.svg"
-  ]
+  "images": ["hall.svg"]
 }

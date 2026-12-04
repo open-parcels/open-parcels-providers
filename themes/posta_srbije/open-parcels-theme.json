@@ -109,7 +109,5 @@
   "radius": "4px",
   "space": "16px",
   "css": "theme.css",
-  "images": [
-    "vans.svg"
-  ]
+  "images": ["vans.svg"]
 }

@@ -109,7 +109,5 @@
   "radius": "3px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "plane.svg"
-  ]
+  "images": ["plane.svg"]
 }

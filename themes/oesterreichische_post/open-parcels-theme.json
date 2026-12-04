@@ -109,7 +109,5 @@
   "radius": "0px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "postbox.svg"
-  ]
+  "images": ["postbox.svg"]
 }

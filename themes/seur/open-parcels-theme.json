@@ -109,7 +109,5 @@
   "radius": "0px",
   "space": "18px",
   "css": "theme.css",
-  "images": [
-    "shop.svg"
-  ]
+  "images": ["shop.svg"]
 }

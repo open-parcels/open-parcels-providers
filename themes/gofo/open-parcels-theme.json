@@ -109,8 +109,5 @@
   "radius": "24px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "parcels.svg",
-    "chevron-dark.svg"
-  ]
+  "images": ["parcels.svg", "chevron-dark.svg"]
 }

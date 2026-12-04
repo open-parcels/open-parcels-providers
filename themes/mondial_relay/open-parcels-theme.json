@@ -109,7 +109,5 @@
   "radius": "10px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "locker.svg"
-  ]
+  "images": ["locker.svg"]
 }

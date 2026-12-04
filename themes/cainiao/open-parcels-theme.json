@@ -109,7 +109,5 @@
   "radius": "4px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "streaks.svg"
-  ]
+  "images": ["streaks.svg"]
 }

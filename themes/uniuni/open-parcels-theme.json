@@ -109,7 +109,5 @@
   "radius": "10px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "hex.svg"
-  ]
+  "images": ["hex.svg"]
 }

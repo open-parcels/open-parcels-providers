@@ -109,7 +109,5 @@
   "radius": "20px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "packing.svg"
-  ]
+  "images": ["packing.svg"]
 }

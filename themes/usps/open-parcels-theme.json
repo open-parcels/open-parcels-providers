@@ -109,7 +109,5 @@
   "radius": "3px",
   "space": "18px",
   "css": "theme.css",
-  "images": [
-    "mailbox.svg"
-  ]
+  "images": ["mailbox.svg"]
 }

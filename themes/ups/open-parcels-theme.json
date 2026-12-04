@@ -109,7 +109,5 @@
   "radius": "16px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "wave.svg"
-  ]
+  "images": ["wave.svg"]
 }

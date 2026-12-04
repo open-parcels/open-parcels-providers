@@ -110,7 +110,5 @@
   "radius": "24px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "phone.svg"
-  ]
+  "images": ["phone.svg"]
 }

@@ -109,8 +109,5 @@
   "radius": "12px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "skyline.svg",
-    "parcels.svg"
-  ]
+  "images": ["skyline.svg", "parcels.svg"]
 }

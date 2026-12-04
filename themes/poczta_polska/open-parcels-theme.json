@@ -109,7 +109,5 @@
   "radius": "28px",
   "space": "20px",
   "css": "theme.css",
-  "images": [
-    "letter.svg"
-  ]
+  "images": ["letter.svg"]
 }
