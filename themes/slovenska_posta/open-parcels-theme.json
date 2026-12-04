@@ -51,8 +51,7 @@
         "map-heli": "#06b6d4",
         "map-bike": "#22c55e",
         "map-start": "#ef4444",
-        "map-stop": "#9ca3af",
-        "reached": "#e0a800"
+        "map-stop": "#9ca3af"
       }
     },
     "dark": {
