@@ -28,10 +28,10 @@ a {
 
 .topbar {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 30px;
-  height: 65px;
+  gap: 0 30px;
+  min-height: 65px;
   margin: 0 max(12px, calc(var(--se-edge) - 150px));
   padding: 0 30px;
   background: var(--se-surface);
