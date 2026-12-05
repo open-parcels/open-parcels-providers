@@ -59,6 +59,8 @@ body {
   filter: grayscale(1) sepia(1) saturate(20) hue-rotate(-48deg) brightness(0.7);
 }
 .topbar > nav {
+  /* A vertical rail: the section menus open beside an entry, not below it. */
+  --menu-placement: side;
   position: fixed;
   z-index: 5;
   left: 0;
@@ -708,6 +710,7 @@ tbody tr:hover {
     min-height: 56px;
   }
   .topbar > nav {
+    --menu-placement: below;
     position: static;
     order: 3;
     flex: 1 1 100%;

@@ -157,6 +157,8 @@ a {
 
 @media (width >= 1400px) {
   .topbar-tools {
+    /* A vertical rail at the right edge: the language list opens beside it (flipped to the left). */
+    --menu-placement: side;
     position: fixed;
     z-index: 30;
     right: 16px;
