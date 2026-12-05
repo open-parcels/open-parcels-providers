@@ -65,7 +65,7 @@ a {
   background: none;
   border: 0;
   padding: 0;
-  gap: 6px;
+  gap: 2px;
   flex-wrap: nowrap;
 }
 .nav-item {
@@ -74,7 +74,7 @@ a {
   font-weight: 400;
   border: 0;
   border-radius: 0;
-  padding: 6px 9px;
+  padding: 6px 7px;
 }
 .nav-item svg {
   display: none;
@@ -140,24 +140,17 @@ a {
   max-width: 9rem;
   padding-inline: 2px;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 1px solid var(--sy-line);
-  border-radius: 0;
-  background: var(--panel-solid);
-  box-shadow: 0 6px 20px rgba(3, 30, 120, 0.15);
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 0;
-  color: var(--text);
-  font-size: 14px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--sy-soft);
-  color: var(--sy-link);
+.menu,
+.sheet {
+  --menu-border: 1px solid var(--sy-line);
+  --menu-radius: 0;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 6px 20px rgba(3, 30, 120, 0.15);
+  --menu-item-radius: 0;
+  --menu-text: var(--text);
+  --menu-font-size: 14px;
+  --menu-item-hover: var(--sy-soft);
+  --menu-item-hover-text: var(--sy-link);
 }
 
 .content {

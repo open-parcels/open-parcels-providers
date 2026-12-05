@@ -155,23 +155,16 @@ body {
   font-weight: 400;
   box-shadow: inset 0 -2px 0 var(--cn-red);
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 0 0 10px 10px;
-  background: var(--panel-solid);
-  box-shadow: 0 0 30px rgba(13, 28, 43, 0.18);
-  padding: 10px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 5px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--cn-section);
-  color: var(--cn-link);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 0 0 10px 10px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 0 30px rgba(13, 28, 43, 0.18);
+  --menu-padding: 10px;
+  --menu-item-radius: 5px;
+  --menu-item-hover: var(--cn-section);
+  --menu-item-hover-text: var(--cn-link);
 }
 
 .content {

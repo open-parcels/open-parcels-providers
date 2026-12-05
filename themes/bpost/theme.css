@@ -176,33 +176,16 @@ a {
   font-weight: 500;
   box-shadow: inset 0 -2px 0 var(--bp-red);
 }
-button.nav-item::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border: solid var(--bp-red);
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-2px) rotate(45deg);
-  margin-left: 2px;
-}
-.nav-menu-list,
-.header-menu-list {
-  border: 0;
-  border-radius: 4px;
-  background: var(--bp-surface);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 4px;
-  color: var(--bp-grey);
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--bp-soft);
-  color: var(--accent-hover);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 4px;
+  --menu-bg: var(--bp-surface);
+  --menu-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  --menu-item-radius: 4px;
+  --menu-text: var(--bp-grey);
+  --menu-item-hover: var(--bp-soft);
+  --menu-item-hover-text: var(--accent-hover);
 }
 
 .content {

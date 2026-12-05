@@ -140,15 +140,6 @@ a {
   clip: auto;
   overflow: visible;
 }
-.nav-menu > .nav-item::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border: solid var(--ua-grey);
-  border-width: 0 1.6px 1.6px 0;
-  transform: translateY(-2px) rotate(45deg);
-  margin-left: 4px;
-}
 .nav-item:hover {
   background: none;
   color: var(--ua-ink);
@@ -160,23 +151,16 @@ a {
   font-weight: 700;
   box-shadow: inset 0 -3px 0 var(--ua-yellow);
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 10px;
-  background: var(--panel-solid);
-  box-shadow: var(--shadow-overlay);
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 6px;
-  color: var(--ua-slate);
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--ua-cream);
-  color: var(--ua-ink);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 10px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: var(--shadow-overlay);
+  --menu-item-radius: 6px;
+  --menu-text: var(--ua-slate);
+  --menu-item-hover: var(--ua-cream);
+  --menu-item-hover-text: var(--ua-ink);
 }
 
 .content {

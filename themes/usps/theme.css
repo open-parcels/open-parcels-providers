@@ -159,27 +159,19 @@ a {
 .nav :focus-visible {
   outline-offset: -3px;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 1px solid var(--us-line);
-  border-radius: 0 0 5px 5px;
-  background: var(--panel-solid);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-  top: 100%;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 0;
-  color: var(--us-link);
-  font-weight: 700;
-  font-size: 14px;
-  text-decoration: none;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--us-band);
-  text-decoration: underline;
+.menu,
+.sheet {
+  --menu-border: 1px solid var(--us-line);
+  --menu-radius: 0 0 5px 5px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  --menu-item-radius: 0;
+  --menu-text: var(--us-link);
+  --menu-item-weight: 700;
+  --menu-font-size: 14px;
+  --menu-item-decoration: none;
+  --menu-item-hover: var(--us-band);
+  --menu-item-hover-decoration: underline;
 }
 
 .content {

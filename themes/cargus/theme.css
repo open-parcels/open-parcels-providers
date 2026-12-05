@@ -112,7 +112,7 @@ button.nav-item {
   font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
-  padding: 0 18px;
+  padding: 0 14px;
   height: 54px;
   border: 0;
   border-radius: 8px;
@@ -141,25 +141,18 @@ button.nav-item.active {
   background: var(--cg-orange);
   color: #161717;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 8px;
-  background: var(--panel-solid);
-  box-shadow: 0 10px 40px rgba(22, 23, 23, 0.2);
-  padding: 8px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 8px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--cg-warm);
-  color: var(--cg-link);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 8px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 10px 40px rgba(22, 23, 23, 0.2);
+  --menu-padding: 8px;
+  --menu-item-radius: 8px;
+  --menu-item-weight: 600;
+  --menu-item-decoration: none;
+  --menu-item-hover: var(--cg-warm);
+  --menu-item-hover-text: var(--cg-link);
 }
 
 .content {

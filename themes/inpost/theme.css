@@ -137,25 +137,17 @@ a {
 .topbar-tools :focus-visible {
   outline-color: #1d1d1b;
 }
-.nav-menu-list,
-.header-menu-list {
-  border: 2px solid var(--ip-yellow);
-  border-radius: 0;
-  background: var(--panel-solid);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  padding: 6px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 0;
-  color: var(--text);
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--ip-yellow);
-  color: #1d1d1b;
+.menu,
+.sheet {
+  --menu-border: 2px solid var(--ip-yellow);
+  --menu-radius: 0;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  --menu-padding: 6px;
+  --menu-item-radius: 0;
+  --menu-text: var(--text);
+  --menu-item-hover: var(--ip-yellow);
+  --menu-item-hover-text: #1d1d1b;
 }
 
 .content {

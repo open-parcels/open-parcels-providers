@@ -149,24 +149,17 @@ body {
 .topbar :focus-visible {
   outline-color: #ffffff;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 16px;
-  background: var(--panel-solid);
-  box-shadow: 0 14px 40px rgba(2, 33, 63, 0.35);
-  padding: 8px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 10px;
-  font-weight: 500;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--ppl-soft);
-  color: var(--ppl-link);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 16px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 14px 40px rgba(2, 33, 63, 0.35);
+  --menu-padding: 8px;
+  --menu-item-radius: 10px;
+  --menu-item-weight: 500;
+  --menu-item-hover: var(--ppl-soft);
+  --menu-item-hover-text: var(--ppl-link);
 }
 
 .content {

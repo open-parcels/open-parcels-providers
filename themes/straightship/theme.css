@@ -174,25 +174,17 @@ a {
 .nav :focus-visible {
   outline-color: #ffffff;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 0 0 12px 12px;
-  background: var(--panel-solid);
-  box-shadow: var(--shadow-overlay);
-  top: 100%;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 8px;
-  color: var(--text);
-  font-size: 14px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--ss-pill);
-  color: var(--ss-leaf);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 0 0 12px 12px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: var(--shadow-overlay);
+  --menu-item-radius: 8px;
+  --menu-text: var(--text);
+  --menu-font-size: 14px;
+  --menu-item-hover: var(--ss-pill);
+  --menu-item-hover-text: var(--ss-leaf);
 }
 
 .content {

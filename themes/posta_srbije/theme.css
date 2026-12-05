@@ -190,26 +190,18 @@ a {
   outline-color: #ffffff;
   outline-offset: -2px;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 0 0 4px 4px;
-  background: var(--panel-solid);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  padding: 4px 0;
-  top: 100%;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 0;
-  min-height: 34px;
-  padding-inline: 14px;
-  color: var(--rs-link);
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--rs-pill);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 0 0 4px 4px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  --menu-padding: 4px 0;
+  --menu-item-radius: 0;
+  --menu-item-height: 34px;
+  --menu-item-padding-inline: 14px;
+  --menu-text: var(--rs-link);
+  --menu-item-hover: var(--rs-pill);
 }
 
 .content {

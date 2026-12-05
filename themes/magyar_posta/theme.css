@@ -204,25 +204,23 @@ body {
   color: var(--mp-dark);
   box-shadow: inset 0 -3px 0 var(--mp-green);
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 12px;
-  background: var(--panel-solid);
-  box-shadow: 0 6px 24px rgba(60, 80, 70, 0.3);
-  padding: 8px;
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 12px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 6px 24px rgba(60, 80, 70, 0.3);
+  --menu-padding: 8px;
+  --menu-item-radius: 8px;
+  --menu-text: var(--mp-dark);
+  --menu-item-weight: 600;
 }
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 8px;
-  color: var(--mp-dark);
-  font-weight: 600;
+.menu-item {
   text-shadow: none;
 }
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--mp-mint);
+.menu,
+.sheet {
+  --menu-item-hover: var(--mp-mint);
 }
 
 .content {

@@ -151,24 +151,17 @@ body {
 .nav {
   width: 100%;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 0;
-  background: var(--panel-solid);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
-  padding: 8px 0;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 0;
-  padding-inline: 20px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--pt-soft);
-  color: var(--pt-link);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 0;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  --menu-padding: 8px 0;
+  --menu-item-radius: 0;
+  --menu-item-padding-inline: 20px;
+  --menu-item-hover: var(--pt-soft);
+  --menu-item-hover-text: var(--pt-link);
 }
 
 .app {

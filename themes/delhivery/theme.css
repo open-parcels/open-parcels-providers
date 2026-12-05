@@ -167,21 +167,14 @@ body {
 .theme-picker select {
   max-width: 10rem;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 1px solid var(--dl-line);
-  border-radius: 4px;
-  background: var(--panel-solid);
-  box-shadow: var(--shadow);
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 3px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--dl-grey);
+.menu,
+.sheet {
+  --menu-border: 1px solid var(--dl-line);
+  --menu-radius: 4px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: var(--shadow);
+  --menu-item-radius: 3px;
+  --menu-item-hover: var(--dl-grey);
 }
 
 .content {

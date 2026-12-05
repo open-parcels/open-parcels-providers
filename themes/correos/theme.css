@@ -180,24 +180,16 @@ body {
   background: var(--es-yellow);
   color: var(--es-navy);
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 0 0 8px 8px;
-  background: var(--panel-solid);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-  top: 100%;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 4px;
-  color: var(--es-ink);
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--es-grey);
-  text-decoration: underline;
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 0 0 8px 8px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  --menu-item-radius: 4px;
+  --menu-text: var(--es-ink);
+  --menu-item-hover: var(--es-grey);
+  --menu-item-hover-decoration: underline;
 }
 
 .content {

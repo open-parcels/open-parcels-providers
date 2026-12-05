@@ -192,24 +192,17 @@ body {
 .topbar-tools > .header-link.topbar-inline:focus-visible {
   outline-color: #ffffff;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 1px solid var(--pd-line);
-  border-radius: 12px;
-  background: var(--panel-solid);
-  box-shadow: 0 18px 44px rgba(11, 37, 69, 0.2);
-  padding: 6px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 14px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--pd-pill);
+.menu,
+.sheet {
+  --menu-border: 1px solid var(--pd-line);
+  --menu-radius: 12px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 18px 44px rgba(11, 37, 69, 0.2);
+  --menu-padding: 6px;
+  --menu-item-radius: 6px;
+  --menu-item-weight: 600;
+  --menu-font-size: 14px;
+  --menu-item-hover: var(--pd-pill);
 }
 
 .content {

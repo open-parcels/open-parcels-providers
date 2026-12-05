@@ -139,33 +139,26 @@ body {
 .topbar :focus-visible {
   outline-color: #ffffff;
 }
-.nav-menu-list,
-.header-menu-list {
-  border: 0;
-  border-radius: 0;
-  background: #ffffff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  padding: 4px 0;
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 0;
+  --menu-bg: #ffffff;
+  --menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --menu-padding: 4px 0;
   --text: #0a0a0a;
   --muted: #595959;
   --tint: rgba(0, 0, 0, 0.06);
   --panel-border: rgba(0, 0, 0, 0.15);
+  --menu-item-radius: 0;
+  --menu-text: #0a0a0a;
+  --menu-item-padding-inline: 18px;
+  --menu-item-hover: #f0f0f0;
+  --menu-item-hover-text: var(--ax-red);
 }
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 0;
-  color: #0a0a0a;
-  padding-inline: 18px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: #f0f0f0;
-  color: var(--ax-red);
-}
-.header-menu-heading {
-  color: #595959;
+.menu,
+.sheet {
+  --menu-muted: #595959;
 }
 
 .app::after {
@@ -658,11 +651,10 @@ tbody tr:hover {
     padding: 5px 10px;
   }
 }
-.header-menu-list.glass-panel {
-  background: #ffffff;
-}
-.header-menu-item {
-  color: #0a0a0a;
+.menu,
+.sheet {
+  --menu-bg: #ffffff;
+  --menu-text: #0a0a0a;
 }
 
 /* Header fit: the header holds the longest labels (German) at every width; when they do not fit,

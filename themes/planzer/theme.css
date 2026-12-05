@@ -142,11 +142,6 @@ button.nav-item.active {
   color: var(--pl-word);
   box-shadow: inset 0 0 0 2px var(--pl-word);
 }
-.topbar .nav-menu-list {
-  left: 100%;
-  right: auto;
-  top: 0;
-}
 .topbar-tools {
   gap: 22px;
   flex-wrap: nowrap;
@@ -190,23 +185,16 @@ button.nav-item.active {
   max-width: 9.5rem;
   padding-inline: 2px;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 4px;
-  background: var(--panel-solid);
-  box-shadow: 0 0 15px rgba(0, 0, 0, 0.25);
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 2px;
-  font-weight: 400;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--pl-soft);
-  color: var(--pl-word);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 4px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 0 15px rgba(0, 0, 0, 0.25);
+  --menu-item-radius: 2px;
+  --menu-item-weight: 400;
+  --menu-item-hover: var(--pl-soft);
+  --menu-item-hover-text: var(--pl-word);
 }
 
 .content {
@@ -748,11 +736,6 @@ tbody tr:hover {
   .nav-item.active span {
     display: none;
   }
-  .topbar .nav-menu-list {
-    left: auto;
-    right: 0;
-    top: 100%;
-  }
   .content {
     padding: 0 16px 60px;
   }
@@ -867,4 +850,49 @@ tbody tr:hover {
 /* The theme list holds every installed theme: its widest name must not push the header apart. */
 .topbar .theme-picker select {
   max-width: 12rem;
+}
+@media (width <= 480px) {
+  /* The discs keep their labels underneath: a row of five labelled pages. */
+  .nav-item,
+  .nav-item.active,
+  .nav-item:hover {
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--pl-word);
+  }
+  .nav-item svg {
+    box-sizing: content-box;
+    width: 18px;
+    height: 18px;
+    padding: 9px;
+    border-radius: 50%;
+    background: var(--pl-red);
+    color: #ffffff;
+  }
+  .nav-item.active svg {
+    background: var(--pl-page);
+    color: var(--pl-word);
+    box-shadow: inset 0 0 0 2px var(--pl-word);
+  }
+  .nav-item span,
+  .nav-item.active span {
+    position: static;
+    transform: none;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--pl-word);
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 1;
+    white-space: normal;
+  }
+  .nav-item span,
+  .nav-item.active span {
+    display: inline;
+  }
 }

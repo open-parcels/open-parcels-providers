@@ -123,23 +123,15 @@ body {
 .topbar :focus-visible {
   outline-color: #ffffff;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 0 0 10px 10px;
-  background: var(--panel-solid);
-  box-shadow: 0 10px 30px rgba(4, 30, 66, 0.3);
-  top: 100%;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 4px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--nz-soft);
-  color: var(--nz-link);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 0 0 10px 10px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 10px 30px rgba(4, 30, 66, 0.3);
+  --menu-item-radius: 4px;
+  --menu-item-hover: var(--nz-soft);
+  --menu-item-hover-text: var(--nz-link);
 }
 
 .content {

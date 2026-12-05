@@ -133,25 +133,17 @@ body {
 .topbar .theme-picker option {
   color: var(--text);
 }
-.nav-menu-list,
-.header-menu-list {
-  border: 0;
-  border-radius: 20px;
-  background: var(--panel-solid);
-  box-shadow: 0 12px 34px rgba(0, 80, 40, 0.2);
-  padding: 10px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 12px;
-  font-weight: 600;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--ap-mint);
-  color: var(--ap-green);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 20px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 12px 34px rgba(0, 80, 40, 0.2);
+  --menu-padding: 10px;
+  --menu-item-radius: 12px;
+  --menu-item-weight: 600;
+  --menu-item-hover: var(--ap-mint);
+  --menu-item-hover-text: var(--ap-green);
 }
 
 .content {

@@ -112,15 +112,6 @@ a {
   border-color: var(--bn-line);
   box-shadow: inset 0 -5px 0 var(--bn-lime);
 }
-button.nav-item::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-3px) rotate(45deg);
-  margin-left: 12px;
-}
 .topbar-tools {
   grid-row: 1;
   grid-column: 2;
@@ -176,29 +167,24 @@ button.nav-item::after {
   max-width: 10rem;
   padding-inline: 0;
 }
-.nav-menu-list,
-.header-menu-list {
-  border: 1px solid var(--bn-line);
-  border-radius: 0;
-  background: var(--bn-cell);
-  box-shadow: 6px 6px 0 var(--bn-lime);
-  padding: 0;
-  top: 100%;
+.menu,
+.sheet {
+  --menu-border: 1px solid var(--bn-line);
+  --menu-radius: 0;
+  --menu-bg: var(--bn-cell);
+  --menu-shadow: 6px 6px 0 var(--bn-lime);
+  --menu-padding: 0;
+  --menu-item-radius: 0;
+  --menu-item-padding-block: 10px;
+  --menu-item-padding-inline: 16px;
+  --menu-item-weight: 500;
 }
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 0;
-  padding: 10px 16px;
-  font-weight: 500;
-}
-.nav-menu-list li + li {
+.menu-item + .menu-item {
   border-top: 1px solid var(--bn-hair);
 }
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--bn-pink-soft);
+.menu,
+.sheet {
+  --menu-item-hover: var(--bn-pink-soft);
 }
 
 .content {

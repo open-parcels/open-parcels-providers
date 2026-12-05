@@ -95,14 +95,6 @@ body {
   background: rgba(15, 35, 69, 0.5);
   color: #ffffff;
 }
-button.nav-item::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border: solid #ffffff;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
 .topbar-tools {
   gap: 12px;
   flex-wrap: nowrap;
@@ -159,25 +151,18 @@ button.nav-item::after {
 .topbar :focus-visible {
   outline-color: #ffffff;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 8px;
-  background: var(--panel-solid);
-  box-shadow: 0 10px 30px rgba(15, 35, 69, 0.3);
-  padding: 8px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 99px;
-  padding-inline: 16px;
-  font-weight: 600;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--fc-soft);
-  color: var(--fc-link);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 8px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 10px 30px rgba(15, 35, 69, 0.3);
+  --menu-padding: 8px;
+  --menu-item-radius: 99px;
+  --menu-item-padding-inline: 16px;
+  --menu-item-weight: 600;
+  --menu-item-hover: var(--fc-soft);
+  --menu-item-hover-text: var(--fc-link);
 }
 
 .content {

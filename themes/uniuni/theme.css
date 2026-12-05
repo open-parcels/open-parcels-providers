@@ -126,15 +126,6 @@ a {
   clip: auto;
   overflow: visible;
 }
-.nav-menu > .nav-item::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 0 1.8px 1.8px 0;
-  transform: translateY(-2px) rotate(45deg);
-  margin-left: 5px;
-}
 .nav-item:hover {
   background: none;
   color: var(--un-warm);
@@ -143,24 +134,17 @@ a {
   background: none;
   color: var(--un-warm);
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 10px;
-  background: var(--panel-solid);
-  box-shadow: var(--shadow-overlay);
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 6px;
-  color: var(--text);
-  font-weight: 500;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--un-pale);
-  color: var(--un-warm);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 10px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: var(--shadow-overlay);
+  --menu-item-radius: 6px;
+  --menu-text: var(--text);
+  --menu-item-weight: 500;
+  --menu-item-hover: var(--un-pale);
+  --menu-item-hover-text: var(--un-warm);
 }
 
 .content {

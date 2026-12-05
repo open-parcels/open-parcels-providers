@@ -90,13 +90,6 @@ a {
   clip: auto;
   overflow: visible;
 }
-.nav-menu > .nav-item::after {
-  content: "";
-  border: 5px solid transparent;
-  border-top-color: #ffffff;
-  border-bottom: 0;
-  margin-left: 4px;
-}
 .nav-item:hover {
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
@@ -149,25 +142,17 @@ a {
   background: #ffffff;
   color: #112e33;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 0 0 8px 8px;
-  background: var(--panel-solid);
-  box-shadow: var(--shadow-overlay);
-  top: 100%;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 4px;
-  color: var(--text);
-  font-weight: 500;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--vg-page);
-  color: var(--vg-head);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 0 0 8px 8px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: var(--shadow-overlay);
+  --menu-item-radius: 4px;
+  --menu-text: var(--text);
+  --menu-item-weight: 500;
+  --menu-item-hover: var(--vg-page);
+  --menu-item-hover-text: var(--vg-head);
 }
 
 .content {
@@ -766,9 +751,8 @@ tbody tr:hover {
   }
   .nav-item,
   .nav-item.active {
-    padding: 0 9px;
-    min-height: 42px;
-    font-size: 15px;
+    padding: 2px;
+    min-height: 48px;
   }
   .nav-item.active span {
     position: static;

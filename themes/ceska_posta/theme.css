@@ -157,34 +157,17 @@ a {
   background: var(--cz-navy);
   color: #ffffff;
 }
-button.nav-item::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
-  margin-left: 4px;
-}
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 1px solid var(--cz-line);
-  border-radius: 0 0 4px 4px;
-  background: var(--panel-solid);
-  box-shadow: 0 6px 14px rgba(0, 39, 118, 0.2);
-  top: 100%;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 2px;
-  color: var(--cz-link);
-  min-height: 34px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--cz-grey);
-  text-decoration: underline;
+.menu,
+.sheet {
+  --menu-border: 1px solid var(--cz-line);
+  --menu-radius: 0 0 4px 4px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 6px 14px rgba(0, 39, 118, 0.2);
+  --menu-item-radius: 2px;
+  --menu-text: var(--cz-link);
+  --menu-item-height: 34px;
+  --menu-item-hover: var(--cz-grey);
+  --menu-item-hover-decoration: underline;
 }
 
 .content {

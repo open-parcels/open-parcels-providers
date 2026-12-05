@@ -136,22 +136,15 @@ body {
   font-weight: 600;
   box-shadow: inset 0 -2px 0 var(--mh-ink);
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 0;
-  border-radius: 2px;
-  background: var(--panel-solid);
-  box-shadow: 0 12px 36px rgba(0, 30, 96, 0.25);
-  padding: 8px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 2px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--mh-strip);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 2px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 12px 36px rgba(0, 30, 96, 0.25);
+  --menu-padding: 8px;
+  --menu-item-radius: 2px;
+  --menu-item-hover: var(--mh-strip);
 }
 
 .content {

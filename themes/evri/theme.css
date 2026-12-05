@@ -154,24 +154,16 @@ body {
 .topbar :focus-visible {
   outline-color: var(--ev-aqua);
 }
-.nav-menu-list,
-.header-menu-list {
-  border: 0;
-  border-radius: 16px;
-  background: var(--panel-solid);
-  box-shadow: 0 10px 30px rgba(0, 1, 77, 0.3);
-  padding: 10px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 8px;
-  color: var(--ev-ink);
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--ev-pale);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 16px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 10px 30px rgba(0, 1, 77, 0.3);
+  --menu-padding: 10px;
+  --menu-item-radius: 8px;
+  --menu-text: var(--ev-ink);
+  --menu-item-hover: var(--ev-pale);
 }
 
 .content {

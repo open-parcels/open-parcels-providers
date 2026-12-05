@@ -153,23 +153,15 @@ th {
   height: 36px;
   padding: 0 14px;
 }
-.nav-menu-list,
-.header-menu-list {
-  border: 0;
-  border-radius: 22px;
-  background: var(--panel-solid);
-  box-shadow: 0 10px 40px rgba(20, 20, 40, 0.22);
-  padding: 10px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 14px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--am-field);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 22px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 10px 40px rgba(20, 20, 40, 0.22);
+  --menu-padding: 10px;
+  --menu-item-radius: 14px;
+  --menu-item-hover: var(--am-field);
 }
 
 .content {

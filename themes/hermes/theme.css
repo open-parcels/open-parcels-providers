@@ -95,15 +95,6 @@ body {
   background: none;
   color: var(--he-link);
 }
-button.nav-item::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  margin: -4px 0 0 4px;
-  border-right: 2px solid var(--he-blue);
-  border-bottom: 2px solid var(--he-blue);
-  transform: rotate(45deg);
-}
 .topbar-tools > .header-link:first-child {
   grid-row: 2;
   grid-column: 7 / -1;
@@ -170,24 +161,16 @@ button.nav-item::after {
 .topbar :focus-visible {
   outline-color: light-dark(#3c3c41, #ffffff);
 }
-.nav-menu-list,
-.header-menu-list {
-  border: 0;
-  border-radius: 0 0 8px 8px;
-  background: var(--panel-solid);
-  box-shadow: 0 8px 20px rgba(60, 60, 65, 0.25);
-  padding: 8px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 4px;
-  color: var(--text);
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: light-dark(#cce9f5, #1d4a5e);
+.menu,
+.sheet {
+  --menu-border: 0;
+  --menu-radius: 0 0 8px 8px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 8px 20px rgba(60, 60, 65, 0.25);
+  --menu-padding: 8px;
+  --menu-item-radius: 4px;
+  --menu-text: var(--text);
+  --menu-item-hover: light-dark(#cce9f5, #1d4a5e);
 }
 
 .content {

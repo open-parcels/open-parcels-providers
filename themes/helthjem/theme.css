@@ -116,6 +116,18 @@ body {
   border-color: var(--hh-green);
   color: #ffffff;
 }
+.nav .nav-menu > .nav-menu-toggle {
+  justify-content: flex-start;
+  padding: 16px 2px 0;
+}
+.nav .nav-menu > .nav-menu-toggle > svg {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
 .topbar-tools {
   display: contents;
 }
@@ -181,24 +193,17 @@ body {
 .theme-picker select {
   width: 9.5rem;
 }
-.topbar :is(.nav-menu-list, .header-menu-list) {
-  border: 1px solid var(--hh-line);
-  border-radius: 20px;
-  background: var(--panel-solid);
-  box-shadow: 0 16px 40px rgba(47, 0, 10, 0.14);
-  padding: 10px;
-}
-.nav-menu-list a,
-.menu-option,
-.header-menu-item {
-  border-radius: 999px;
-  padding-inline: 16px;
-}
-.nav-menu-list a:hover,
-.menu-option:hover,
-.header-menu-item:hover {
-  background: var(--hh-mint);
-  color: var(--hh-ink);
+.menu,
+.sheet {
+  --menu-border: 1px solid var(--hh-line);
+  --menu-radius: 20px;
+  --menu-bg: var(--panel-solid);
+  --menu-shadow: 0 16px 40px rgba(47, 0, 10, 0.14);
+  --menu-padding: 10px;
+  --menu-item-radius: 999px;
+  --menu-item-padding-inline: 16px;
+  --menu-item-hover: var(--hh-mint);
+  --menu-item-hover-text: var(--hh-ink);
 }
 
 .content {
