@@ -11,7 +11,7 @@
   --cg-surface: light-dark(#ffffff, #232525);
   --cg-page: light-dark(#ffffff, #161717);
   --cg-link: light-dark(#b3540a, #fcb251);
-  --cg-edge: max(var(--space), calc((100vw - 1250px) / 2));
+  --cg-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

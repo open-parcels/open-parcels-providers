@@ -9,7 +9,7 @@
   --ax-tab: light-dark(#939597, #5a5a5d);
   --ax-line: light-dark(#dedede, #414144);
   --ax-soft: light-dark(#f6f6f6, #232325);
-  --ax-edge: max(calc(var(--space) * 2), calc((100vw - 1170px) / 2));
+  --ax-edge: max(calc(var(--space) * 2), 2vw);
   --ax-display: "Red Hat Display", Montserrat, "Trebuchet MS", "Open Sans", Arial, sans-serif;
 }
 body {

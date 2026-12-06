@@ -12,7 +12,7 @@
   --bn-line: light-dark(#260563, #a78fd6);
   --bn-hair: light-dark(#d9d4e6, #3d2274);
   --bn-cell: light-dark(#ffffff, #240757);
-  --bn-edge: max(var(--space), calc((100vw - 1232px) / 2));
+  --bn-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

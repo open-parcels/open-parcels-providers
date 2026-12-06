@@ -13,7 +13,7 @@
   --pt-field:
     radial-gradient(ellipse 60% 120% at 62% 100%, #c2081c, transparent 70%),
     linear-gradient(#6f0409, #9c0b14 55%, #d2051e);
-  --pt-edge: max(var(--space), calc((100vw - 1250px) / 2));
+  --pt-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

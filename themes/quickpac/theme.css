@@ -29,8 +29,6 @@ a {
   color: var(--qp-link);
 }
 .app {
-  max-width: 1470px;
-  margin: 0 auto;
   background: var(--bg);
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.18);
 }
@@ -430,7 +428,7 @@ input[type="checkbox"] {
 
 .table-scroll {
   align-self: center;
-  width: min(1180px, 100% - 48px);
+  width: calc(100% - 48px);
   margin-bottom: 90px;
   border-top: 3px solid var(--qp-leaf);
 }
@@ -585,7 +583,7 @@ tbody tr:hover {
 }
 
 .connection-grid {
-  padding: 0 max(24px, calc((100% - 1180px) / 2));
+  padding: 0 max(24px, 2vw);
   gap: 24px;
 }
 .card {

@@ -12,7 +12,7 @@
   --ppl-soft: light-dark(#f2f6f9, #04203c);
   --ppl-surface: light-dark(#ffffff, #06284a);
   --ppl-hero: url(room.svg) center top / max(100vw, 1500px) 760px no-repeat, #1e63cf;
-  --ppl-edge: max(var(--space), calc((100vw - 1360px) / 2));
+  --ppl-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

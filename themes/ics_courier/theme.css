@@ -12,7 +12,7 @@
   --ic-line: light-dark(#dcdde0, #27394f);
   --ic-surface: light-dark(#ffffff, #112033);
   --ic-page: light-dark(#ffffff, #08111c);
-  --ic-edge: max(24px, calc((100vw - 1440px) / 2));
+  --ic-edge: max(24px, 2vw);
   --ic-over: var(--ic-ink);
 }
 body {

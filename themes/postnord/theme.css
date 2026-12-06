@@ -13,7 +13,7 @@
   --pn-input: light-dark(#969087, #6f7fa6);
   --pn-surface: light-dark(#ffffff, #0d234b);
   --pn-page: light-dark(#ffffff, #081632);
-  --pn-edge: max(var(--space), calc((100vw - 1440px) / 2));
+  --pn-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

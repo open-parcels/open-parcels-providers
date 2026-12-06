@@ -12,7 +12,7 @@
   --gf-line: light-dark(#ecdcd3, #3a342c);
   --gf-cream: light-dark(#f8f5f0, #151310);
   --gf-surface: light-dark(#ffffff, #221f1a);
-  --gf-edge: max(var(--space), calc((100vw - 1360px) / 2));
+  --gf-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

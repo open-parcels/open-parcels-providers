@@ -13,7 +13,7 @@
   --ec-pill: light-dark(#d7d7d7, #454545);
   --ec-surface: light-dark(#ffffff, #2d2d2d);
   --ec-page: light-dark(#ffffff, #212121);
-  --ec-edge: max(var(--space), calc((100vw - 1300px) / 2));
+  --ec-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

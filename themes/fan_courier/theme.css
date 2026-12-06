@@ -13,7 +13,7 @@
   --fc-line: light-dark(#dee2e6, #333760);
   --fc-soft: light-dark(#f2f6fb, #181b38);
   --fc-surface: light-dark(#ffffff, #1d2040);
-  --fc-edge: max(var(--space), calc((100vw - 1500px) / 2));
+  --fc-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

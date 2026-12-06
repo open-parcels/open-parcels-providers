@@ -6,7 +6,7 @@
   --cn-link: light-dark(#1f5fd6, #7fb0ff);
   --cn-line: light-dark(#e6e9f0, #2a3068);
   --cn-soft: light-dark(#f5f7fb, #1b2152);
-  --cn-edge: max(calc(var(--space) * 2), calc((100vw - 1280px) / 2));
+  --cn-edge: max(calc(var(--space) * 2), 2vw);
 }
 body {
   background-image: none;

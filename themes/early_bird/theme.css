@@ -10,7 +10,7 @@
   --eb-line: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 250, 250, 0.13));
   --eb-surface: light-dark(#ffffff, #221f1d);
   --eb-link: light-dark(#a14f22, #f0a377);
-  --eb-edge: max(var(--space), calc((100vw - 1104px) / 2));
+  --eb-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

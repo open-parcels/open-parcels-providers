@@ -11,7 +11,7 @@
   --nz-line: light-dark(#c9ced4, #24406e);
   --nz-soft: light-dark(#f2f4f7, #071a38);
   --nz-surface: light-dark(#ffffff, #0a2145);
-  --nz-edge: max(var(--space), calc((100vw - 1152px) / 2));
+  --nz-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

@@ -11,7 +11,7 @@
   --cn-line: light-dark(#dcdde0, #2a3d55);
   --cn-surface: light-dark(#ffffff, #132539);
   --cn-page: light-dark(#ffffff, #0a1624);
-  --cn-edge: max(calc(var(--space) * 1.5), calc((100vw - 1440px) / 2));
+  --cn-edge: max(calc(var(--space) * 1.5), 2vw);
 }
 body {
   background-image: none;

@@ -6,7 +6,7 @@
   --dp-line: light-dark(#e0e0e0, #3d3d40);
   --dp-tile: light-dark(#ececed, #2b2b2d);
   --dp-tile-dark: light-dark(#414042, #48484b);
-  --dp-edge: max(calc(var(--space) * 2), calc((100vw - 1240px) / 2));
+  --dp-edge: max(calc(var(--space) * 2), 2vw);
 }
 body {
   background: var(--bg) url(cube.svg) no-repeat fixed right -70px bottom -90px / 380px;
@@ -25,7 +25,7 @@ b {
   align-items: center;
   gap: 28px;
   min-height: 65px;
-  padding: 0 max(calc(var(--space) * 2), calc((100vw - 1500px) / 2));
+  padding: 0 max(calc(var(--space) * 2), 2vw);
   background: var(--panel-solid);
   border-bottom: 1px solid var(--dp-line);
 }

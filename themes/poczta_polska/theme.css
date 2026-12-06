@@ -12,7 +12,7 @@
   --pp-grey: light-dark(#f4f4f7, #0d0a2e);
   --pp-surface: light-dark(#ffffff, #120f3a);
   --pp-page: light-dark(#ffffff, #07051f);
-  --pp-edge: max(var(--space), calc((100vw - 1200px) / 2));
+  --pp-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

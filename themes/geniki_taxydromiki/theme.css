@@ -11,7 +11,7 @@
   --gt-pale: light-dark(#f0f7ff, #0d1f47);
   --gt-line: light-dark(#d2dae3, #24386a);
   --gt-surface: light-dark(#ffffff, #0a1838);
-  --gt-edge: max(var(--space), calc((100vw - 1400px) / 2));
+  --gt-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;
@@ -708,8 +708,12 @@ tbody tr:hover {
   }
 }
 @media (width <= 480px) {
+  /* Room for the tools beside the name, also with wider fallback fonts. */
+  .topbar {
+    column-gap: 10px;
+  }
   .brand {
-    font-size: 22px;
+    font-size: 18px;
   }
   .brand-logo {
     width: 28px;

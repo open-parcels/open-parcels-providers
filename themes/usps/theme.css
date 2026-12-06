@@ -16,7 +16,7 @@
   --us-hair: light-dark(#d8d8d8, #2a3b50);
   --us-surface: light-dark(#ffffff, #132235);
   --us-note: light-dark(#e6f4f9, #12304a);
-  --us-edge: max(16px, calc((100vw - 1140px) / 2));
+  --us-edge: max(16px, 2vw);
 }
 body {
   background-image: none;
@@ -34,7 +34,7 @@ a {
   grid-template-rows: 36px 43px;
   align-items: center;
   gap: 0 22px;
-  padding: 0 0 10px max(16px, calc((100vw - 1500px) / 2));
+  padding: 0 0 10px max(16px, 2vw);
   background: var(--us-surface);
 }
 .topbar-tools {
@@ -43,7 +43,7 @@ a {
   justify-content: flex-end;
   gap: 30px;
   flex-wrap: nowrap;
-  padding-right: max(16px, calc((100vw - 1400px) / 2));
+  padding-right: max(16px, 2vw);
 }
 .topbar :is(.header-link, .live, .role-badge) {
   color: var(--us-grey);
@@ -104,7 +104,7 @@ a {
   align-self: stretch;
   background: var(--us-bar);
   min-width: 0;
-  padding-right: max(16px, calc((100vw - 1400px) / 2));
+  padding-right: max(16px, 2vw);
 }
 .nav {
   background: none;

@@ -11,7 +11,7 @@
   --dao-link: light-dark(#c2000d, #ff8f96);
   --dao-split: 65%;
   --dao-tab: light-dark(#efefef, #171717);
-  --dao-edge: max(var(--space), calc((100vw - 1240px) / 2));
+  --dao-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

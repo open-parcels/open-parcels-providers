@@ -13,7 +13,7 @@
   --mh-line: light-dark(#d5dae5, #1c3478);
   --mh-surface: light-dark(#ffffff, #06184a);
   --mh-page: light-dark(#ffffff, #000d2e);
-  --mh-edge: max(var(--space), calc((100vw - 1250px) / 2));
+  --mh-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

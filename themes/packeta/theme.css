@@ -9,7 +9,7 @@
   --pa-beige: light-dark(#f9f7f4, #24100a);
   --pa-line: light-dark(#e6ddd3, #45221a);
   --pa-surface: light-dark(#ffffff, #2a0d06);
-  --pa-edge: max(var(--space), calc((100vw - 1280px) / 2));
+  --pa-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

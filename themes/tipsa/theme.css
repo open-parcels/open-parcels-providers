@@ -20,8 +20,8 @@
     linear-gradient(var(--tp-orange), var(--tp-orange)) 0 100% / 4px 18px no-repeat,
     linear-gradient(var(--tp-orange), var(--tp-orange)) 100% 100% / 18px 4px no-repeat,
     linear-gradient(var(--tp-orange), var(--tp-orange)) 100% 100% / 4px 18px no-repeat;
-  --tp-edge: max(16px, calc((100vw - 1540px) / 2));
-  --tp-inner: max(16px, calc((100vw - 1240px) / 2));
+  --tp-edge: max(16px, 2vw);
+  --tp-inner: max(16px, 2vw);
 }
 body {
   background-image: none;

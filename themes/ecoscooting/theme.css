@@ -14,7 +14,7 @@
   --es-line: light-dark(#c4dcf2, #223a56);
   --es-surface: light-dark(#ffffff, #13263d);
   --es-link: light-dark(#1650a8, #c9ff73);
-  --es-edge: max(24px, calc((100vw - 1384px) / 2));
+  --es-edge: max(24px, 2vw);
 }
 body {
   background-image: none;

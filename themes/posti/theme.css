@@ -12,7 +12,7 @@
   --fi-soft: light-dark(#f7f7f7, #1d1f21);
   --fi-surface: light-dark(#ffffff, #232527);
   --fi-page: light-dark(#ffffff, #17181a);
-  --fi-edge: max(var(--space), calc((100vw - 1300px) / 2));
+  --fi-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

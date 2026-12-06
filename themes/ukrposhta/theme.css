@@ -15,7 +15,7 @@
   --ua-line: light-dark(#e6eaee, #3b3631);
   --ua-surface: light-dark(#ffffff, #272320);
   --ua-shadow: 0 6px 24px light-dark(rgba(14, 47, 75, 0.1), rgba(0, 0, 0, 0.45));
-  --ua-edge: max(16px, calc((100vw - 1170px) / 2));
+  --ua-edge: max(16px, 2vw);
 }
 body {
   background-image: none;

@@ -9,8 +9,8 @@
   --brt-grey: light-dark(#e6e7e8, #3a393b);
   --brt-line: light-dark(#e6e7e8, #414042);
   --brt-surface: light-dark(#ffffff, #232224);
-  --brt-edge: max(var(--space), calc((100vw - 1124px) / 2));
-  --brt-bar: max(0px, calc((100vw - 1200px) / 2));
+  --brt-edge: max(var(--space), 2vw);
+  --brt-bar: max(0px, 2vw);
 }
 body {
   background-image: none;

@@ -175,8 +175,6 @@ a:hover {
 .content {
   padding: 18px 20px 40px;
   gap: 16px;
-  max-width: 1500px;
-  margin-inline: auto;
 }
 .stack {
   gap: 14px;

@@ -8,7 +8,7 @@
   --ac-head: light-dark(#f5f5f5, #222222);
   --ac-line: light-dark(#dddddd, #3d3d3d);
   --ac-soft: light-dark(#fafafa, #2c2c2c);
-  --ac-edge: max(calc(var(--space) * 2), calc((100vw - 1180px) / 2));
+  --ac-edge: max(calc(var(--space) * 2), 2vw);
 }
 body {
   background-image: none;

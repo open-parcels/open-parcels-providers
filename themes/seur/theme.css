@@ -14,7 +14,7 @@
   --se-soft: light-dark(#f0f0f0, #181d23);
   --se-line: light-dark(#d5d6d8, #333c46);
   --se-surface: light-dark(#ffffff, #1c2229);
-  --se-edge: max(20px, calc((100vw - 1200px) / 2));
+  --se-edge: max(20px, 2vw);
 }
 body {
   background-image: none;

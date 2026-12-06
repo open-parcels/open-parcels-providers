@@ -8,7 +8,7 @@
   --an-link: light-dark(#006150, #7fe0b4);
   --an-line: light-dark(#d9d9d6, #2c3a35);
   --an-grey: light-dark(#f3f3f3, #111a17);
-  --an-edge: max(calc(var(--space) * 2), calc((100vw - 1170px) / 2));
+  --an-edge: max(calc(var(--space) * 2), 2vw);
 }
 body {
   background-image: none;

@@ -11,7 +11,7 @@
   --si-input: light-dark(#ababab, #666666);
   --si-surface: light-dark(#ffffff, #1f1f1f);
   --si-page: light-dark(#ffffff, #121212);
-  --si-edge: max(var(--space), calc((100vw - 1200px) / 2));
+  --si-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

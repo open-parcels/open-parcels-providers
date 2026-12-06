@@ -12,7 +12,7 @@
   --sd-line: light-dark(#dcdcdf, #3a3232);
   --sd-surface: light-dark(#ffffff, #221c1c);
   --sd-link: light-dark(#c81d22, #ff7a7d);
-  --sd-edge: max(24px, calc((100vw - 1406px) / 2));
+  --sd-edge: max(24px, 2vw);
 }
 body {
   background-image: none;

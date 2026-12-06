@@ -13,7 +13,7 @@
   --bt-line: light-dark(#e1e6ed, #46536a);
   --bt-soft: light-dark(#f3f5f8, #2d3848);
   --bt-header: light-dark(#ffffff, #1f2835);
-  --bt-edge: max(calc(var(--space) * 2), calc((100vw - 1440px) / 2));
+  --bt-edge: max(calc(var(--space) * 2), 2vw);
 }
 body {
   background-image: none;

@@ -9,7 +9,7 @@
   --fx-blue: light-dark(#007ab7, #6cc4ee);
   --fx-line: light-dark(#e3e3e3, #3b2a57);
   --fx-grey: light-dark(#f2f2f2, #1d1132);
-  --fx-edge: max(calc(var(--space) * 2), calc((100vw - 1320px) / 2));
+  --fx-edge: max(calc(var(--space) * 2), 2vw);
   --fx-rule: linear-gradient(90deg, #4d148c 0%, #7e29e0 45%, #ff6200 100%);
 }
 body {
@@ -24,7 +24,7 @@ body {
   align-items: stretch;
   gap: 30px;
   min-height: 75px;
-  padding: 0 max(calc(var(--space) * 2), calc((100vw - 1640px) / 2));
+  padding: 0 max(calc(var(--space) * 2), 2vw);
   background: var(--fx-purple);
 }
 .brand {

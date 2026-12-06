@@ -16,7 +16,7 @@
   --ss-surface: light-dark(#ffffff, #262829);
   --ss-card: linear-gradient(light-dark(#f1f8f0, #2b322b), var(--ss-surface) 90px);
   --ss-shadow: 0 6px 30px light-dark(rgba(70, 71, 71, 0.1), rgba(0, 0, 0, 0.4));
-  --ss-edge: max(16px, calc((100vw - 1220px) / 2));
+  --ss-edge: max(16px, 2vw);
 }
 body {
   background-image: none;
@@ -758,13 +758,24 @@ tbody tr:hover {
   .topbar .header-menu-button {
     width: 34px;
   }
+  /* The five entries share the row equally, so the last one never runs off the screen. */
   .nav {
-    justify-content: flex-start;
+    width: 100%;
+    box-sizing: border-box;
+    padding-inline: 2px;
+  }
+  .nav > li {
+    flex: 1 1 0;
+    min-width: 0;
   }
   .nav-item,
   .nav-item.active {
     height: 44px;
-    padding: 0 22px 0 0;
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: center;
+    padding: 0 2px;
+    font-size: 12px;
   }
   .nav-item.active span {
     position: static;

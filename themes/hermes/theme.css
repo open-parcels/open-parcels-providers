@@ -10,7 +10,7 @@
   --he-line: light-dark(#e2e2e3, #48484e);
   --he-head: light-dark(#ffffff, #2a2a2f);
   --he-link: light-dark(#00719f, #4db8e8);
-  --he-edge: max(calc(var(--space) * 2), calc((100vw - 1200px) / 2));
+  --he-edge: max(calc(var(--space) * 2), 2vw);
 }
 body {
   background-image: none;

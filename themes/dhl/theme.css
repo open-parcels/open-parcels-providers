@@ -21,7 +21,7 @@
     light-dark(#fff0b3, #2b2510) 100%
   );
   --dh-band-ink: light-dark(#000000, #ffffff);
-  --dh-edge: max(16px, calc((100vw - 1197px) / 2));
+  --dh-edge: max(16px, 2vw);
 }
 body {
   background-image: none;

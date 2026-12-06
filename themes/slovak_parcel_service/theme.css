@@ -14,7 +14,7 @@
   --sp-soft: light-dark(#f3f5f6, #2e3941);
   --sp-surface: light-dark(#ffffff, #263038);
   --sp-shadow: 0 4px 22px light-dark(rgba(67, 81, 90, 0.12), rgba(0, 0, 0, 0.4));
-  --sp-edge: max(16px, calc((100vw - 1426px) / 2));
+  --sp-edge: max(16px, 2vw);
 }
 body {
   background-image: none;

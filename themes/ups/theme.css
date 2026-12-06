@@ -9,7 +9,7 @@
   --up-line: light-dark(#d9d5d0, #4a372f);
   --up-soft: light-dark(#f2f1ef, #20130e);
   --up-head: light-dark(#ffffff, #261712);
-  --up-edge: max(calc(var(--space) * 2), calc((100vw - 1392px) / 2));
+  --up-edge: max(calc(var(--space) * 2), 2vw);
 }
 body {
   background-image: none;

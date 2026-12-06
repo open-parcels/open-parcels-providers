@@ -16,7 +16,7 @@
   --ch-surface: light-dark(#ffffff, #1b1b1a);
   --ch-btn: light-dark(#333333, #ffcc00);
   --ch-btn-text: light-dark(#ffffff, #000000);
-  --ch-edge: max(16px, calc((100vw - 1184px) / 2));
+  --ch-edge: max(16px, 2vw);
 }
 body {
   background-image: none;

@@ -13,7 +13,7 @@
   --sy-line: light-dark(#e2e4ea, #26305a);
   --sy-soft: light-dark(#f6f7fa, #0e1530);
   --sy-surface: light-dark(#ffffff, #121a36);
-  --sy-edge: max(16px, calc((100vw - 1100px) / 2));
+  --sy-edge: max(16px, 2vw);
 }
 body {
   background-image: none;
@@ -30,7 +30,7 @@ a {
   align-items: center;
   gap: 26px;
   min-height: 72px;
-  padding: 0 max(16px, calc((100vw - 1500px) / 2));
+  padding: 0 max(16px, 2vw);
   background: var(--sy-surface);
 }
 .brand {

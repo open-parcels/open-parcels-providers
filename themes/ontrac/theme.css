@@ -9,7 +9,7 @@
   --ot-line: light-dark(#e0e0e0, #2f3a46);
   --ot-soft: light-dark(#f8f9fa, #17212b);
   --ot-page: light-dark(#ffffff, #101820);
-  --ot-edge: max(var(--space), calc((100vw - 1320px) / 2));
+  --ot-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

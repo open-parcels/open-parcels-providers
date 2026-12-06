@@ -6,7 +6,7 @@
   --ax-grey: #595959;
   --ax-band: light-dark(rgba(0, 71, 160, 0.88), rgba(8, 30, 74, 0.9));
   --ax-line: rgba(255, 255, 255, 0.22);
-  --ax-edge: max(calc(var(--space) * 2), calc((100vw - 1170px) / 2));
+  --ax-edge: max(calc(var(--space) * 2), 2vw);
 }
 body {
   background:

@@ -14,7 +14,7 @@
   --hh-mint: light-dark(#bce0c8, #1c3a2d);
   --hh-line: light-dark(#e8e0db, #3a2f2b);
   --hh-surface: light-dark(#ffffff, #211a18);
-  --hh-edge: max(var(--space), calc((100vw - 1350px) / 2));
+  --hh-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

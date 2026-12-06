@@ -10,6 +10,8 @@
   --hp-line: light-dark(#e3e3e3, #353535);
   --hp-surface: light-dark(#ffffff, #161616);
   --hp-rail: 100px;
+  /* The page's side margin: generous on wide screens, never more than the room allows. */
+  --hp-gutter: clamp(24px, 3vw, 100px);
 }
 body {
   background-image: none;
@@ -186,7 +188,7 @@ body {
 }
 
 .content {
-  padding: 0 100px 80px;
+  padding: 0 var(--hp-gutter) 80px;
   gap: 0;
 }
 .stack {
@@ -210,7 +212,7 @@ body {
 }
 
 .page-header {
-  margin-right: -100px;
+  margin-right: calc(-1 * var(--hp-gutter));
   min-height: 0;
   padding: 36px 72% 100px 0;
   background:
@@ -373,9 +375,9 @@ input[type="checkbox"] {
 .table-toolbar {
   position: relative;
   z-index: 1;
-  margin: -86px 0 0 -100px;
-  width: min(100% + 100px, 1160px);
-  padding: 18px 34px 22px 100px;
+  margin: -86px 0 0 calc(-1 * var(--hp-gutter));
+  width: min(100% + var(--hp-gutter), 1160px);
+  padding: 18px 34px 22px var(--hp-gutter);
   border-radius: 0 6px 0 0;
   gap: 10px 0;
   align-items: center;

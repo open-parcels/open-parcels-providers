@@ -13,7 +13,7 @@
   --co-line: light-dark(#450c69, #9a7bc0);
   --co-hair: light-dark(#e3d8f2, #45206a);
   --co-surface: light-dark(#ffffff, #2d0b47);
-  --co-edge: max(var(--space), calc((100vw - 1180px) / 2));
+  --co-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

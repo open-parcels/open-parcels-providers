@@ -10,7 +10,7 @@
   --bb-white: light-dark(#ffffff, #0e2524);
   --bb-line: light-dark(#d5dedb, #28504c);
   --bb-serif: Merriweather, Georgia, "Bitstream Charter", "Liberation Serif", serif;
-  --bb-edge: max(var(--space), calc((100vw - 1194px) / 2));
+  --bb-edge: max(var(--space), 2vw);
   --bb-hex: url(hex.svg) center top / max(100vw, 1700px) auto;
 }
 body {

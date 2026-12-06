@@ -11,7 +11,7 @@
   --cd-line: light-dark(#e2e5e9, #363b44);
   --cd-soft: light-dark(#f3f6fa, #1f232a);
   --cd-surface: light-dark(#ffffff, #23272e);
-  --cd-edge: max(var(--space), calc((100vw - 1160px) / 2));
+  --cd-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

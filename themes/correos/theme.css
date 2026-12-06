@@ -12,7 +12,7 @@
   --es-line: light-dark(#d9dde3, #24407a);
   --es-input: light-dark(#949494, #6f83ad);
   --es-surface: light-dark(#ffffff, #0b1f47);
-  --es-edge: max(var(--space), calc((100vw - 1320px) / 2));
+  --es-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

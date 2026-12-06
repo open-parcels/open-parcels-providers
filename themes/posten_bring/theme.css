@@ -12,7 +12,7 @@
   --no-line: light-dark(#f0c9c5, #5a2325);
   --no-surface: light-dark(#ffffff, #2f0c0d);
   --no-page: light-dark(#ffffff, #1f0708);
-  --no-edge: max(var(--space), calc((100vw - 1136px) / 2));
+  --no-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

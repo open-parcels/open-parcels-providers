@@ -15,7 +15,7 @@
   --gl-surface: light-dark(#ffffff, #141a5c);
   --gl-page: light-dark(#ffffff, #0a0f3d);
   --gl-shadow: 0 5px 10px light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.5));
-  --gl-edge: max(16px, calc((100vw - 1110px) / 2));
+  --gl-edge: max(16px, 2vw);
 }
 body {
   background-image: none;

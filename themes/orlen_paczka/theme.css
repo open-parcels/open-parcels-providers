@@ -11,7 +11,7 @@
   --or-line: light-dark(#e6e8ea, #33373a);
   --or-soft: light-dark(#f3f4f5, #17191a);
   --or-surface: light-dark(#ffffff, #1e2022);
-  --or-edge: max(var(--space), calc((100vw - 1440px) / 2));
+  --or-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

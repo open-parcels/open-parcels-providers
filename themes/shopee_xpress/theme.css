@@ -12,7 +12,7 @@
   --sx-line: light-dark(#e8eaee, #2e333c);
   --sx-surface: light-dark(#ffffff, #16181d);
   --sx-link: light-dark(#c03716, #ff8a70);
-  --sx-edge: max(16px, calc((100vw - 1244px) / 2));
+  --sx-edge: max(16px, 2vw);
 }
 body {
   background-image: none;
@@ -29,7 +29,7 @@ a {
   align-items: center;
   gap: 26px;
   height: 64px;
-  padding: 0 max(16px, calc((100vw - 1500px) / 2));
+  padding: 0 max(16px, 2vw);
   background: var(--sx-surface);
   border-bottom: 1px solid var(--sx-line);
 }
@@ -353,7 +353,7 @@ input[type="checkbox"] {
 }
 .search-wrap {
   flex: 0 1 780px;
-  margin-left: max(0px, calc((100% - 910px) / 2));
+  margin-left: max(0px, 2vw);
 }
 .search-wrap input {
   height: 60px;

@@ -418,7 +418,8 @@ input[type="checkbox"] {
   flex-direction: row;
   align-items: center;
   gap: 12px;
-  width: 216px;
+  flex: 0 1 216px;
+  min-width: 0;
   box-sizing: border-box;
   border: 0;
   border-radius: 8px;

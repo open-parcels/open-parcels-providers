@@ -12,7 +12,7 @@
   --rs-line: light-dark(#dcdcdc, #24395a);
   --rs-pill: light-dark(#ececec, #1d3352);
   --rs-surface: light-dark(#ffffff, #13233a);
-  --rs-edge: max(var(--space), calc((100vw - 1140px) / 2));
+  --rs-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;
@@ -616,8 +616,9 @@ tbody tr:hover {
 .panel {
   padding: 22px 24px;
 }
+/* A band across the top of the scrolling panel; it stays inside the scroll box (a bleed would scroll). */
 .detail-head {
-  margin: -22px -24px 18px;
+  margin: 0 -4px 18px 0;
   padding: 14px 24px;
   background: var(--rs-cap);
 }

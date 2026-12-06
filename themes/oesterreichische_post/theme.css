@@ -11,7 +11,7 @@
   --at-line: light-dark(#d9d9d9, #3a3a3a);
   --at-surface: light-dark(#ffffff, #1e1e1e);
   --at-page: light-dark(#ffffff, #111111);
-  --at-edge: max(var(--space), calc((100vw - 1440px) / 2));
+  --at-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

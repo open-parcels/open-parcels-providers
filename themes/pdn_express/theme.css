@@ -14,7 +14,7 @@
   --pd-pill: light-dark(#edf2f9, #12294a);
   --pd-soft: light-dark(#e7f0ff, #0f2c5c);
   --pd-surface: light-dark(#ffffff, #0a1f38);
-  --pd-edge: max(var(--space), calc((100vw - 1200px) / 2));
+  --pd-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

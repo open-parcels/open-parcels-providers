@@ -14,7 +14,7 @@
   --sk-surface: light-dark(#ffffff, #15171a);
   --sk-link: light-dark(#0f3a70, #8fb8f0);
   --sk-mark: light-dark(#e0a800, #f9bb01);
-  --sk-edge: max(16px, calc((100vw - 1320px) / 2));
+  --sk-edge: max(16px, 2vw);
 }
 body {
   background-image: none;
@@ -31,7 +31,7 @@ a {
   align-items: center;
   gap: 28px;
   min-height: 64px;
-  padding: 0 max(16px, calc((100vw - 1540px) / 2));
+  padding: 0 max(16px, 2vw);
   background: var(--sk-yellow);
 }
 .brand {

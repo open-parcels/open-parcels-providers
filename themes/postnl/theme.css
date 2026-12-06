@@ -11,7 +11,7 @@
   --pn-yellow: light-dark(#fffbea, #37321c);
   --pn-yellow-line: light-dark(#f2d64b, #8d7a1a);
   --pn-line: light-dark(#d5d6dc, #3c3b58);
-  --pn-edge: max(calc(var(--space) * 2), calc((100vw - 1180px) / 2));
+  --pn-edge: max(calc(var(--space) * 2), 2vw);
 }
 body {
   background-image: none;

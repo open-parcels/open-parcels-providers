@@ -12,7 +12,7 @@
   --dy-input: light-dark(#817f84, #7c8791);
   --dy-surface: light-dark(#ffffff, #252e36);
   --dy-page: light-dark(#ffffff, #1b2228);
-  --dy-edge: max(var(--space), calc((100vw - 1184px) / 2));
+  --dy-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

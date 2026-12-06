@@ -9,7 +9,7 @@
   --ev-link: light-dark(#006baa, #53efef);
   --ev-pale: light-dark(#e5f2f9, #101466);
   --ev-line: light-dark(#dbe2e8, #23277a);
-  --ev-edge: max(calc(var(--space) * 2), calc((100vw - 1200px) / 2));
+  --ev-edge: max(calc(var(--space) * 2), 2vw);
 }
 body {
   background-image: none;

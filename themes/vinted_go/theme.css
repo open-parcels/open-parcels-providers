@@ -16,7 +16,7 @@
   --vg-btn: light-dark(#004654, #fbdf19);
   --vg-btn-text: light-dark(#ffffff, #002a33);
   --vg-display: vcHoneyFont, Recoleta, "Source Serif Pro", Georgia, "Times New Roman", serif;
-  --vg-edge: max(16px, calc((100vw - 1280px) / 2));
+  --vg-edge: max(16px, 2vw);
 }
 body {
   background-image: none;
@@ -33,7 +33,7 @@ a {
   align-items: stretch;
   gap: 22px;
   min-height: 70px;
-  padding: 0 max(16px, calc((100vw - 1540px) / 2));
+  padding: 0 max(16px, 2vw);
   background: var(--vg-teal);
 }
 .brand {

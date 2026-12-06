@@ -14,7 +14,7 @@
   --mp-page: light-dark(#f4f4f4, #0f1713);
   --mp-hero: light-dark(#333333, #f1f5f2);
   --mp-hero-green: light-dark(#1a5632, #c2edd0);
-  --mp-edge: max(var(--space), calc((100vw - 1420px) / 2));
+  --mp-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

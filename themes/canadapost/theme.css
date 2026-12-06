@@ -12,7 +12,7 @@
   --cp-line: light-dark(#d6d6d6, #26346a);
   --cp-input: light-dark(#757575, #6f7fb5);
   --cp-surface: light-dark(#ffffff, #0e1a45);
-  --cp-edge: max(calc(var(--space) * 1.5), calc((100vw - 1200px) / 2));
+  --cp-edge: max(calc(var(--space) * 1.5), 2vw);
 }
 body {
   background-image: none;

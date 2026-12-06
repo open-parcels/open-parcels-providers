@@ -15,7 +15,7 @@
   --lp-page: light-dark(#ffffff, #0c1220);
   --lp-magenta: light-dark(#a71680, #ff8fd0);
   --lp-display: Montserrat, Roboto, "Segoe UI", Arial, sans-serif;
-  --lp-edge: max(var(--space), calc((100vw - 1376px) / 2));
+  --lp-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

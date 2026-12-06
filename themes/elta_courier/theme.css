@@ -13,7 +13,7 @@
   --el-surface: light-dark(#ffffff, #261a1d);
   --el-page: light-dark(#ffffff, #1a1214);
   --el-hero-ink: light-dark(#141414, #f5f0f1);
-  --el-edge: max(15px, calc((100vw - 1140px) / 2));
+  --el-edge: max(15px, 2vw);
 }
 body {
   background-image: none;
@@ -553,8 +553,9 @@ tbody tr:hover {
 .panel {
   padding: 20px 20px;
 }
+/* A grey band across the top of the scrolling panel; it stays inside the scroll box (a bleed would scroll). */
 .detail-head {
-  margin: -20px -20px 18px;
+  margin: 0 -4px 18px 0;
   padding: 14px 20px;
   background: var(--el-grey);
   border-bottom: 1px solid var(--el-line);

@@ -12,7 +12,7 @@
   --it-sky: light-dark(#f2f8ff, #121a28);
   --it-surface: light-dark(#ffffff, #181c23);
   --it-page: light-dark(#fdfdfd, #0e1116);
-  --it-edge: max(var(--space), calc((100vw - 1140px) / 2));
+  --it-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

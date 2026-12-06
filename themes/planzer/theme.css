@@ -14,7 +14,7 @@
   --pl-surface: light-dark(#ffffff, #261a1b);
   --pl-page: light-dark(#ffffff, #1a1213);
   --pl-display: "Open Sans Condensed", "Arial Narrow", "Open Sans", "Segoe UI", Arial, sans-serif;
-  --pl-edge: max(var(--space), calc((100vw - 1200px) / 2));
+  --pl-edge: max(var(--space), 2vw);
   --pl-rail: 76px;
 }
 body {

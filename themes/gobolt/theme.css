@@ -11,7 +11,7 @@
   --gb-box: light-dark(#f4f4f4, #0c2f32);
   --gb-line: light-dark(#e6e8e8, #1e4245);
   --gb-page: light-dark(#ffffff, #041f21);
-  --gb-edge: max(var(--space), calc((100vw - 1300px) / 2));
+  --gb-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

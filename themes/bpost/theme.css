@@ -12,7 +12,7 @@
   --bp-soft: light-dark(#f6f6f7, #2a2a2d);
   --bp-teal: light-dark(#2b8fa6, #6fd0e4);
   --bp-surface: light-dark(#ffffff, #313135);
-  --bp-edge: max(calc(var(--space) * 1.5), calc((100vw - 1156px) / 2));
+  --bp-edge: max(calc(var(--space) * 1.5), 2vw);
 }
 body {
   background-image: none;

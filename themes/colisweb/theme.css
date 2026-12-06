@@ -11,7 +11,7 @@
   --cw-surface: light-dark(#ffffff, #1f2338);
   --cw-link: light-dark(#087a8a, #6fe2f2);
   --cw-display: "Paytone One", "Arial Rounded MT Bold", "Public Sans", Arial, sans-serif;
-  --cw-edge: max(var(--space), calc((100vw - 1210px) / 2));
+  --cw-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;
@@ -705,13 +705,18 @@ tbody tr:hover {
   }
 }
 @media (width <= 480px) {
+  /* Room for the tools beside the name, also with wider fallback fonts. */
+  .topbar {
+    column-gap: 10px;
+    padding-inline: 12px;
+  }
   .brand {
-    font-size: 21px;
+    font-size: 18px;
     gap: 6px;
   }
   .brand-logo {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     padding: 5px;
     border-width: 2px;
   }

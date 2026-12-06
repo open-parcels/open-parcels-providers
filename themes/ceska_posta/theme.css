@@ -14,7 +14,7 @@
   --cz-grey: light-dark(#eef0f2, #0d1533);
   --cz-surface: light-dark(#ffffff, #111b42);
   --cz-page: light-dark(#ffffff, #090f26);
-  --cz-edge: max(var(--space), calc((100vw - 1060px) / 2));
+  --cz-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

@@ -20,7 +20,7 @@
       rgba(10, 20, 40, 0.1)
     ),
     url(street.svg) center top / max(100vw, 1500px) 460px no-repeat;
-  --pu-edge: max(var(--space), calc((100vw - 1110px) / 2));
+  --pu-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;

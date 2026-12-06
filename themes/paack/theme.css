@@ -11,7 +11,7 @@
   --pk-soft: light-dark(#f4f5f6, #0e2d47);
   --pk-surface: light-dark(#ffffff, #0e2d47);
   --pk-display: "Fira Sans Condensed", "Arial Narrow", "Fira Sans", "Segoe UI", Arial, sans-serif;
-  --pk-edge: max(var(--space), calc((100vw - 1280px) / 2));
+  --pk-edge: max(var(--space), 2vw);
 }
 body {
   background-image: none;
