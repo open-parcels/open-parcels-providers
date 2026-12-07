@@ -102,8 +102,15 @@ const CSRF_WINDOW_RE = /window\.csrfToken\s*=\s*["']([^"']{8,})["']/;
 const CSRF_SCRIPT_RE = /csrfToken\s*[=:]\s*["']([^"']{8,})["']/;
 const MAP_RE = /map-tracking|package-location/;
 /** The delivery card's photo thumbnail (seen 2026-12-02 on amazon.de). */
-const POD_IMG_RE = /<img\b[^>]*\bphoto-on-delivery-img-thumb\b[^>]*>/;
-const SRC_RE = /\bsrc="(https:\/\/[^"]+)"/;
+const POD_IMG_RE = /<img\b[^>]*\bphoto-on-delivery-img[^>]*>/g;
+/** Every https address in a tag's attributes (`src`, `data-src`, …); lazy images keep the real one
+ * outside `src`. */
+const URL_ATTR_RE = /\b[\w-]+="(https:\/\/[^"]+)"/g;
+/** The presigned photo itself, wherever the page puts it (seen 2026-12-07: an S3 `imageId-…`). */
+const POD_URL_RE = /https:\/\/[^"'\s<>]*\/imageId-[^"'\s<>]+/;
+/** Lazy-load stand-ins such as `x-locale/common/grey-pixel.gif`: never a photo. */
+const PLACEHOLDER_RE =
+  /\/x-locale\/common\/|(?:grey|gray|transparent|blank)[-_]?pixel|spacer\.gif/i;
 /** The page names the courier plainly, not by its code. */
 const CARRIER_ALIASES: Readonly<Record<string, string>> = { DHL: "DHL_CONNECT" };
 
@@ -380,9 +387,15 @@ function parseEvents(page: string): TrackEvent[] {
 
 /** The proof-of-delivery photo's address from the delivery card, or null. */
 function deliveryPhoto(page: string): string | null {
-  const tag = POD_IMG_RE.exec(page)?.[0];
-  const src = tag === undefined ? undefined : SRC_RE.exec(tag)?.[1];
-  return src === undefined ? null : unescapeHtml(src);
+  const tags = [...page.matchAll(POD_IMG_RE)];
+  if (tags.length === 0) return null;
+  const fromTags = tags
+    .flatMap((tag) => [...tag[0].matchAll(URL_ATTR_RE)].map((attr) => unescapeHtml(attr[1] ?? "")))
+    .filter((url) => url !== "" && !PLACEHOLDER_RE.test(url));
+  const photo = fromTags.find((url) => url.includes("/imageId-")) ?? fromTags[0];
+  if (photo !== undefined) return photo;
+  const loose = POD_URL_RE.exec(page)?.[0];
+  return loose === undefined ? null : unescapeHtml(loose);
 }
 
 /** Reads a shipment-tracking page into carrier, tracking id, state and timeline. */

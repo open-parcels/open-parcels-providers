@@ -539,6 +539,23 @@ describe("Amazon courier map", () => {
     expect(parseTrackPage("<html></html>").deliveryPhotoUrl).toBeNull();
   });
 
+  it("skips the lazy-load placeholder and finds the real photo", () => {
+    const grey =
+      "https://images-na.ssl-images-amazon.com/images/G/01/x-locale/common/grey-pixel.gif";
+    const real =
+      "https://gb-prod-temp.s3.eu-west-1.amazonaws.com/imageId-f8?X-Amz-Date=1&amp;X-Amz-Signature=b";
+    const want = real.replace("&amp;", "&");
+    const inTag = `<img src="${grey}" class="photo-on-delivery-img-thumb" data-src="${real}">`;
+    expect(parseTrackPage(inTag).deliveryPhotoUrl).toBe(want);
+    const elsewhere =
+      `<img src="${grey}" class="photo-on-delivery-img-thumb">` +
+      `<script>var pod = {"url":"${real}"};</script>`;
+    expect(parseTrackPage(elsewhere).deliveryPhotoUrl).toBe(want);
+    expect(
+      parseTrackPage(`<img src="${grey}" class="photo-on-delivery-img-thumb">`).deliveryPhotoUrl,
+    ).toBeNull();
+  });
+
   it("takes the map's own token (window.csrfToken), not another csrfToken on the page", () => {
     const page =
       `<script>P.declare("x", {"aapi":{"csrfToken":"2@made-up-aapi-token"}});</script>` +
