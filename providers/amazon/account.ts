@@ -12,7 +12,7 @@ import {
 import { mintCookies, type AmazonSecret } from "./auth.js";
 import { AMAZON_ID, buildSnapshots, isSkipped, readsAsStatus } from "./build.js";
 import { pastDay, today, type Day } from "./dates.js";
-import { returnUntil, tileReturns } from "./returns.js";
+import { orderReturnDays, tileReturns, withReturnUntil } from "./returns.js";
 import { parseOrderList, type OrderHeader, type OrderList } from "./order-cards.js";
 import { orderReports } from "./orders.js";
 import {
@@ -22,6 +22,7 @@ import {
   looksSignedOut,
   nextOrdersPage,
   parseTrackLink,
+  plainOrdersUrl,
   parseTrackPage,
   shipmentKey,
   type OrderTile,
@@ -110,9 +111,12 @@ export class StorefrontReader implements PageReader {
     }
   }
 
-  /** One page; null when Amazon answers 404. */
+  /**
+   * One page; null when Amazon answers 404. An orders-list page is always asked for without
+   * client-side decryption, so its order cards come as plain HTML.
+   */
   async page(path: string): Promise<Page | null> {
-    const url = new URL(path, storefrontOrigin(this.storefront));
+    const url = plainOrdersUrl(new URL(path, storefrontOrigin(this.storefront)));
     if (!this.#allow(url)) {
       throw new UnexpectedResponseError("An Amazon link pointed away from the storefront.");
     }
@@ -170,17 +174,20 @@ async function readListing(
     if (page === null) continue;
     const tiles: OrderTile[] = [];
     const orders: OrderHeader[] = [];
-    for (let read = 1; ; read += 1) {
+    let encrypted = 0;
+    const read = (): OrderList => ({ tiles, orders, encrypted });
+    for (let pages = 1; ; pages += 1) {
       const list = parseOrderList(page.body, isStatus);
       tiles.push(
         ...list.tiles.map((tile) => ({ ...tile, position: tiles.length + tile.position })),
       );
       orders.push(...list.orders);
+      encrypted += list.encrypted;
       const next = list.orders.length === 0 ? null : nextOrdersPage(page.body);
-      if (next === null) return { list: { tiles, orders }, more: hasMoreOrderPages(page.body) };
-      if (read >= ORDER_PAGES) return { list: { tiles, orders }, more: true };
+      if (next === null) return { list: read(), more: hasMoreOrderPages(page.body) };
+      if (pages >= ORDER_PAGES) return { list: read(), more: true };
       const following = await reader.page(next);
-      if (following === null) return { list: { tiles, orders }, more: true };
+      if (following === null) return { list: read(), more: true };
       page = following;
     }
   }
@@ -284,6 +291,11 @@ async function collect(
     throw new UnexpectedResponseError("Amazon's orders page was not found.");
   }
   const tiles = listing.list.tiles;
+  if (listing.list.encrypted > 0) {
+    // Asked for plain cards and still sent encrypted ones: their orders and return windows are
+    // missing, so the result cannot say what is gone.
+    context.reportUnknown("page", "orders_encrypted");
+  }
   if (listing.list.orders.length === 0) {
     // Legitimate for an account without recent orders, but a changed page looks the same; an
     // incomplete result keeps every known parcel instead of concluding they are gone.
@@ -300,7 +312,8 @@ async function collect(
   const snapshots: ParcelSnapshot[] = [];
   // Only the first orders pages are read: with older pages behind them, a parcel that is not
   // listed may still be on its way, so the result must not say "everything".
-  let complete = !listing.more;
+  let complete = !listing.more && listing.list.encrypted === 0;
+  const returnDays = orderReturnDays(rules, tiles, now, storefront);
   for (const [key, group] of groups) {
     const lead = group[0];
     const remembered = session.shipments[key];
@@ -333,14 +346,7 @@ async function collect(
     if (first === undefined) {
       continue;
     }
-    const until = returnUntil(rules, lead, now, storefront);
-    snapshots.push(
-      ...built.map((parcel) =>
-        until === null || parcel.order?.orderNumber !== lead.orderId
-          ? parcel
-          : { ...parcel, order: { ...parcel.order, returnUntil: until } },
-      ),
-    );
+    snapshots.push(...withReturnUntil(built, returnDays));
     if (loads.has(key)) {
       session.shipments[key] = {
         readAt: now.toISOString(),

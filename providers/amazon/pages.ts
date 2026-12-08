@@ -22,7 +22,7 @@ export interface OrderTile {
   readonly position: number;
   /** The line's product thumbnail, the larger one when offered. */
   readonly imageUrl: string | null;
-  /** "Return window closed on 3 November", "Eligible through 10 December", when shown. */
+  /** "Return window closed on 3 November", "Eligible until 15 January 2027", when shown. */
   readonly returnWindowText: string | null;
 }
 
@@ -250,6 +250,31 @@ const YEAR_OPTION_RE = /<option\b[^>]*\bvalue="year-(\d{4})"/g;
 const YEAR_LINK_RE = /href="[^"]*[?&](?:amp;)?timeFilter=year-(\d{4})\b/g;
 /** The orders page, also under a language prefix such as `/-/en`. */
 const ORDERS_PAGE_PATH_RE = /^(?:\/-\/[a-z]{2})?\/your-orders\/orders$/;
+/** Every orders-list page: the orders page and the older order-history path. */
+const ORDERS_LIST_PATH_RE =
+  /^(?:\/-\/[a-z]{2})?\/(?:your-orders\/orders|gp\/css\/order-history)\/?$/;
+/**
+ * An order card the storefront sent encrypted, for a script in the page to decrypt ("client-side
+ * decryption", seen 2026-12-08 on amazon.de). Its order, items and return windows are not readable.
+ */
+const ENCRYPTED_CARD_RE = /<div\b[^>]*\bclass="[^"]*\bcsd-encrypted-sensitive\b/g;
+
+/**
+ * The orders-list address with client-side decryption turned off (`disableCsd=no-js`, where the
+ * page's own `<noscript>` sends a browser without scripts): the cards then come as plain HTML.
+ * Any other address is returned as it is.
+ */
+export function plainOrdersUrl(url: URL): URL {
+  if (!ORDERS_LIST_PATH_RE.test(url.pathname)) return url;
+  const plain = new URL(url);
+  plain.searchParams.set("disableCsd", "no-js");
+  return plain;
+}
+
+/** How many order cards on an orders page are still encrypted. */
+export function encryptedCards(page: string): number {
+  return [...page.matchAll(ENCRYPTED_CARD_RE)].length;
+}
 
 const unescapeHref = (href: string): string => href.replaceAll("&amp;", "&");
 

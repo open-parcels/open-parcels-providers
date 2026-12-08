@@ -24,6 +24,7 @@ import { buildSnapshots, readsAsStatus } from "./build.js";
 import { daysSince, placedDay, today } from "./dates.js";
 import { parseOrderList } from "./order-cards.js";
 import { orderReports } from "./orders.js";
+import { orderReturnDays, withReturnUntil } from "./returns.js";
 import { nextOrdersPage, parseOrderYears, shipmentKey, type OrderTile } from "./pages.js";
 import { loadSession, serializeSession, type AmazonSession } from "./session.js";
 import { STOREFRONTS, type Storefront } from "./storefronts.js";
@@ -226,6 +227,7 @@ class HistoryImport {
   async follow(state: Checkpoint): Promise<Checkpoint> {
     const now = this.context.clock.now();
     const batch = state.pending.slice(0, MAX_SHIPMENT_LOADS);
+    const returnDays = orderReturnDays(this.rules, batch.flat(), now, this.#storefront);
     const snapshots: ParcelSnapshot[] = [];
     for (const tiles of batch) {
       const lead = tiles[0];
@@ -241,7 +243,7 @@ class HistoryImport {
           this.context.reportUnknown(kind, value);
         },
       });
-      snapshots.push(...built);
+      snapshots.push(...withReturnUntil(built, returnDays));
     }
     await this.context.emit({ snapshots });
     return {
@@ -266,6 +268,10 @@ class HistoryImport {
       };
     });
     const tiles = list.tiles;
+    if (list.encrypted > 0) {
+      // Asked for plain cards and still sent encrypted ones: those orders are not imported.
+      this.context.reportUnknown("page", "orders_encrypted");
+    }
     const emptyYear = list.orders.length === 0 && state.page === null;
     if (emptyYear && !state.probing) {
       // A year the filter offers without physical orders (digital ones are listed elsewhere).

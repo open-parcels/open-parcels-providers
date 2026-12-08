@@ -527,6 +527,17 @@ var TIME_FILTER_RE = /<select\b[^>]*\bname="timeFilter"[^>]*>([\s\S]*?)<\/select
 var YEAR_OPTION_RE = /<option\b[^>]*\bvalue="year-(\d{4})"/g;
 var YEAR_LINK_RE = /href="[^"]*[?&](?:amp;)?timeFilter=year-(\d{4})\b/g;
 var ORDERS_PAGE_PATH_RE = /^(?:\/-\/[a-z]{2})?\/your-orders\/orders$/;
+var ORDERS_LIST_PATH_RE = /^(?:\/-\/[a-z]{2})?\/(?:your-orders\/orders|gp\/css\/order-history)\/?$/;
+var ENCRYPTED_CARD_RE = /<div\b[^>]*\bclass="[^"]*\bcsd-encrypted-sensitive\b/g;
+function plainOrdersUrl(url) {
+  if (!ORDERS_LIST_PATH_RE.test(url.pathname)) return url;
+  const plain = new URL(url);
+  plain.searchParams.set("disableCsd", "no-js");
+  return plain;
+}
+function encryptedCards(page) {
+  return [...page.matchAll(ENCRYPTED_CARD_RE)].length;
+}
 var unescapeHref = (href) => href.replaceAll("&amp;", "&");
 function nextOrdersPage(page) {
   const href = NEXT_LINK_RE.exec(page)?.[1];
@@ -840,6 +851,21 @@ function returnUntil(rules, tile, now, storefront) {
   }
   return parseArrival2(rules, text, { now, timeZone: storefront.timeZone })?.from.slice(0, 10) ?? null;
 }
+function orderReturnDays(rules, tiles, now, storefront) {
+  const days = /* @__PURE__ */ new Map();
+  for (const tile of tiles) {
+    const day = returnUntil(rules, tile, now, storefront);
+    const known = days.get(tile.orderId);
+    if (day !== null && (known === void 0 || day > known)) days.set(tile.orderId, day);
+  }
+  return days;
+}
+function withReturnUntil(snapshots, days) {
+  return snapshots.map((parcel) => {
+    const until = parcel.order === null ? void 0 : days.get(parcel.order.orderNumber);
+    return until === void 0 || parcel.order === null ? parcel : { ...parcel, order: { ...parcel.order, returnUntil: until } };
+  });
+}
 function tileReturns(rules, tiles) {
   const byOrder = /* @__PURE__ */ new Map();
   for (const tile of tiles) {
@@ -868,9 +894,16 @@ import { textOf } from "open-parcels/provider";
 var CARD_RE = /<div\b[^>]*\bclass="[^"]*\border-card\b[^"]*"/g;
 var BOX_RE = /<div\b[^>]*\bclass="[^"]*\bdelivery-box\b[^"]*"/g;
 var ITEM_RE = /<div\b[^>]*\bclass="[^"]*\byohtmlc-item\b[^"]*"/g;
-var PRIMARY_RE = /\byohtmlc-shipment-status-primaryText\b[^>]*>(.*?)<\/div>/s;
-var SECONDARY_RE = /\byohtmlc-shipment-status-secondaryText\b[^>]*>(.*?)<\/div>/s;
+var PRIMARY_RES = [
+  /\bdelivery-box__primary-text\b[^>]*>(.*?)<\/span\s*>/s,
+  /\byohtmlc-shipment-status-primaryText\b[^>]*>(.*?)<\/div>/s
+];
+var SECONDARY_RES = [
+  /\bdelivery-box__secondary-text\b[^>]*>(.*?)<\/span\s*>/s,
+  /\byohtmlc-shipment-status-secondaryText\b[^>]*>(.*?)<\/div>/s
+];
 var TITLE_RE = /\byohtmlc-product-title\b[^>]*>(.*?)<\/div>/s;
+var TITLE_START_RE = /<div\b[^>]*\bclass="[^"]*\byohtmlc-product-title\b/g;
 var PRODUCT_LINK_RE = /<a\b[^>]*href="[^"]*\/(?:dp|gp\/product)\/[^"]*"[^>]*>(.*?)<\/a>/gs;
 var DETAILS_LINK_RE = /href="([^"]*\/order-details\?[^"]*)"/;
 var PLACED_LABEL_RE = /^(?:order placed|bestellung aufgegeben|bestellt am|bestelldatum)$/i;
@@ -909,31 +942,45 @@ function itemTitle(item) {
   }
   return "";
 }
+function firstText(html, patterns) {
+  for (const pattern of patterns) {
+    const block = pattern.exec(html)?.[1];
+    if (block !== void 0) return textOf(block);
+  }
+  return null;
+}
+function boxItems(box) {
+  const wrapped = splitAt(box, ITEM_RE).parts;
+  if (wrapped.length > 0) return wrapped.map((item) => ({ text: item, image: item }));
+  const starts = [...box.matchAll(TITLE_START_RE)].map((match) => match.index);
+  if (starts.length === 0) return [{ text: box, image: box }];
+  return starts.map((start, index) => ({
+    text: box.slice(start, starts[index + 1] ?? box.length),
+    image: box.slice(index === 0 ? 0 : starts[index - 1] ?? 0, start)
+  }));
+}
 function boxTiles(box, context, position) {
-  const primary = PRIMARY_RE.exec(box)?.[1];
-  const statusText = primary === void 0 ? pieces(box).find((piece) => context.isStatus(piece)) ?? "" : textOf(primary);
-  const secondary = SECONDARY_RE.exec(box)?.[1];
-  const note = secondary === void 0 || textOf(secondary) === "" ? null : textOf(secondary);
+  const statusText = firstText(box, PRIMARY_RES) ?? pieces(box).find((piece) => context.isStatus(piece)) ?? "";
+  const secondary = firstText(box, SECONDARY_RES);
+  const note = secondary === null || secondary === "" ? null : secondary;
   const trackLink = TRACK_LINK_RE.exec(box)?.[1];
   const trackPath = trackLink === void 0 ? null : unescapeHtml(trackLink);
   const query = queryOf(trackPath ?? "");
   const shipmentId = query.get("shipmentid") ?? `${context.order.orderId}-box${String(context.boxIndex + 1)}`;
-  const { head, parts } = splitAt(box, ITEM_RE);
-  const items = parts.length === 0 ? [head] : parts;
   const boxReturn = returnWindow(box);
-  return items.map((item, index) => ({
+  return boxItems(box).map((item, index) => ({
     orderId: context.order.orderId,
     lineItemId: "",
     shipmentId,
     packageId: "1",
     path: trackPath ?? context.detailsPath,
-    title: itemTitle(item),
+    title: itemTitle(item.text),
     statusText,
     note,
     placedText: context.order.placedText,
     position: position + index,
-    imageUrl: tileImage(item),
-    returnWindowText: returnWindow(item) ?? boxReturn
+    imageUrl: tileImage(item.image),
+    returnWindowText: returnWindow(item.text) ?? boxReturn
   }));
 }
 function parseOrderCards(page, isStatus) {
@@ -953,9 +1000,11 @@ function parseOrderCards(page, isStatus) {
   return { tiles, orders };
 }
 function parseOrderList(page, isStatus) {
+  const encrypted = encryptedCards(page);
   const cards = parseOrderCards(page, isStatus);
-  if (cards.orders.length > 0) return cards;
+  if (cards.tiles.length > 0) return { ...cards, encrypted };
   const tiles = parseOrderTiles(page, isStatus);
+  if (tiles.length === 0) return { ...cards, encrypted };
   const orders = /* @__PURE__ */ new Map();
   for (const tile of tiles) {
     if (!orders.has(tile.orderId)) {
@@ -966,7 +1015,7 @@ function parseOrderList(page, isStatus) {
       });
     }
   }
-  return { tiles, orders: [...orders.values()] };
+  return { tiles, orders: [...orders.values()], encrypted };
 }
 
 // providers/amazon/orders.ts
@@ -1149,9 +1198,12 @@ var StorefrontReader = class {
       await this.#mint();
     }
   }
-  /** One page; null when Amazon answers 404. */
+  /**
+   * One page; null when Amazon answers 404. An orders-list page is always asked for without
+   * client-side decryption, so its order cards come as plain HTML.
+   */
   async page(path) {
-    const url = new URL(path, storefrontOrigin(this.storefront));
+    const url = plainOrdersUrl(new URL(path, storefrontOrigin(this.storefront)));
     if (!this.#allow(url)) {
       throw new UnexpectedResponseError2("An Amazon link pointed away from the storefront.");
     }
@@ -1196,17 +1248,20 @@ async function readListing(rules, reader) {
     if (page === null) continue;
     const tiles = [];
     const orders = [];
-    for (let read = 1; ; read += 1) {
+    let encrypted = 0;
+    const read = () => ({ tiles, orders, encrypted });
+    for (let pages = 1; ; pages += 1) {
       const list = parseOrderList(page.body, isStatus);
       tiles.push(
         ...list.tiles.map((tile) => ({ ...tile, position: tiles.length + tile.position }))
       );
       orders.push(...list.orders);
+      encrypted += list.encrypted;
       const next = list.orders.length === 0 ? null : nextOrdersPage(page.body);
-      if (next === null) return { list: { tiles, orders }, more: hasMoreOrderPages(page.body) };
-      if (read >= ORDER_PAGES) return { list: { tiles, orders }, more: true };
+      if (next === null) return { list: read(), more: hasMoreOrderPages(page.body) };
+      if (pages >= ORDER_PAGES) return { list: read(), more: true };
       const following = await reader.page(next);
-      if (following === null) return { list: { tiles, orders }, more: true };
+      if (following === null) return { list: read(), more: true };
       page = following;
     }
   }
@@ -1273,6 +1328,9 @@ async function collect(context, rules, storefront, session, reader) {
     throw new UnexpectedResponseError2("Amazon's orders page was not found.");
   }
   const tiles = listing.list.tiles;
+  if (listing.list.encrypted > 0) {
+    context.reportUnknown("page", "orders_encrypted");
+  }
   if (listing.list.orders.length === 0) {
     context.reportUnknown("page", "orders_without_lines");
     return { snapshots: [], complete: false };
@@ -1285,7 +1343,8 @@ async function collect(context, rules, storefront, session, reader) {
   const isOld = (lead) => deliveredLongAgo(rules, lead, now, storefront);
   const loads = pickLoads(groups, session, isOld);
   const snapshots = [];
-  let complete = !listing.more;
+  let complete = !listing.more && listing.list.encrypted === 0;
+  const returnDays = orderReturnDays(rules, tiles, now, storefront);
   for (const [key, group] of groups) {
     const lead = group[0];
     const remembered = session.shipments[key];
@@ -1317,12 +1376,7 @@ async function collect(context, rules, storefront, session, reader) {
     if (first === void 0) {
       continue;
     }
-    const until = returnUntil(rules, lead, now, storefront);
-    snapshots.push(
-      ...built.map(
-        (parcel) => until === null || parcel.order?.orderNumber !== lead.orderId ? parcel : { ...parcel, order: { ...parcel.order, returnUntil: until } }
-      )
-    );
+    snapshots.push(...withReturnUntil(built, returnDays));
     if (loads.has(key)) {
       session.shipments[key] = {
         readAt: now.toISOString(),
@@ -1957,6 +2011,7 @@ var HistoryImport = class {
   async follow(state) {
     const now = this.context.clock.now();
     const batch = state.pending.slice(0, MAX_SHIPMENT_LOADS);
+    const returnDays = orderReturnDays(this.rules, batch.flat(), now, this.#storefront);
     const snapshots = [];
     for (const tiles of batch) {
       const lead = tiles[0];
@@ -1972,7 +2027,7 @@ var HistoryImport = class {
           this.context.reportUnknown(kind, value);
         }
       });
-      snapshots.push(...built);
+      snapshots.push(...withReturnUntil(built, returnDays));
     }
     await this.context.emit({ snapshots });
     return {
@@ -1996,6 +2051,9 @@ var HistoryImport = class {
       };
     });
     const tiles = list.tiles;
+    if (list.encrypted > 0) {
+      this.context.reportUnknown("page", "orders_encrypted");
+    }
     const emptyYear = list.orders.length === 0 && state.page === null;
     if (emptyYear && !state.probing) {
       this.context.reportUnknown("page", "history_year_without_lines");

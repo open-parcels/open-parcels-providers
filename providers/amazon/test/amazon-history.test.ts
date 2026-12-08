@@ -20,6 +20,7 @@ import {
   cookieExchange,
   ordersPage,
   pagingHref,
+  plain,
   SIGN_IN_PAGE,
   trackPage,
   type ListingSpec,
@@ -198,11 +199,11 @@ describe("Amazon import history", () => {
     const job = run();
     expect(await job.result).toEqual({ status: "done", summary: "4 orders, 1 parcels" });
     expect(job.pages).toEqual([
-      "/your-orders/orders",
-      "/your-orders/orders?timeFilter=year-2026",
+      plain("/your-orders/orders"),
+      plain("/your-orders/orders?timeFilter=year-2026"),
       "/progress-tracker/package?orderId=000-2222222-0000001&shipmentId=SHIPNEW1",
-      pagingHref(2026, 1).replaceAll("&amp;", "&"),
-      "/your-orders/orders?timeFilter=year-2024",
+      plain(pagingHref(2026, 1).replaceAll("&amp;", "&")),
+      plain("/your-orders/orders?timeFilter=year-2024"),
     ]);
     expect(orderNumbers(job.batches)).toEqual([
       "000-2222222-0000001",
@@ -246,8 +247,8 @@ describe("Amazon import history", () => {
     expect(await second.result).toEqual({ status: "done", summary: "4 orders, 1 parcels" });
     expect(second.pages).toEqual([
       "/progress-tracker/package?orderId=000-2222222-0000001&shipmentId=SHIPNEW1",
-      pagingHref(2026, 1).replaceAll("&amp;", "&"),
-      "/your-orders/orders?timeFilter=year-2024",
+      plain(pagingHref(2026, 1).replaceAll("&amp;", "&")),
+      plain("/your-orders/orders?timeFilter=year-2024"),
     ]);
     expect(orderNumbers([...first.batches, ...second.batches])).toHaveLength(4);
   });
@@ -281,7 +282,7 @@ describe("Amazon import history", () => {
       },
     });
     expect(await job.result).toEqual({ status: "partial", summary: "0 orders, 0 parcels" });
-    expect(job.pages).toEqual(["/your-orders/orders"]);
+    expect(job.pages).toEqual([plain("/your-orders/orders")]);
   });
 
   it("reads an odd orders page once more, and stops when it is odd twice", async () => {
@@ -293,7 +294,8 @@ describe("Amazon import history", () => {
     expect(once.reports).toContain("page:history_unexpected_page");
 
     const twice = run({
-      override: ({ url }) => (url.search === "" ? html("<html>Your Orders</html>") : undefined),
+      override: ({ url }) =>
+        url.search === "?disableCsd=no-js" ? html("<html>Your Orders</html>") : undefined,
     });
     await expect(twice.result).rejects.toBeInstanceOf(PageChangedError);
     expect(twice.pages).toHaveLength(2);
@@ -307,11 +309,11 @@ describe("Amazon import history", () => {
     expect(await job.result).toEqual({ status: "done", summary: "3 orders, 1 parcels" });
     expect(job.reports).toContain("page:history_no_year_filter");
     expect(job.pages.filter((page) => page.includes("timeFilter"))).toEqual([
-      "/your-orders/orders?timeFilter=year-2026",
-      pagingHref(2026, 1).replaceAll("&amp;", "&"),
-      "/your-orders/orders?timeFilter=year-2025",
+      plain("/your-orders/orders?timeFilter=year-2026"),
+      plain(pagingHref(2026, 1).replaceAll("&amp;", "&")),
+      plain("/your-orders/orders?timeFilter=year-2025"),
       // 2024 shows no order: the job ends there, 2023 is never read.
-      "/your-orders/orders?timeFilter=year-2024",
+      plain("/your-orders/orders?timeFilter=year-2024"),
     ]);
     // Going back, the number of years is not known.
     expect(job.progress[0]).toMatchObject({ total: null, phase: "2026: page 1" });
@@ -325,8 +327,8 @@ describe("Amazon import history", () => {
     });
     expect(await job.result).toEqual({ status: "done", summary: "1 orders, 0 parcels" });
     expect(job.pages.filter((page) => page.includes("timeFilter"))).toEqual([
-      "/your-orders/orders?timeFilter=year-2026",
-      "/your-orders/orders?timeFilter=year-2025",
+      plain("/your-orders/orders?timeFilter=year-2026"),
+      plain("/your-orders/orders?timeFilter=year-2025"),
     ]);
   });
 

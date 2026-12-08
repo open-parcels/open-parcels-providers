@@ -2,6 +2,7 @@ import {
   ignoredStatus,
   parseArrival,
   returnSnapshot,
+  type ParcelSnapshot,
   type ReturnSnapshot,
   type ReturnStatus,
   type Rules,
@@ -27,7 +28,7 @@ function isoDay(day: Day): string {
 }
 
 /** The last day of an order line's return window, `YYYY-MM-DD`, when the line names one. */
-export function returnUntil(
+function returnUntil(
   rules: Rules,
   tile: OrderTile,
   now: Date,
@@ -43,6 +44,39 @@ export function returnUntil(
   return (
     parseArrival(rules, text, { now, timeZone: storefront.timeZone })?.from.slice(0, 10) ?? null
   );
+}
+
+/**
+ * The last day of each order's return window: the latest among its lines, so an order whose items
+ * end on different days (15 and 31 January) stays returnable until the last, and one order read
+ * from several shipments always gets the same day.
+ */
+export function orderReturnDays(
+  rules: Rules,
+  tiles: readonly OrderTile[],
+  now: Date,
+  storefront: Storefront,
+): Map<string, string> {
+  const days = new Map<string, string>();
+  for (const tile of tiles) {
+    const day = returnUntil(rules, tile, now, storefront);
+    const known = days.get(tile.orderId);
+    if (day !== null && (known === undefined || day > known)) days.set(tile.orderId, day);
+  }
+  return days;
+}
+
+/** The snapshots with their order's return window, where the orders page names one. */
+export function withReturnUntil(
+  snapshots: readonly ParcelSnapshot[],
+  days: ReadonlyMap<string, string>,
+): ParcelSnapshot[] {
+  return snapshots.map((parcel) => {
+    const until = parcel.order === null ? undefined : days.get(parcel.order.orderNumber);
+    return until === undefined || parcel.order === null
+      ? parcel
+      : { ...parcel, order: { ...parcel.order, returnUntil: until } };
+  });
 }
 
 /**

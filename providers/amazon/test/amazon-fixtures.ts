@@ -39,6 +39,11 @@ export function pagingHref(year: number | undefined, page: number): string {
 const attr = (text: string): string =>
   text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 
+/** An orders-list path as the provider asks for it: with client-side decryption turned off. */
+export function plain(path: string): string {
+  return `${path}${path.includes("?") ? "&" : "?"}disableCsd=no-js`;
+}
+
 export function tilePath(tile: TileSpec): string {
   const query = new URLSearchParams({ orderId: tile.orderId });
   if (tile.shipmentId !== undefined) {

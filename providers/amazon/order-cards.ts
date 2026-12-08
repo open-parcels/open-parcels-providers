@@ -1,5 +1,6 @@
 import { textOf } from "../../provider/api.js";
 import {
+  encryptedCards,
   ORDER_ID_RE,
   parseOrderTiles,
   queryOf,
@@ -30,9 +31,18 @@ export interface OrderHeader {
 const CARD_RE = /<div\b[^>]*\bclass="[^"]*\border-card\b[^"]*"/g;
 const BOX_RE = /<div\b[^>]*\bclass="[^"]*\bdelivery-box\b[^"]*"/g;
 const ITEM_RE = /<div\b[^>]*\bclass="[^"]*\byohtmlc-item\b[^"]*"/g;
-const PRIMARY_RE = /\byohtmlc-shipment-status-primaryText\b[^>]*>(.*?)<\/div>/s;
-const SECONDARY_RE = /\byohtmlc-shipment-status-secondaryText\b[^>]*>(.*?)<\/div>/s;
+/** The box's status lines: a `<span>` in the current layout (2026-12), a `<div>` in the older one. */
+const PRIMARY_RES = [
+  /\bdelivery-box__primary-text\b[^>]*>(.*?)<\/span\s*>/s,
+  /\byohtmlc-shipment-status-primaryText\b[^>]*>(.*?)<\/div>/s,
+] as const;
+const SECONDARY_RES = [
+  /\bdelivery-box__secondary-text\b[^>]*>(.*?)<\/span\s*>/s,
+  /\byohtmlc-shipment-status-secondaryText\b[^>]*>(.*?)<\/div>/s,
+] as const;
 const TITLE_RE = /\byohtmlc-product-title\b[^>]*>(.*?)<\/div>/s;
+/** Where an item's title block starts, for boxes whose items have no wrapper of their own. */
+const TITLE_START_RE = /<div\b[^>]*\bclass="[^"]*\byohtmlc-product-title\b/g;
 const PRODUCT_LINK_RE = /<a\b[^>]*href="[^"]*\/(?:dp|gp\/product)\/[^"]*"[^>]*>(.*?)<\/a>/gs;
 const DETAILS_LINK_RE = /href="([^"]*\/order-details\?[^"]*)"/;
 const PLACED_LABEL_RE = /^(?:order placed|bestellung aufgegeben|bestellt am|bestelldatum)$/i;
@@ -92,37 +102,64 @@ interface BoxContext {
   readonly isStatus: (text: string) => boolean;
 }
 
+/** The text of the first block one of `patterns` finds, or null. */
+function firstText(html: string, patterns: readonly RegExp[]): string | null {
+  for (const pattern of patterns) {
+    const block = pattern.exec(html)?.[1];
+    if (block !== undefined) return textOf(block);
+  }
+  return null;
+}
+
+/** One item of a delivery box: its own text, and the stretch of page its image sits in. */
+interface ItemPart {
+  readonly text: string;
+  readonly image: string;
+}
+
+/**
+ * The items of a delivery box. Items wrapped in `yohtmlc-item` are split there. Without that
+ * wrapper (the current layout), each item runs from its title block to the next one, its return
+ * window included; its image comes before its title, so it is looked up in the stretch from the
+ * previous title on.
+ */
+function boxItems(box: string): ItemPart[] {
+  const wrapped = splitAt(box, ITEM_RE).parts;
+  if (wrapped.length > 0) return wrapped.map((item) => ({ text: item, image: item }));
+  const starts = [...box.matchAll(TITLE_START_RE)].map((match) => match.index);
+  if (starts.length === 0) return [{ text: box, image: box }];
+  return starts.map((start, index) => ({
+    text: box.slice(start, starts[index + 1] ?? box.length),
+    image: box.slice(index === 0 ? 0 : (starts[index - 1] ?? 0), start),
+  }));
+}
+
 /** The order lines of one delivery box: one per item, sharing the box's status and link. */
 function boxTiles(box: string, context: BoxContext, position: number): OrderTile[] {
-  const primary = PRIMARY_RE.exec(box)?.[1];
   const statusText =
-    primary === undefined
-      ? (pieces(box).find((piece) => context.isStatus(piece)) ?? "")
-      : textOf(primary);
-  const secondary = SECONDARY_RE.exec(box)?.[1];
-  const note = secondary === undefined || textOf(secondary) === "" ? null : textOf(secondary);
+    firstText(box, PRIMARY_RES) ?? pieces(box).find((piece) => context.isStatus(piece)) ?? "";
+  const secondary = firstText(box, SECONDARY_RES);
+  const note = secondary === null || secondary === "" ? null : secondary;
   const trackLink = TRACK_LINK_RE.exec(box)?.[1];
   const trackPath = trackLink === undefined ? null : unescapeHtml(trackLink);
   const query = queryOf(trackPath ?? "");
   // A box not yet shipped has no shipment id: it is keyed by its place in the order.
   const shipmentId =
     query.get("shipmentid") ?? `${context.order.orderId}-box${String(context.boxIndex + 1)}`;
-  const { head, parts } = splitAt(box, ITEM_RE);
-  const items = parts.length === 0 ? [head] : parts;
   const boxReturn = returnWindow(box);
-  return items.map((item, index) => ({
+  return boxItems(box).map((item, index) => ({
     orderId: context.order.orderId,
     lineItemId: "",
     shipmentId,
     packageId: "1",
     path: trackPath ?? context.detailsPath,
-    title: itemTitle(item),
+    title: itemTitle(item.text),
     statusText,
     note,
     placedText: context.order.placedText,
     position: position + index,
-    imageUrl: tileImage(item),
-    returnWindowText: returnWindow(item) ?? boxReturn,
+    imageUrl: tileImage(item.image),
+    returnWindowText: returnWindow(item.text) ?? boxReturn,
   }));
 }
 
@@ -154,17 +191,22 @@ function parseOrderCards(
 export interface OrderList {
   readonly tiles: OrderTile[];
   readonly orders: OrderHeader[];
+  /** Order cards the page sent encrypted: orders that are missing or read only in part. */
+  readonly encrypted: number;
 }
 
 /**
  * Reads an orders page in either layout Amazon serves: order cards (the desktop page), or the
  * compact item lines whose link label names title, placed date and status (the mobile page).
- * The compact lines carry no total, so their headers name none.
+ * The compact lines carry no total and no return window, so neither is named for them.
  */
 export function parseOrderList(page: string, isStatus: (text: string) => boolean): OrderList {
+  const encrypted = encryptedCards(page);
   const cards = parseOrderCards(page, isStatus);
-  if (cards.orders.length > 0) return cards;
+  if (cards.tiles.length > 0) return { ...cards, encrypted };
+  // Cards without a readable line (encrypted ones) give way to compact lines on the same page.
   const tiles = parseOrderTiles(page, isStatus);
+  if (tiles.length === 0) return { ...cards, encrypted };
   const orders = new Map<string, OrderHeader>();
   for (const tile of tiles) {
     if (!orders.has(tile.orderId)) {
@@ -175,5 +217,5 @@ export function parseOrderList(page: string, isStatus: (text: string) => boolean
       });
     }
   }
-  return { tiles, orders: [...orders.values()] };
+  return { tiles, orders: [...orders.values()], encrypted };
 }

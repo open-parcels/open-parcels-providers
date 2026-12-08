@@ -9,7 +9,7 @@ import { parseOrderList } from "../../../src/carriers/amazon/order-cards.js";
 import { parseTotal } from "../../../src/carriers/amazon/orders.js";
 import { FakeClock } from "../../helpers.js";
 import { fakeContext, fakeNetwork, html, json } from "../harness.js";
-import { cookieExchange, trackPage } from "./amazon-fixtures.js";
+import { cookieExchange, plain, trackPage } from "./amazon-fixtures.js";
 
 /** The made-up orders pages in `fixtures/orders/`, laid out under the server's test fixtures. */
 const FIXTURES = path.join(import.meta.dirname, "..", "..", "fixtures", "orders", "amazon");
@@ -151,8 +151,8 @@ describe("Amazon polling run over order cards", () => {
     expect(byOrder.has("900-0000000-0000104")).toBe(false);
     // The second page is read; nothing behind it is.
     expect(calls().filter((call) => call.includes("/your-orders/orders"))).toEqual([
-      "/your-orders/orders",
-      "/-/en/your-orders/orders?page=1&ref_=ppx_yo2ov_dt_b_pagination",
+      plain("/your-orders/orders"),
+      plain("/-/en/your-orders/orders?page=1&ref_=ppx_yo2ov_dt_b_pagination"),
     ]);
     expect(result.complete).toBe(true);
   });
