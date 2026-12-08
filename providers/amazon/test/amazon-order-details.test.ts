@@ -5,14 +5,22 @@ import { describe, expect, it } from "vitest";
 import { readAccount, type AmazonContext } from "../../../src/carriers/amazon/account.js";
 import { readsAsStatus } from "../../../src/carriers/amazon/build.js";
 import { amazonCarrier } from "../../../src/carriers/amazon/index.js";
-import { parseOrderList } from "../../../src/carriers/amazon/order-cards.js";
+import { parseOrderList } from "../../../src/carriers/amazon/order-list.js";
 import {
   MAX_DETAILS_LOADS,
   parseOrderDetails,
 } from "../../../src/carriers/amazon/order-details.js";
+import { parseTotal } from "../../../src/carriers/amazon/orders.js";
 import { FakeClock } from "../../helpers.js";
 import { fakeContext, fakeNetwork, html, json } from "../harness.js";
-import { cookieExchange, ordersPage, type TileSpec } from "./amazon-fixtures.js";
+import {
+  CAPTCHA_PAGE,
+  cookieExchange,
+  ordersPage,
+  pagingHref,
+  plain,
+  type TileSpec,
+} from "./amazon-fixtures.js";
 
 /**
  * The mobile pages the provider is served (it reads with a phone's User-Agent): the orders list
@@ -44,14 +52,17 @@ function detailsOf(orderId: string): string {
   return DETAILS.replaceAll(FIXTURE_ORDER, orderId);
 }
 
-/** A signed-in amazon.de serving `list` and every order's details page. */
-function account(list: string, details: (orderId: string) => string = detailsOf) {
+/** A signed-in amazon.de serving `list` and every order's details page (a page, or an answer). */
+function account(list: string, details: (orderId: string) => string | Response = detailsOf) {
   const network = fakeNetwork([
     ({ url }) => {
       if (url.pathname === "/ap/exchangetoken/cookies") return json(cookieExchange("amazon.de"));
-      if (url.pathname.endsWith("/your-orders/orders")) return html(list);
+      if (url.pathname.endsWith("/your-orders/orders")) {
+        return html(list);
+      }
       if (url.pathname.endsWith(DETAILS_PATH)) {
-        return html(details(url.searchParams.get("orderID") ?? ""));
+        const page = details(url.searchParams.get("orderID") ?? "");
+        return typeof page === "string" ? html(page) : page;
       }
       return html("", 404);
     },
@@ -109,6 +120,64 @@ describe("Amazon mobile orders list", () => {
     expect(list.tiles[0]?.note).toBe("Parcel was left in letterbox");
     expect(list.tiles.map((tile) => tile.returnWindowText)).toEqual([null, null, null, null]);
     expect(list.orders.map((order) => order.totalText)).toEqual([null, null, null]);
+    expect(list.encrypted).toBe(0);
+  });
+
+  it("asks for the list without client-side decryption, and reads two pages at most", async () => {
+    const line = (n: number): TileSpec => ({
+      orderId: `900-0000000-${String(700 + n).padStart(7, "0")}`,
+      shipmentId: `MadeUpShip${String(700 + n)}`,
+      title: `Made-up item ${String(n)}`,
+      status: "Delivered 3 October",
+      placed: "1 October 2026",
+    });
+    const network = fakeNetwork([
+      ({ url }) => {
+        if (url.pathname === "/ap/exchangetoken/cookies") return json(cookieExchange("amazon.de"));
+        const page = Number(url.searchParams.get("page") ?? "0");
+        return html(ordersPage([line(page)], { next: page + 1 }));
+      },
+    ]);
+    const fake = fakeContext(plugin, network.fetchImpl, {
+      clock: new FakeClock("2026-12-08T10:00:00.000Z"),
+    });
+    const result = await readAccount(
+      {
+        ...fake.base,
+        config: { storefront: "amazon.de" },
+        secret: { refreshToken: REFRESH, deviceSerial: "0123456789ABCDEF0123456789ABCDEF" },
+      },
+      rules,
+    );
+    expect(network.calls.map((call) => `${call.url.pathname}${call.url.search}`).slice(1)).toEqual([
+      plain("/your-orders/orders"),
+      plain(pagingHref(undefined, 1).replaceAll("&amp;", "&")),
+    ]);
+    expect(result.orders).toHaveLength(2);
+    // Older pages follow that this run did not read.
+    expect(result.complete).toBe(false);
+  });
+
+  it("reports blocks still sent encrypted and keeps the result incomplete", async () => {
+    const encrypted =
+      `<div class="csd-encrypted-sensitive" id="00000000-0000-4000-8000-000000000000">` +
+      `<noscript><meta http-equiv="refresh" content="0;url=?disableCsd=no-js"></noscript></div>`;
+    const { context, fake } = account(LIST.replace("</body>", `${encrypted}</body>`));
+    const result = await readAccount(context, rules);
+    expect(fake.unknown).toContain("page:orders_encrypted");
+    expect(result.complete).toBe(false);
+    expect(returnsOf(result).has(FIXTURE_ORDER)).toBe(true);
+  });
+
+  it("reads totals in either notation", () => {
+    expect(parseTotal("€23.45")).toEqual({ amount: 23.45, currency: "EUR" });
+    expect(parseTotal("1.234,56 €")).toEqual({ amount: 1234.56, currency: "EUR" });
+    expect(parseTotal("€1,234.56")).toEqual({ amount: 1234.56, currency: "EUR" });
+    expect(parseTotal("£7")).toEqual({ amount: 7, currency: "GBP" });
+    expect(parseTotal("CDN$ 12.00")).toEqual({ amount: 12, currency: "CAD" });
+    expect(parseTotal("$1,234")).toEqual({ amount: 1234, currency: "USD" });
+    expect(parseTotal("free")).toBeNull();
+    expect(parseTotal(null)).toBeNull();
   });
 });
 
@@ -233,5 +302,60 @@ describe("Amazon order details", () => {
     const result = await readAccount(context, rules);
     expect(fake.unknown).toContain("return_text:Return or Withdraw: Ask the seller");
     expect(returnsOf(result).get(FIXTURE_ORDER)).toBe("2027-01-31");
+  });
+
+  it("keeps the run's results when a details page shows a captcha, and reads no more", async () => {
+    const { context, fake, detailsRead } = account(LIST, (orderId) =>
+      orderId === FIXTURE_ORDER ? CAPTCHA_PAGE : detailsOf(orderId),
+    );
+    const result = await readAccount(context, rules);
+    expect([...returnsOf(result).keys()]).toEqual([
+      "900-0000000-0000501",
+      FIXTURE_ORDER,
+      "900-0000000-0000503",
+    ]);
+    expect(result.complete).toBe(true);
+    expect(fake.unknown).toContain("page:order_details_captcha");
+    expect(fake.warnings).toHaveLength(1);
+    // The captcha came first (oldest placed): the other order is not asked for after it.
+    expect(detailsRead()).toEqual([FIXTURE_ORDER]);
+    expect(remembered(fake.stored(), FIXTURE_ORDER)).toBeUndefined();
+  });
+
+  it("reads an order whose details page failed again on the next run", async () => {
+    const first = account(LIST, (orderId) =>
+      orderId === FIXTURE_ORDER ? CAPTCHA_PAGE : detailsOf(orderId),
+    );
+    await readAccount(first.context, rules);
+    const second = account(LIST);
+    second.fake.restore(first.fake.stored());
+    const result = await readAccount(second.context, rules);
+    expect(second.detailsRead()).toEqual([FIXTURE_ORDER, "900-0000000-0000501"]);
+    expect(returnsOf(result).get(FIXTURE_ORDER)).toBe("2027-01-02");
+    expect(second.fake.unknown.filter((entry) => entry.includes("order_details"))).toEqual([]);
+  });
+
+  it("stops the details reads on any other error too, keeping what was read before it", async () => {
+    const { context, fake, detailsRead } = account(LIST, (orderId) =>
+      orderId === "900-0000000-0000501" ? html("", 500) : detailsOf(orderId),
+    );
+    const result = await readAccount(context, rules);
+    expect(detailsRead()).toEqual([FIXTURE_ORDER, "900-0000000-0000501"]);
+    expect(fake.unknown).toContain("page:order_details_failed");
+    expect(returnsOf(result).get(FIXTURE_ORDER)).toBe("2027-01-02");
+    expect(returnsOf(result).get("900-0000000-0000501")).toBeNull();
+    expect(remembered(fake.stored(), FIXTURE_ORDER)).toBeDefined();
+    expect(remembered(fake.stored(), "900-0000000-0000501")).toBeUndefined();
+  });
+
+  it("stops after a bot-wall 403 on a details page without signing in again", async () => {
+    const { context, fake, detailsRead, paths } = account(LIST, (orderId) =>
+      orderId === FIXTURE_ORDER ? html("<html><body>Request blocked.</body></html>", 403) : "",
+    );
+    const result = await readAccount(context, rules);
+    expect(detailsRead()).toEqual([FIXTURE_ORDER]);
+    expect(fake.unknown).toContain("page:order_details_failed");
+    expect(paths().filter((entry) => entry.endsWith("/cookies"))).toHaveLength(1);
+    expect(result.snapshots).not.toHaveLength(0);
   });
 });

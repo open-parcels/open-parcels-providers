@@ -80,7 +80,7 @@ const TILE_SPAN = 4000;
 const PLACED_RE =
   /,\s*(?:Order placed|Bestellt am|Bestellung aufgegeben(?: am)?)\s+([^,]+(?:,\s*\d{4})?)(?:,\s*(.*))?$/s;
 export const ORDER_ID_RE = /\d{3}-\d{7}-\d{7}/;
-export const TRACK_LINK_RE = /href="([^"]*\/(?:ship-track|progress-tracker\/package\/?)\?[^"]*)"/;
+const TRACK_LINK_RE = /href="([^"]*\/(?:ship-track|progress-tracker\/package\/?)\?[^"]*)"/;
 const TRACK_PAGE_PATH_RE =
   /\/(?:progress-tracker\/package|gp\/your-account\/ship-track)(?:\/ref=[^/]*)?\/?$/;
 const CARRIER_RE =
@@ -114,7 +114,7 @@ const PLACEHOLDER_RE =
 /** The page names the courier plainly, not by its code. */
 const CARRIER_ALIASES: Readonly<Record<string, string>> = { DHL: "DHL_CONNECT" };
 
-export function queryOf(path: string): Map<string, string> {
+function queryOf(path: string): Map<string, string> {
   const query = new Map<string, string>();
   try {
     for (const [key, value] of new URL(path, "https://www.example.invalid/").searchParams) {
@@ -159,7 +159,7 @@ function splitLabel(
 }
 
 /** The product thumbnail in one order line's stretch of page, the larger one if offered. */
-export function tileImage(fragment: string): string | null {
+function tileImage(fragment: string): string | null {
   const tag = TILE_IMAGE_RE.exec(fragment)?.[1];
   if (tag === undefined) {
     return null;
@@ -254,14 +254,14 @@ const ORDERS_PAGE_PATH_RE = /^(?:\/-\/[a-z]{2})?\/your-orders\/orders$/;
 const ORDERS_LIST_PATH_RE =
   /^(?:\/-\/[a-z]{2})?\/(?:your-orders\/orders|gp\/css\/order-history)\/?$/;
 /**
- * An order card the storefront sent encrypted, for a script in the page to decrypt ("client-side
- * decryption", seen 2026-12-08 on amazon.de). Its order, items and return windows are not readable.
+ * A block the storefront sent encrypted, for a script in the page to decrypt ("client-side
+ * decryption", seen 2026-12-08 on amazon.de). The orders it holds are not readable.
  */
 const ENCRYPTED_CARD_RE = /<div\b[^>]*\bclass="[^"]*\bcsd-encrypted-sensitive\b/g;
 
 /**
  * The orders-list address with client-side decryption turned off (`disableCsd=no-js`, where the
- * page's own `<noscript>` sends a browser without scripts): the cards then come as plain HTML.
+ * page's own `<noscript>` sends a browser without scripts): the orders then come as plain HTML.
  * Any other address is returned as it is.
  */
 export function plainOrdersUrl(url: URL): URL {
@@ -271,8 +271,8 @@ export function plainOrdersUrl(url: URL): URL {
   return plain;
 }
 
-/** How many order cards on an orders page are still encrypted. */
-export function encryptedCards(page: string): number {
+/** How many blocks of an orders page are still encrypted. */
+export function encryptedBlocks(page: string): number {
   return [...page.matchAll(ENCRYPTED_CARD_RE)].length;
 }
 

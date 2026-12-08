@@ -1,7 +1,7 @@
 import { ignoredStatus, mapStatus, type OrderSnapshot, type Rules } from "../../provider/api.js";
 import { AMAZON_ID, isSkipped } from "./build.js";
 import { localIso, placedDay } from "./dates.js";
-import type { OrderList } from "./order-cards.js";
+import type { OrderList } from "./order-list.js";
 import type { OrderTile } from "./pages.js";
 import type { Storefront } from "./storefronts.js";
 

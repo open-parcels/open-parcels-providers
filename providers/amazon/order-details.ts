@@ -1,5 +1,14 @@
 import { createHash } from "node:crypto";
-import { ignoredStatus, mapStatus, type Rules } from "../../provider/api.js";
+import {
+  CaptchaError,
+  ignoredStatus,
+  mapStatus,
+  ProviderError,
+  RateLimitedError,
+  SignInRejectedError,
+  type ProviderLogger,
+  type Rules,
+} from "../../provider/api.js";
 import type { PageReader } from "./account.js";
 import { AMAZON_ID } from "./build.js";
 import { daysSince, placedDay, today } from "./dates.js";
@@ -126,10 +135,9 @@ export interface DetailsInput {
   readonly reader: PageReader;
   /** Every order line listed this run. */
   readonly tiles: readonly OrderTile[];
-  /** Orders whose window and total the orders list already names: never read. */
-  readonly listed: ReadonlySet<string>;
   readonly now: Date;
   readonly report: (kind: string, key: string) => void;
+  readonly logger: ProviderLogger;
 }
 
 function byOrder(tiles: readonly OrderTile[]): Map<string, OrderTile[]> {
@@ -147,7 +155,7 @@ function worthReading(input: DetailsInput, orderId: string, lines: readonly Orde
     const status = mapStatus(rules, AMAZON_ID, { text: line.statusText })?.status;
     return status !== undefined && MOVING.has(status);
   });
-  if (!moving || input.listed.has(orderId)) return false;
+  if (!moving) return false;
   const known = input.session.orders[orderId];
   if (known === undefined) return true;
   const closed =
@@ -208,9 +216,25 @@ async function readOrder(
   };
 }
 
+/** What a failed details page is reported as: a block or refusal by name, anything else alike. */
+function failureKey(error: ProviderError): string {
+  if (error instanceof CaptchaError) return "order_details_captcha";
+  if (error instanceof SignInRejectedError) return "order_details_sign_in";
+  if (error instanceof RateLimitedError) return "order_details_rate_limited";
+  return "order_details_failed";
+}
+
 /**
  * Reads the details pages of the listed orders that need one (see the cost above) and returns
  * what is known of every listed order, read now or earlier. Orders no longer listed are forgotten.
+ *
+ * A details page that fails never fails the run: the tracking pages read before it are worth more.
+ * The failure is reported, the order is not remembered as read, so a later run tries it again
+ * within the same cap, and no further details page is read this run. Every error the reader
+ * throws for a details page concerns the account or the storefront, not that one order (a
+ * captcha, a refused sign-in, a request to slow down, a bot-wall 403, a 5xx, a timeout): the reads
+ * stop there, as a failed tracking page ends the whole run. Anything but a provider error (the job
+ * being stopped, a bug) propagates.
  */
 export async function readOrderDetails(
   input: DetailsInput,
@@ -222,7 +246,14 @@ export async function readOrderDetails(
   );
   for (const orderId of pickOrders(input, orders)) {
     const lines = orders.get(orderId) ?? [];
-    session.orders[orderId] = await readOrder(input, lines, session.orders[orderId]);
+    try {
+      session.orders[orderId] = await readOrder(input, lines, session.orders[orderId]);
+    } catch (error) {
+      if (!(error instanceof ProviderError)) throw error;
+      input.report("page", failureKey(error));
+      input.logger.warn({ error: error.name }, `Amazon order details stopped: ${error.message}`);
+      break;
+    }
   }
   return new Map(Object.entries(session.orders));
 }

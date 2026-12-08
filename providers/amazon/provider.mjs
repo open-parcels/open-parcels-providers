@@ -15,15 +15,15 @@ import {
   loadRules,
   defineCarrier,
   pastedRedirect,
-  SignInRejectedError as SignInRejectedError4
+  SignInRejectedError as SignInRejectedError5
 } from "open-parcels/provider";
 import { z as z5 } from "zod";
 
 // providers/amazon/account.ts
 import {
   mapStatus as mapStatus4,
-  CaptchaError,
-  SignInRejectedError as SignInRejectedError2,
+  CaptchaError as CaptchaError2,
+  SignInRejectedError as SignInRejectedError3,
   TransientError as TransientError2,
   UnexpectedResponseError as UnexpectedResponseError2
 } from "open-parcels/provider";
@@ -535,7 +535,7 @@ function plainOrdersUrl(url) {
   plain.searchParams.set("disableCsd", "no-js");
   return plain;
 }
-function encryptedCards(page) {
+function encryptedBlocks(page) {
   return [...page.matchAll(ENCRYPTED_CARD_RE)].length;
 }
 var unescapeHref = (href) => href.replaceAll("&amp;", "&");
@@ -639,8 +639,8 @@ function deliveryPhoto(page) {
 }
 function parseTrackPage(page) {
   const state = pageState(page);
-  const header2 = CARRIER_HEADER_RE.exec(page)?.[1];
-  const carrierHeader = header2 === void 0 || header2 === "" ? null : cleanText(header2);
+  const header = CARRIER_HEADER_RE.exec(page)?.[1];
+  const carrierHeader = header === void 0 || header === "" ? null : cleanText(header);
   const info = CARRIER_INFO_RE.exec(page)?.[1];
   const infoText = info === void 0 ? null : cleanText(info.replace(/<[^>]*>/g, " "));
   const carrier = (infoText === null ? void 0 : CARRIER_RE.exec(infoText)?.[1]) ?? CARRIER_RE.exec(carrierHeader ?? page)?.[1];
@@ -888,122 +888,9 @@ function tileReturns(rules, tiles) {
   );
 }
 
-// providers/amazon/order-cards.ts
-import { textOf } from "open-parcels/provider";
-var CARD_RE = /<div\b[^>]*\bclass="[^"]*\border-card\b[^"]*"/g;
-var BOX_RE = /<div\b[^>]*\bclass="[^"]*\bdelivery-box\b[^"]*"/g;
-var ITEM_RE = /<div\b[^>]*\bclass="[^"]*\byohtmlc-item\b[^"]*"/g;
-var PRIMARY_RES = [
-  /\bdelivery-box__primary-text\b[^>]*>(.*?)<\/span\s*>/s,
-  /\byohtmlc-shipment-status-primaryText\b[^>]*>(.*?)<\/div>/s
-];
-var SECONDARY_RES = [
-  /\bdelivery-box__secondary-text\b[^>]*>(.*?)<\/span\s*>/s,
-  /\byohtmlc-shipment-status-secondaryText\b[^>]*>(.*?)<\/div>/s
-];
-var TITLE_RE = /\byohtmlc-product-title\b[^>]*>(.*?)<\/div>/s;
-var TITLE_START_RE = /<div\b[^>]*\bclass="[^"]*\byohtmlc-product-title\b/g;
-var PRODUCT_LINK_RE = /<a\b[^>]*href="[^"]*\/(?:dp|gp\/product)\/[^"]*"[^>]*>(.*?)<\/a>/gs;
-var DETAILS_LINK_RE = /href="([^"]*\/order-details\?[^"]*)"/;
-var PLACED_LABEL_RE = /^(?:order placed|bestellung aufgegeben|bestellt am|bestelldatum)$/i;
-var TOTAL_LABEL_RE = /^(?:total|order total|summe|gesamt|gesamtbetrag|gesamtsumme)$/i;
-function splitAt(html, re) {
-  const starts = [...html.matchAll(re)].map((match) => match.index);
-  if (starts.length === 0) return { head: html, parts: [] };
-  return {
-    head: html.slice(0, starts[0]),
-    parts: starts.map((start, index) => html.slice(start, starts[index + 1] ?? html.length))
-  };
-}
-function pieces(fragment) {
-  return fragment.split(/<[^>]*>/).map((piece) => textOf(piece)).filter((piece) => piece !== "");
-}
-function valueAfter(list, label) {
-  const index = list.findIndex((piece) => label.test(piece));
-  return index === -1 ? null : list[index + 1] ?? null;
-}
-function header(card, head) {
-  const list = pieces(head);
-  const orderId = ORDER_ID_RE.exec(list.join(" "))?.[0] ?? ORDER_ID_RE.exec(queryOf(DETAILS_LINK_RE.exec(card)?.[1] ?? "").get("orderid") ?? "")?.[0];
-  if (orderId === void 0) return null;
-  return {
-    orderId,
-    placedText: valueAfter(list, PLACED_LABEL_RE),
-    totalText: valueAfter(list, TOTAL_LABEL_RE)
-  };
-}
-function itemTitle(item) {
-  const block = TITLE_RE.exec(item)?.[1];
-  if (block !== void 0 && textOf(block) !== "") return textOf(block);
-  for (const match of item.matchAll(PRODUCT_LINK_RE)) {
-    const title = textOf(match[1] ?? "");
-    if (title !== "") return title;
-  }
-  return "";
-}
-function firstText(html, patterns) {
-  for (const pattern of patterns) {
-    const block = pattern.exec(html)?.[1];
-    if (block !== void 0) return textOf(block);
-  }
-  return null;
-}
-function boxItems(box) {
-  const wrapped = splitAt(box, ITEM_RE).parts;
-  if (wrapped.length > 0) return wrapped.map((item) => ({ text: item, image: item }));
-  const starts = [...box.matchAll(TITLE_START_RE)].map((match) => match.index);
-  if (starts.length === 0) return [{ text: box, image: box }];
-  return starts.map((start, index) => ({
-    text: box.slice(start, starts[index + 1] ?? box.length),
-    image: box.slice(index === 0 ? 0 : starts[index - 1] ?? 0, start)
-  }));
-}
-function boxTiles(box, context, position) {
-  const statusText = firstText(box, PRIMARY_RES) ?? pieces(box).find((piece) => context.isStatus(piece)) ?? "";
-  const secondary = firstText(box, SECONDARY_RES);
-  const note = secondary === null || secondary === "" ? null : secondary;
-  const trackLink = TRACK_LINK_RE.exec(box)?.[1];
-  const trackPath = trackLink === void 0 ? null : unescapeHtml(trackLink);
-  const query = queryOf(trackPath ?? "");
-  const shipmentId = query.get("shipmentid") ?? `${context.order.orderId}-box${String(context.boxIndex + 1)}`;
-  const boxReturn = returnWindow(box);
-  return boxItems(box).map((item, index) => ({
-    orderId: context.order.orderId,
-    lineItemId: "",
-    shipmentId,
-    packageId: "1",
-    path: trackPath ?? context.detailsPath,
-    title: itemTitle(item.text),
-    statusText,
-    note,
-    placedText: context.order.placedText,
-    position: position + index,
-    imageUrl: tileImage(item.image),
-    returnWindowText: returnWindow(item.text) ?? boxReturn
-  }));
-}
-function parseOrderCards(page, isStatus) {
-  const tiles = [];
-  const orders = [];
-  for (const card of splitAt(page, CARD_RE).parts) {
-    const { head, parts } = splitAt(card, BOX_RE);
-    const order = header(card, head);
-    if (order === null) continue;
-    orders.push(order);
-    const detailsLink = DETAILS_LINK_RE.exec(card)?.[1];
-    const detailsPath2 = detailsLink === void 0 ? `/gp/your-account/order-details?orderID=${order.orderId}` : unescapeHtml(detailsLink);
-    for (const [boxIndex, box] of parts.entries()) {
-      tiles.push(...boxTiles(box, { order, detailsPath: detailsPath2, boxIndex, isStatus }, tiles.length));
-    }
-  }
-  return { tiles, orders };
-}
+// providers/amazon/order-list.ts
 function parseOrderList(page, isStatus) {
-  const encrypted = encryptedCards(page);
-  const cards = parseOrderCards(page, isStatus);
-  if (cards.tiles.length > 0) return { ...cards, encrypted };
   const tiles = parseOrderTiles(page, isStatus);
-  if (tiles.length === 0) return { ...cards, encrypted };
   const orders = /* @__PURE__ */ new Map();
   for (const tile of tiles) {
     if (!orders.has(tile.orderId)) {
@@ -1014,12 +901,19 @@ function parseOrderList(page, isStatus) {
       });
     }
   }
-  return { tiles, orders: [...orders.values()], encrypted };
+  return { tiles, orders: [...orders.values()], encrypted: encryptedBlocks(page) };
 }
 
 // providers/amazon/order-details.ts
 import { createHash as createHash3 } from "node:crypto";
-import { ignoredStatus as ignoredStatus3, mapStatus as mapStatus2 } from "open-parcels/provider";
+import {
+  CaptchaError,
+  ignoredStatus as ignoredStatus3,
+  mapStatus as mapStatus2,
+  ProviderError,
+  RateLimitedError,
+  SignInRejectedError as SignInRejectedError2
+} from "open-parcels/provider";
 var MAX_DETAILS_LOADS = 10;
 var DETAILS_DAYS = 45;
 var MOVING = /* @__PURE__ */ new Set(["in_transit", "out_for_delivery", "at_pickup_point", "delivered"]);
@@ -1035,11 +929,11 @@ function components(page) {
     html: page.slice(match.index, starts[index + 1]?.index ?? page.length)
   }));
 }
-var textOf2 = (html) => cleanText(html.replace(/<[^>]*>/g, " "));
+var textOf = (html) => cleanText(html.replace(/<[^>]*>/g, " "));
 function grandTotal(summary) {
   const rows = [...summary.matchAll(CHARGE_ROW_RE)].map((match) => match.index);
   for (const [index, start] of rows.entries()) {
-    const row = LABELLED_RE.exec(textOf2(summary.slice(start, rows[index + 1] ?? summary.length)));
+    const row = LABELLED_RE.exec(textOf(summary.slice(start, rows[index + 1] ?? summary.length)));
     if (row !== null && GRAND_TOTAL_RE.test((row[1] ?? "").trim())) return row[2] ?? null;
   }
   return null;
@@ -1053,13 +947,13 @@ function parseOrderDetails(page) {
   const returnWindows = [];
   const unreadReturns = [];
   for (const block of blocks.filter((entry) => entry.name === "itemReturnEligibility")) {
-    const text = textOf2(block.html);
+    const text = textOf(block.html);
     const window = returnWindow(block.html);
     if (window !== null) returnWindows.push(window);
     else if (text !== "") unreadReturns.push(text);
   }
   return {
-    orderId: idBlock === void 0 ? null : ORDER_ID_RE.exec(textOf2(idBlock))?.[0] ?? null,
+    orderId: idBlock === void 0 ? null : ORDER_ID_RE.exec(textOf(idBlock))?.[0] ?? null,
     returnWindows,
     unreadReturns,
     totalText: summary === void 0 ? null : grandTotal(summary)
@@ -1091,7 +985,7 @@ function worthReading(input, orderId, lines) {
     const status = mapStatus2(rules, AMAZON_ID, { text: line.statusText })?.status;
     return status !== void 0 && MOVING.has(status);
   });
-  if (!moving || input.listed.has(orderId)) return false;
+  if (!moving) return false;
   const known = input.session.orders[orderId];
   if (known === void 0) return true;
   const closed = known.returnUntil !== null && known.returnUntil < isoDay(today(now, storefront.timeZone));
@@ -1134,6 +1028,12 @@ async function readOrder(input, lines, known) {
     totalText: totalText ?? known?.totalText ?? null
   };
 }
+function failureKey(error) {
+  if (error instanceof CaptchaError) return "order_details_captcha";
+  if (error instanceof SignInRejectedError2) return "order_details_sign_in";
+  if (error instanceof RateLimitedError) return "order_details_rate_limited";
+  return "order_details_failed";
+}
 async function readOrderDetails(input) {
   const orders = byOrder(input.tiles);
   const session = input.session;
@@ -1142,7 +1042,14 @@ async function readOrderDetails(input) {
   );
   for (const orderId of pickOrders(input, orders)) {
     const lines = orders.get(orderId) ?? [];
-    session.orders[orderId] = await readOrder(input, lines, session.orders[orderId]);
+    try {
+      session.orders[orderId] = await readOrder(input, lines, session.orders[orderId]);
+    } catch (error) {
+      if (!(error instanceof ProviderError)) throw error;
+      input.report("page", failureKey(error));
+      input.logger.warn({ error: error.name }, `Amazon order details stopped: ${error.message}`);
+      break;
+    }
   }
   return new Map(Object.entries(session.orders));
 }
@@ -1334,7 +1241,7 @@ var StorefrontReader = class {
   async #mint() {
     const secret = this.context.secret;
     if (secret === null) {
-      throw new SignInRejectedError2("Amazon is not signed in yet.");
+      throw new SignInRejectedError3("Amazon is not signed in yet.");
     }
     this.#minted = true;
     await mintCookies(this.context.http, this.storefront, secret.refreshToken, this.session.jar);
@@ -1348,7 +1255,7 @@ var StorefrontReader = class {
   }
   /**
    * One page; null when Amazon answers 404. An orders-list page is always asked for without
-   * client-side decryption, so its order cards come as plain HTML.
+   * client-side decryption (see `plainOrdersUrl`).
    */
   async page(path) {
     const url = plainOrdersUrl(new URL(path, storefrontOrigin(this.storefront)));
@@ -1369,7 +1276,7 @@ var StorefrontReader = class {
         return null;
       }
       if (looksLikeCaptcha(response.body, response.url)) {
-        throw new CaptchaError("Amazon showed a captcha; the source is paused.");
+        throw new CaptchaError2("Amazon showed a captcha; the source is paused.");
       }
       if (response.status === 403 && !looksSignedOut(response.body, response.url)) {
         throw new TransientError2("Amazon answered HTTP 403 without a sign-in page (a bot block).");
@@ -1382,11 +1289,11 @@ var StorefrontReader = class {
         return { body: response.body, url: response.url };
       }
       if (this.#minted) {
-        throw new SignInRejectedError2("Amazon asks for a new sign-in.");
+        throw new SignInRejectedError3("Amazon asks for a new sign-in.");
       }
       await this.#mint();
     }
-    throw new SignInRejectedError2("Amazon asks for a new sign-in.");
+    throw new SignInRejectedError3("Amazon asks for a new sign-in.");
   }
 };
 async function readListing(rules, reader) {
@@ -1551,16 +1458,13 @@ async function collect(context, rules, storefront, session, reader) {
 async function withOrderDetails(context, input) {
   const { rules, storefront, now, list } = input;
   const returnDays = orderReturnDays(rules, list.tiles, now, storefront);
-  const listed = new Set(
-    list.orders.filter((order) => order.totalText !== null && returnDays.has(order.orderId)).map((order) => order.orderId)
-  );
   const details = await readOrderDetails({
     ...input,
     tiles: list.tiles,
-    listed,
     report: (kind, value) => {
       context.reportUnknown(kind, value);
-    }
+    },
+    logger: context.logger
   });
   for (const [orderId, known] of details) {
     const day = returnDays.get(orderId);
@@ -1570,7 +1474,7 @@ async function withOrderDetails(context, input) {
   }
   const orders = list.orders.map((order) => ({
     ...order,
-    totalText: order.totalText ?? details.get(order.orderId)?.totalText ?? null
+    totalText: details.get(order.orderId)?.totalText ?? null
   }));
   return { returnDays, list: { ...list, orders } };
 }
@@ -2324,7 +2228,7 @@ function importHistory(getRules) {
 import { z as z4 } from "zod";
 import {
   own as own2,
-  SignInRejectedError as SignInRejectedError3,
+  SignInRejectedError as SignInRejectedError4,
   TransientError as TransientError3,
   UnexpectedResponseError as UnexpectedResponseError4
 } from "open-parcels/provider";
@@ -2417,7 +2321,7 @@ async function readLive(context, target) {
   });
   const location = response.headers.get("location") ?? "";
   if (response.status === 401 || response.status === 403 || response.status >= 300 && response.status < 400 && location.includes("/ap/signin")) {
-    throw new SignInRejectedError3("Amazon's courier map asks for a new sign-in.");
+    throw new SignInRejectedError4("Amazon's courier map asks for a new sign-in.");
   }
   if (response.status !== 200) {
     throw new TransientError3(`Amazon's courier map answered HTTP ${String(response.status)}.`);
@@ -2477,7 +2381,7 @@ function amazonCarrier(rules) {
         const storefront = STOREFRONTS[configSchema.shape.storefront.parse(state.storefront)];
         const code = authorizationCode(pasted);
         if (code === null) {
-          throw new SignInRejectedError4("The pasted address holds no Amazon authorisation code.");
+          throw new SignInRejectedError5("The pasted address holds no Amazon authorisation code.");
         }
         return registerDevice(http, storefront, state, code);
       }

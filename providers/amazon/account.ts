@@ -13,7 +13,7 @@ import { mintCookies, type AmazonSecret } from "./auth.js";
 import { AMAZON_ID, buildSnapshots, isSkipped, readsAsStatus } from "./build.js";
 import { pastDay, today, type Day } from "./dates.js";
 import { orderReturnDays, tileReturns, withReturnUntil } from "./returns.js";
-import { parseOrderList, type OrderHeader, type OrderList } from "./order-cards.js";
+import { parseOrderList, type OrderHeader, type OrderList } from "./order-list.js";
 import { readOrderDetails, type DetailsInput } from "./order-details.js";
 import { orderReports } from "./orders.js";
 import {
@@ -114,7 +114,7 @@ export class StorefrontReader implements PageReader {
 
   /**
    * One page; null when Amazon answers 404. An orders-list page is always asked for without
-   * client-side decryption, so its order cards come as plain HTML.
+   * client-side decryption (see `plainOrdersUrl`).
    */
   async page(path: string): Promise<Page | null> {
     const url = plainOrdersUrl(new URL(path, storefrontOrigin(this.storefront)));
@@ -293,8 +293,8 @@ async function collect(
   }
   const tiles = listing.list.tiles;
   if (listing.list.encrypted > 0) {
-    // Asked for plain cards and still sent encrypted ones: their orders and return windows are
-    // missing, so the result cannot say what is gone.
+    // Asked for the page without client-side decryption and still sent encrypted blocks: orders
+    // may be missing, so the result cannot say what is gone.
     context.reportUnknown("page", "orders_encrypted");
   }
   if (listing.list.orders.length === 0) {
@@ -374,28 +374,22 @@ async function collect(
 }
 
 /**
- * The return windows and totals of the listed orders: from the orders list where it names them
- * (the desktop cards), otherwise from the order-details pages read now or remembered. An order
- * whose list and details page both name windows gets the earliest.
+ * The return windows and totals of the listed orders, from the order-details pages read now or
+ * remembered. An order whose line also names a window gets the earliest.
  */
 async function withOrderDetails(
   context: AmazonContext,
-  input: Omit<DetailsInput, "tiles" | "listed" | "report"> & { readonly list: OrderList },
+  input: Omit<DetailsInput, "tiles" | "report" | "logger"> & { readonly list: OrderList },
 ): Promise<{ returnDays: Map<string, string>; list: OrderList }> {
   const { rules, storefront, now, list } = input;
   const returnDays = orderReturnDays(rules, list.tiles, now, storefront);
-  const listed = new Set(
-    list.orders
-      .filter((order) => order.totalText !== null && returnDays.has(order.orderId))
-      .map((order) => order.orderId),
-  );
   const details = await readOrderDetails({
     ...input,
     tiles: list.tiles,
-    listed,
     report: (kind, value) => {
       context.reportUnknown(kind, value);
     },
+    logger: context.logger,
   });
   for (const [orderId, known] of details) {
     const day = returnDays.get(orderId);
@@ -405,7 +399,7 @@ async function withOrderDetails(
   }
   const orders = list.orders.map((order) => ({
     ...order,
-    totalText: order.totalText ?? details.get(order.orderId)?.totalText ?? null,
+    totalText: details.get(order.orderId)?.totalText ?? null,
   }));
   return { returnDays, list: { ...list, orders } };
 }

@@ -22,7 +22,7 @@ import {
 import type { AmazonSecret } from "./auth.js";
 import { buildSnapshots, readsAsStatus } from "./build.js";
 import { daysSince, placedDay, today } from "./dates.js";
-import { parseOrderList } from "./order-cards.js";
+import { parseOrderList } from "./order-list.js";
 import { orderReports } from "./orders.js";
 import { orderReturnDays, withReturnUntil } from "./returns.js";
 import { nextOrdersPage, parseOrderYears, shipmentKey, type OrderTile } from "./pages.js";
@@ -269,7 +269,8 @@ class HistoryImport {
     });
     const tiles = list.tiles;
     if (list.encrypted > 0) {
-      // Asked for plain cards and still sent encrypted ones: those orders are not imported.
+      // Asked for the page without client-side decryption and still sent encrypted blocks: those
+      // orders are not imported.
       this.context.reportUnknown("page", "orders_encrypted");
     }
     const emptyYear = list.orders.length === 0 && state.page === null;
