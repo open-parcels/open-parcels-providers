@@ -151,8 +151,13 @@ describe("Cargus account", () => {
 
   it("reports a missing phone number as a settings problem, not a refused sign-in (OP-087)", async () => {
     const world = new World(cargus, []);
-    await expect(world.fetchAccount({}, SECRET)).rejects.toBeInstanceOf(
-      InvalidConnectionConfigError,
-    );
+    const error: unknown = await world.fetchAccount({}, SECRET).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(InvalidConnectionConfigError);
+    // The provider's own check, not the settings schema (that one's reason is `invalid_fields`).
+    expect(error).toMatchObject({
+      reason: "provider",
+      message: expect.stringContaining("phone number") as unknown,
+    });
+    expect(world.calls).toHaveLength(0);
   });
 });

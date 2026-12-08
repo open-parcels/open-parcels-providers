@@ -142,10 +142,16 @@ describe("TIPSA tracking", () => {
       ],
     });
     const { base } = fakeContext(tipsa, fetchImpl);
-    // A refused postcode is a settings problem the user fixes, not a retry (OP-087).
-    await expect(plugin.track(base, config, null, [CODE])).rejects.toBeInstanceOf(
-      InvalidConnectionConfigError,
-    );
+    // A refused postcode is a settings problem the user fixes, not a retry (OP-087); the
+    // provider says so itself, the settings schema accepted the postcode.
+    const refused: unknown = await plugin
+      .track(base, config, null, [CODE])
+      .catch((caught: unknown) => caught);
+    expect(refused).toBeInstanceOf(InvalidConnectionConfigError);
+    expect(refused).toMatchObject({
+      reason: "provider",
+      message: expect.stringContaining("postcode") as unknown,
+    });
     await expect(plugin.track(base, config, null, [CODE])).rejects.toBeInstanceOf(
       UnexpectedResponseError,
     );

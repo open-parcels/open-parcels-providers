@@ -125,6 +125,25 @@ describe("DHL Poland", () => {
     );
   });
 
+  it("reads the own list without the observed one, but says so in the log (OP-098)", async () => {
+    const secret = { pl: { deviceId: "dev-1", jar: serializeJar(new CookieJar()) } };
+    const OBSERVED =
+      "POST mojdhl.pl/api/dhl/public/user/shipment/observed/v1.0/list/incoming/active";
+    const world = new World(dhl, [
+      on("GET mojdhl.pl/api/dhl/public/auth/refresh", json({ token: JWT })),
+      on(
+        "POST mojdhl.pl/api/dhl/public/user/shipment/v2.1/list/incoming/active/1",
+        json({ shipments: [{ shipmentNumber: CODE, status: "TT_LK" }] }),
+      ),
+      on(OBSERVED, json({}, 500)),
+    ]);
+    const result = await world.fetchAccount({ account: "pl" }, secret);
+    expect(world.requests()).toContain(OBSERVED);
+    expect(result.snapshots.map((parcel) => parcel.trackingNumber)).toEqual([CODE]);
+    expect(result.complete).toBe(false);
+    expect(world.warnings).toContain("Mój DHL's list of observed parcels was unavailable.");
+  });
+
   it("treats an outage while checking the SMS code as transient, not as a wrong code (OP-085)", async () => {
     const auth = "POST mojdhl.pl/api/dhl/public/auth";
     const world = new World(dhl, [

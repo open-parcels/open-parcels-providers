@@ -8,6 +8,7 @@ import {
   CaptchaError,
   SignInRejectedError,
   TransientError,
+  UnexpectedResponseError,
   type FetchResult,
   type ProviderContext,
 } from "../../../src/provider/api.js";
@@ -228,6 +229,45 @@ describe("DPD Germany account", () => {
       status: "returning",
       delivered: false,
     });
+  });
+
+  it("stops the run when the session ends between two detail panels (OP-098)", async () => {
+    const two = inboxPage({
+      rows: [
+        { barcode: BARCODE_IN, sentence: "Paket in Zustellung" },
+        { barcode: BARCODE_IN2, sentence: "Paket unterwegs" },
+      ],
+    });
+    const fake = new FakeDpd()
+      .on(`GET ${INBOX}`, html(two))
+      .on(`POST ${INBOX}`, html(inboxPage({ rows: [], signedIn: false })));
+
+    const error: unknown = await fetchAccount(context(fake).ctx).catch((caught: unknown) => caught);
+
+    // Not a missing panel kept as listed: the run stops instead of reading signed-out pages.
+    expect(error).toBeInstanceOf(UnexpectedResponseError);
+    expect(error).not.toBeInstanceOf(SignInRejectedError);
+    expect(fake.requests).toEqual([`GET ${INBOX}`, `POST ${INBOX}`]);
+  });
+
+  it("keeps a row as listed when only its detail panel fails, and reads the next one", async () => {
+    const two = inboxPage({
+      rows: [
+        { barcode: BARCODE_IN, sentence: "Paket in Zustellung" },
+        { barcode: BARCODE_IN2, sentence: "Paket unterwegs" },
+      ],
+    });
+    const fake = new FakeDpd()
+      .on(`GET ${INBOX}`, html(two))
+      .on(`POST ${INBOX}`, new Response("oops", { status: 502 }));
+
+    const result = await fetchAccount(context(fake).ctx);
+
+    expect(result.snapshots.map((parcel) => parcel.trackingNumber)).toEqual([
+      BARCODE_IN,
+      BARCODE_IN2,
+    ]);
+    expect(fake.requests).toEqual([`GET ${INBOX}`, `POST ${INBOX}`, `POST ${INBOX}`]);
   });
 
   it("refuses to run without credentials", async () => {

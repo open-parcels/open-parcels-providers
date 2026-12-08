@@ -82,9 +82,15 @@ describe("Paack public tracking", () => {
   it("reports a source without any usable postcode as a settings problem (OP-087)", async () => {
     const { fetchImpl, calls } = scripted([]);
     const { base } = fakeContext(paack, fetchImpl);
-    await expect(plugin.track(base, {}, null, [CODE])).rejects.toBeInstanceOf(
-      InvalidConnectionConfigError,
-    );
+    const error: unknown = await plugin
+      .track(base, {}, null, [CODE])
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(InvalidConnectionConfigError);
+    // The provider's own check, not the settings schema (that one's reason is `invalid_fields`).
+    expect(error).toMatchObject({
+      reason: "provider",
+      message: expect.stringContaining("postcode") as unknown,
+    });
     expect(calls).toHaveLength(0);
   });
 
