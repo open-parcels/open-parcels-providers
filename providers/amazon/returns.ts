@@ -47,9 +47,9 @@ function returnUntil(
 }
 
 /**
- * The last day of each order's return window: the latest among its lines, so an order whose items
- * end on different days (15 and 31 January) stays returnable until the last, and one order read
- * from several shipments always gets the same day.
+ * The last day of each order's return window: the earliest among its lines (owner's decision
+ * 2026-12-08), so the return reminder comes in time for every item even when they end on different
+ * days (15 and 31 January); one order read from several shipments always gets the same day.
  */
 export function orderReturnDays(
   rules: Rules,
@@ -61,7 +61,7 @@ export function orderReturnDays(
   for (const tile of tiles) {
     const day = returnUntil(rules, tile, now, storefront);
     const known = days.get(tile.orderId);
-    if (day !== null && (known === undefined || day > known)) days.set(tile.orderId, day);
+    if (day !== null && (known === undefined || day < known)) days.set(tile.orderId, day);
   }
   return days;
 }

@@ -107,10 +107,10 @@ describe("Amazon return window", () => {
   it("asks for the plain orders list and fills returnUntil in English", async () => {
     const { context, unknown, calls } = account(EN);
     const result = await readAccount(context, rules);
-    // The latest window among an order's items is the order's.
+    // The earliest window among an order's items is the order's.
     expect(returnsOf(result)).toEqual(
       new Map([
-        ["900-0000000-0000301", "2027-01-31"],
+        ["900-0000000-0000301", "2027-01-15"],
         ["900-0000000-0000302", "2026-12-03"],
       ]),
     );
@@ -134,7 +134,7 @@ describe("Amazon return window", () => {
     const result = await readAccount(context, rules);
     expect(returnsOf(result)).toEqual(
       new Map([
-        ["900-0000000-0000401", "2027-01-31"],
+        ["900-0000000-0000401", "2027-01-15"],
         ["900-0000000-0000402", "2026-12-02"],
       ]),
     );
