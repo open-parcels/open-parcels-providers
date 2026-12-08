@@ -4,8 +4,8 @@ import type { TrackPage } from "./pages.js";
 
 /**
  * What the provider keeps between runs, in the connection's encrypted session store: the storefront
- * cookies, and per shipment what its tracking page said, so delivered shipments are never loaded
- * again and a capped run can rotate through the rest.
+ * cookies, per shipment what its tracking page said, so delivered shipments are never loaded
+ * again and a capped run can rotate through the rest, and per order what its details page said.
  */
 
 const trackSchema = z.object({
@@ -35,28 +35,51 @@ const shipmentSchema = z.object({
 });
 export type RememberedShipment = z.infer<typeof shipmentSchema>;
 
+/** What an order's details page said, and where its items stood when it was read. */
+const orderSchema = z.object({
+  readAt: z.string(),
+  /** The items' statuses at the read; another one means the page is worth a second read. */
+  signature: z.string(),
+  /** `YYYY-MM-DD`, the earliest item's last return day. */
+  returnUntil: z.string().nullable(),
+  totalText: z.string().nullable(),
+});
+export type RememberedOrder = z.infer<typeof orderSchema>;
+
 const sessionSchema = z.object({
   version: z.literal(1),
   jar: z.unknown(),
   shipments: z.record(z.string(), shipmentSchema),
+  // Sessions saved before order details were read lack it; their cookies stay valid.
+  orders: z.record(z.string(), orderSchema).default({}),
 });
 
 export interface AmazonSession {
   readonly jar: CookieJar;
   shipments: Record<string, RememberedShipment>;
+  orders: Record<string, RememberedOrder>;
 }
 
 /** A session the provider did not write (or an older shape) starts over empty. */
 export function loadSession(saved: unknown): AmazonSession {
   const parsed = sessionSchema.safeParse(saved);
   if (!parsed.success) {
-    return { jar: restoreJar(null), shipments: {} };
+    return { jar: restoreJar(null), shipments: {}, orders: {} };
   }
-  return { jar: restoreJar(parsed.data.jar), shipments: parsed.data.shipments };
+  return {
+    jar: restoreJar(parsed.data.jar),
+    shipments: parsed.data.shipments,
+    orders: parsed.data.orders,
+  };
 }
 
 export function serializeSession(session: AmazonSession): unknown {
-  return { version: 1, jar: serializeJar(session.jar), shipments: session.shipments };
+  return {
+    version: 1,
+    jar: serializeJar(session.jar),
+    shipments: session.shipments,
+    orders: session.orders,
+  };
 }
 
 /** The tracking page as remembered: the anti-forgery token is short-lived and never stored. */

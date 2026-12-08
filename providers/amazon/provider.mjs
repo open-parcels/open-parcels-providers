@@ -21,7 +21,7 @@ import { z as z5 } from "zod";
 
 // providers/amazon/account.ts
 import {
-  mapStatus as mapStatus3,
+  mapStatus as mapStatus4,
   CaptchaError,
   SignInRejectedError as SignInRejectedError2,
   TransientError as TransientError2,
@@ -842,9 +842,7 @@ var CLOSED_RE = /\b(?:closed|endete|geschlossen|abgelaufen|expired)\b/i;
 function isoDay(day) {
   return `${String(day.year)}-${String(day.month).padStart(2, "0")}-${String(day.day).padStart(2, "0")}`;
 }
-function returnUntil(rules, tile, now, storefront) {
-  const text = tile.returnWindowText;
-  if (text === null) return null;
+function returnDay(rules, text, now, storefront) {
   if (CLOSED_RE.test(text)) {
     const day = pastDay(rules, text, now, storefront.timeZone);
     return day === null ? null : isoDay(day);
@@ -854,7 +852,8 @@ function returnUntil(rules, tile, now, storefront) {
 function orderReturnDays(rules, tiles, now, storefront) {
   const days = /* @__PURE__ */ new Map();
   for (const tile of tiles) {
-    const day = returnUntil(rules, tile, now, storefront);
+    const text = tile.returnWindowText;
+    const day = text === null ? null : returnDay(rules, text, now, storefront);
     const known = days.get(tile.orderId);
     if (day !== null && (known === void 0 || day < known)) days.set(tile.orderId, day);
   }
@@ -867,19 +866,19 @@ function withReturnUntil(snapshots, days) {
   });
 }
 function tileReturns(rules, tiles) {
-  const byOrder = /* @__PURE__ */ new Map();
+  const byOrder2 = /* @__PURE__ */ new Map();
   for (const tile of tiles) {
     const event = ignoredStatus2(rules, AMAZON_ID, { text: tile.statusText });
     const status = event === null ? void 0 : RETURN_EVENTS[event];
     if (event === null || status === void 0) continue;
-    const known = byOrder.get(tile.orderId);
+    const known = byOrder2.get(tile.orderId);
     if (known === void 0) {
-      byOrder.set(tile.orderId, { status, event, titles: [tile.title] });
+      byOrder2.set(tile.orderId, { status, event, titles: [tile.title] });
     } else {
       known.titles.push(tile.title);
     }
   }
-  return [...byOrder].map(
+  return [...byOrder2].map(
     ([orderNumber, found]) => returnSnapshot({
       order: { shop: AMAZON_ID, orderNumber },
       status: found.status,
@@ -992,9 +991,9 @@ function parseOrderCards(page, isStatus) {
     if (order === null) continue;
     orders.push(order);
     const detailsLink = DETAILS_LINK_RE.exec(card)?.[1];
-    const detailsPath = detailsLink === void 0 ? `/gp/your-account/order-details?orderID=${order.orderId}` : unescapeHtml(detailsLink);
+    const detailsPath2 = detailsLink === void 0 ? `/gp/your-account/order-details?orderID=${order.orderId}` : unescapeHtml(detailsLink);
     for (const [boxIndex, box] of parts.entries()) {
-      tiles.push(...boxTiles(box, { order, detailsPath, boxIndex, isStatus }, tiles.length));
+      tiles.push(...boxTiles(box, { order, detailsPath: detailsPath2, boxIndex, isStatus }, tiles.length));
     }
   }
   return { tiles, orders };
@@ -1018,8 +1017,138 @@ function parseOrderList(page, isStatus) {
   return { tiles, orders: [...orders.values()], encrypted };
 }
 
-// providers/amazon/orders.ts
+// providers/amazon/order-details.ts
+import { createHash as createHash3 } from "node:crypto";
 import { ignoredStatus as ignoredStatus3, mapStatus as mapStatus2 } from "open-parcels/provider";
+var MAX_DETAILS_LOADS = 10;
+var DETAILS_DAYS = 45;
+var MOVING = /* @__PURE__ */ new Set(["in_transit", "out_for_delivery", "at_pickup_point", "delivered"]);
+var COMPONENT_RE = /<div\b[^>]*\bdata-oui-component="([A-Za-z]+)"[^>]*>/g;
+var CHARGE_ROW_RE = /<div\b[^>]*\bclass="(?:[^"]*\s)?od-line-item-row(?:\s[^"]*)?"/g;
+var LABELLED_RE = /^(.+?):\s*(\S.*)$/s;
+var GRAND_TOTAL_RE = /^(?:grand total|order total|gesamtsumme|gesamtbetrag|endbetrag)$/i;
+var LANGUAGE_PREFIX_RE = /^\/-\/[a-z]{2}(?=\/)/;
+function components(page) {
+  const starts = [...page.matchAll(COMPONENT_RE)];
+  return starts.map((match, index) => ({
+    name: match[1] ?? "",
+    html: page.slice(match.index, starts[index + 1]?.index ?? page.length)
+  }));
+}
+var textOf2 = (html) => cleanText(html.replace(/<[^>]*>/g, " "));
+function grandTotal(summary) {
+  const rows = [...summary.matchAll(CHARGE_ROW_RE)].map((match) => match.index);
+  for (const [index, start] of rows.entries()) {
+    const row = LABELLED_RE.exec(textOf2(summary.slice(start, rows[index + 1] ?? summary.length)));
+    if (row !== null && GRAND_TOTAL_RE.test((row[1] ?? "").trim())) return row[2] ?? null;
+  }
+  return null;
+}
+function parseOrderDetails(page) {
+  const blocks = components(page);
+  const named = (name) => blocks.find((block) => block.name === name)?.html;
+  const idBlock = named("orderId");
+  const summary = named("chargeSummary");
+  if (idBlock === void 0 && summary === void 0) return null;
+  const returnWindows = [];
+  const unreadReturns = [];
+  for (const block of blocks.filter((entry) => entry.name === "itemReturnEligibility")) {
+    const text = textOf2(block.html);
+    const window = returnWindow(block.html);
+    if (window !== null) returnWindows.push(window);
+    else if (text !== "") unreadReturns.push(text);
+  }
+  return {
+    orderId: idBlock === void 0 ? null : ORDER_ID_RE.exec(textOf2(idBlock))?.[0] ?? null,
+    returnWindows,
+    unreadReturns,
+    totalText: summary === void 0 ? null : grandTotal(summary)
+  };
+}
+function detailsPath(lead) {
+  const prefix = LANGUAGE_PREFIX_RE.exec(lead.path)?.[0] ?? "";
+  const query = new URLSearchParams({ orderID: lead.orderId });
+  return `${prefix}/your-orders/order-details?${query.toString()}`;
+}
+function signature(rules, lines) {
+  const states = lines.map((line) => {
+    const text = { text: line.statusText };
+    const state = ignoredStatus3(rules, AMAZON_ID, text) ?? mapStatus2(rules, AMAZON_ID, text)?.status;
+    return `${shipmentKey(line)}:${state ?? "unknown"}`;
+  }).sort();
+  return createHash3("sha256").update(states.join("\n")).digest("hex").slice(0, 16);
+}
+function byOrder(tiles) {
+  const orders = /* @__PURE__ */ new Map();
+  for (const tile of tiles) orders.set(tile.orderId, [...orders.get(tile.orderId) ?? [], tile]);
+  return orders;
+}
+function worthReading(input, orderId, lines) {
+  const { rules, storefront, now } = input;
+  const placed = placedDay(lines[0]?.placedText ?? null);
+  if (placed === null || daysSince(placed, now, storefront.timeZone) > DETAILS_DAYS) return false;
+  const moving = lines.some((line) => {
+    const status = mapStatus2(rules, AMAZON_ID, { text: line.statusText })?.status;
+    return status !== void 0 && MOVING.has(status);
+  });
+  if (!moving || input.listed.has(orderId)) return false;
+  const known = input.session.orders[orderId];
+  if (known === void 0) return true;
+  const closed = known.returnUntil !== null && known.returnUntil < isoDay(today(now, storefront.timeZone));
+  return !closed && known.signature !== signature(rules, lines);
+}
+function pickOrders(input, orders) {
+  const placed = (lines) => {
+    const day = placedDay(lines?.[0]?.placedText ?? null);
+    return day === null ? 0 : Date.UTC(day.year, day.month - 1, day.day);
+  };
+  return [...orders.entries()].filter(([orderId, lines]) => worthReading(input, orderId, lines)).map(([orderId]) => orderId).sort((a, b) => placed(orders.get(a)) - placed(orders.get(b))).slice(0, MAX_DETAILS_LOADS);
+}
+function earliestDay(input, windows) {
+  const days = windows.map((text) => returnDay(input.rules, text, input.now, input.storefront)).filter((day) => day !== null);
+  return days.length === 0 ? null : days.reduce((a, b) => b < a ? b : a);
+}
+async function readOrder(input, lines, known) {
+  const lead = lines[0];
+  const page = lead === void 0 ? null : await input.reader.page(detailsPath(lead));
+  const details = page === null ? null : parseOrderDetails(page.body);
+  let returnUntil = null;
+  let totalText = null;
+  if (page === null) {
+    input.report("page", "order_details_missing");
+  } else if (details === null) {
+    input.report("page", "order_details_unknown");
+  } else if (details.orderId !== null && details.orderId !== lead?.orderId) {
+    input.report("page", "order_details_other_order");
+  } else {
+    returnUntil = earliestDay(input, details.returnWindows);
+    totalText = details.totalText;
+    if (totalText === null) input.report("page", "order_details_without_total");
+    for (const text of details.unreadReturns) input.report("return_text", maskDigits(text));
+  }
+  return {
+    readAt: input.now.toISOString(),
+    signature: signature(input.rules, lines),
+    // A read that finds less keeps what an earlier one found.
+    returnUntil: returnUntil ?? known?.returnUntil ?? null,
+    totalText: totalText ?? known?.totalText ?? null
+  };
+}
+async function readOrderDetails(input) {
+  const orders = byOrder(input.tiles);
+  const session = input.session;
+  session.orders = Object.fromEntries(
+    Object.entries(session.orders).filter(([orderId]) => orders.has(orderId))
+  );
+  for (const orderId of pickOrders(input, orders)) {
+    const lines = orders.get(orderId) ?? [];
+    session.orders[orderId] = await readOrder(input, lines, session.orders[orderId]);
+  }
+  return new Map(Object.entries(session.orders));
+}
+
+// providers/amazon/orders.ts
+import { ignoredStatus as ignoredStatus4, mapStatus as mapStatus3 } from "open-parcels/provider";
 var CURRENCIES = [
   [/€|\bEUR\b/, "EUR"],
   [/£|\bGBP\b/, "GBP"],
@@ -1042,12 +1171,12 @@ function orderStatus(rules, tiles) {
   const parcels = tiles.filter((tile) => !isSkipped(rules, tile.statusText));
   if (parcels.length === 0) {
     const cancelled = tiles.some(
-      (tile) => ignoredStatus3(rules, AMAZON_ID, { text: tile.statusText }) === "order_cancelled"
+      (tile) => ignoredStatus4(rules, AMAZON_ID, { text: tile.statusText }) === "order_cancelled"
     );
     return cancelled ? "cancelled" : null;
   }
   const statuses = parcels.map(
-    (tile) => mapStatus2(rules, AMAZON_ID, { text: tile.statusText })?.status ?? null
+    (tile) => mapStatus3(rules, AMAZON_ID, { text: tile.statusText })?.status ?? null
   );
   if (statuses.every((status) => status === "delivered")) return "delivered";
   return statuses.some((status) => status !== null && status !== "registered") ? "shipped" : null;
@@ -1094,20 +1223,39 @@ var shipmentSchema = z2.object({
   trackPath: z2.string().nullable(),
   track: trackSchema.nullable()
 });
+var orderSchema = z2.object({
+  readAt: z2.string(),
+  /** The items' statuses at the read; another one means the page is worth a second read. */
+  signature: z2.string(),
+  /** `YYYY-MM-DD`, the earliest item's last return day. */
+  returnUntil: z2.string().nullable(),
+  totalText: z2.string().nullable()
+});
 var sessionSchema = z2.object({
   version: z2.literal(1),
   jar: z2.unknown(),
-  shipments: z2.record(z2.string(), shipmentSchema)
+  shipments: z2.record(z2.string(), shipmentSchema),
+  // Sessions saved before order details were read lack it; their cookies stay valid.
+  orders: z2.record(z2.string(), orderSchema).default({})
 });
 function loadSession(saved) {
   const parsed = sessionSchema.safeParse(saved);
   if (!parsed.success) {
-    return { jar: restoreJar(null), shipments: {} };
+    return { jar: restoreJar(null), shipments: {}, orders: {} };
   }
-  return { jar: restoreJar(parsed.data.jar), shipments: parsed.data.shipments };
+  return {
+    jar: restoreJar(parsed.data.jar),
+    shipments: parsed.data.shipments,
+    orders: parsed.data.orders
+  };
 }
 function serializeSession(session) {
-  return { version: 1, jar: serializeJar(session.jar), shipments: session.shipments };
+  return {
+    version: 1,
+    jar: serializeJar(session.jar),
+    shipments: session.shipments,
+    orders: session.orders
+  };
 }
 function rememberTrack(track) {
   if (track === null) {
@@ -1285,7 +1433,7 @@ async function loadTrack(context, reader, lead) {
 }
 var ordinal2 = (day) => Date.UTC(day.year, day.month - 1, day.day);
 function deliveredLongAgo(rules, lead, now, storefront) {
-  if (mapStatus3(rules, AMAZON_ID, { text: lead.statusText })?.status !== "delivered") {
+  if (mapStatus4(rules, AMAZON_ID, { text: lead.statusText })?.status !== "delivered") {
     return false;
   }
   const day = pastDay(rules, lead.statusText, now, storefront.timeZone);
@@ -1344,7 +1492,6 @@ async function collect(context, rules, storefront, session, reader) {
   const loads = pickLoads(groups, session, isOld);
   const snapshots = [];
   let complete = !listing.more && listing.list.encrypted === 0;
-  const returnDays = orderReturnDays(rules, tiles, now, storefront);
   for (const [key, group] of groups) {
     const lead = group[0];
     const remembered = session.shipments[key];
@@ -1376,7 +1523,7 @@ async function collect(context, rules, storefront, session, reader) {
     if (first === void 0) {
       continue;
     }
-    snapshots.push(...withReturnUntil(built, returnDays));
+    snapshots.push(...built);
     if (loads.has(key)) {
       session.shipments[key] = {
         readAt: now.toISOString(),
@@ -1386,12 +1533,46 @@ async function collect(context, rules, storefront, session, reader) {
       };
     }
   }
+  const { returnDays, list } = await withOrderDetails(context, {
+    rules,
+    storefront,
+    session,
+    reader,
+    list: listing.list,
+    now
+  });
   return {
-    snapshots,
+    snapshots: withReturnUntil(snapshots, returnDays),
     returns: tileReturns(rules, tiles),
-    orders: orderReports(rules, storefront, listing.list),
+    orders: orderReports(rules, storefront, list),
     complete
   };
+}
+async function withOrderDetails(context, input) {
+  const { rules, storefront, now, list } = input;
+  const returnDays = orderReturnDays(rules, list.tiles, now, storefront);
+  const listed = new Set(
+    list.orders.filter((order) => order.totalText !== null && returnDays.has(order.orderId)).map((order) => order.orderId)
+  );
+  const details = await readOrderDetails({
+    ...input,
+    tiles: list.tiles,
+    listed,
+    report: (kind, value) => {
+      context.reportUnknown(kind, value);
+    }
+  });
+  for (const [orderId, known] of details) {
+    const day = returnDays.get(orderId);
+    if (known.returnUntil !== null && (day === void 0 || known.returnUntil < day)) {
+      returnDays.set(orderId, known.returnUntil);
+    }
+  }
+  const orders = list.orders.map((order) => ({
+    ...order,
+    totalText: order.totalText ?? details.get(order.orderId)?.totalText ?? null
+  }));
+  return { returnDays, list: { ...list, orders } };
 }
 
 // providers/amazon/email-rules.ts

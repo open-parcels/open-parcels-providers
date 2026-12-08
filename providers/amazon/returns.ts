@@ -23,19 +23,17 @@ const RETURN_EVENTS: Readonly<Record<string, ReturnStatus>> = {
 /** "Return window closed on …": a day in the past; "Eligible through …": one ahead. */
 const CLOSED_RE = /\b(?:closed|endete|geschlossen|abgelaufen|expired)\b/i;
 
-function isoDay(day: Day): string {
+export function isoDay(day: Day): string {
   return `${String(day.year)}-${String(day.month).padStart(2, "0")}-${String(day.day).padStart(2, "0")}`;
 }
 
-/** The last day of an order line's return window, `YYYY-MM-DD`, when the line names one. */
-function returnUntil(
+/** The last day of the return window a text names ("Eligible until …"), `YYYY-MM-DD`. */
+export function returnDay(
   rules: Rules,
-  tile: OrderTile,
+  text: string,
   now: Date,
   storefront: Storefront,
 ): string | null {
-  const text = tile.returnWindowText;
-  if (text === null) return null;
   if (CLOSED_RE.test(text)) {
     const day = pastDay(rules, text, now, storefront.timeZone);
     return day === null ? null : isoDay(day);
@@ -59,7 +57,8 @@ export function orderReturnDays(
 ): Map<string, string> {
   const days = new Map<string, string>();
   for (const tile of tiles) {
-    const day = returnUntil(rules, tile, now, storefront);
+    const text = tile.returnWindowText;
+    const day = text === null ? null : returnDay(rules, text, now, storefront);
     const known = days.get(tile.orderId);
     if (day !== null && (known === undefined || day < known)) days.set(tile.orderId, day);
   }
