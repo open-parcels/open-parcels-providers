@@ -46,6 +46,9 @@ describe("Paack public tracking", () => {
       carrier: "paack",
       trackingNumber: CODE,
       status: "out_for_delivery",
+      url: expect.stringMatching(
+        /^https:\/\/paack\.co\/shipments\/tracking\/order\?tracking_number=.+&postal_code=00000$/,
+      ) as string,
       delivered: false,
       expectedFrom: "2026-11-18T09:00:00.000Z",
       expectedTo: "2026-11-18T13:00:00.000Z",

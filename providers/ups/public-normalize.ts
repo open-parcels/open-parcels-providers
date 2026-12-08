@@ -145,9 +145,7 @@ export function normalizePublic(
   // `isDelivered` also marks a parcel handed back to the sender; the newest scan is when it ended.
   const delivered = raw["isDelivered"] === true;
   const deliveredAt = delivered
-    ? (events.findLast((e) => e.rawStatus === "cms.stapp.delivered")?.at ??
-      events.at(-1)?.at ??
-      null)
+    ? (events.findLast((e) => e.status === "delivered")?.at ?? events.at(-1)?.at ?? null)
     : null;
   const window = delivered ? { from: null, to: null } : plannedWindow(raw);
   return snapshot({

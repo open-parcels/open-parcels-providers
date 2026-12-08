@@ -18,6 +18,7 @@ import {
   carrierPattern,
   expectStatus,
   rulesStatus,
+  rulesTrackingUrl,
   snapshot,
   text,
   UnexpectedResponseError as UnexpectedResponseError2,
@@ -268,12 +269,11 @@ var COUNTRY_ZONES = {
   TW: "Asia/Taipei"
 };
 var BARCODE_PATTERN = carrierPattern("hrvatska_posta");
-function publicUrl(barcode) {
-  return `https://${TRACKING_HOST}/hr/tracking/trackingdata?barcode=${encodeURIComponent(barcode)}`;
-}
 async function lookUp(http, barcode) {
   const code = barcode.toUpperCase();
-  const response = await http.request(new URL(publicUrl(code)), {
+  const url = new URL(`https://${TRACKING_HOST}/hr/tracking/trackingdata`);
+  url.searchParams.set("barcode", code);
+  const response = await http.request(url, {
     headers: { accept: "text/html" },
     redirect: "manual",
     maxBytes: 512 * 1024
@@ -374,7 +374,7 @@ function trackingSnapshot(page, report) {
     pickup: headedForPoint,
     // Office or locker name without its leading postcode.
     pickupPoint: showPoint ? text(atPoint?.location?.replace(/^\d{5}\s+/, "")) : null,
-    url: publicUrl(page.number),
+    url: rulesTrackingUrl(CARRIER_ID, page.number),
     weightKg: weightKg(page.weight),
     history,
     raw: page

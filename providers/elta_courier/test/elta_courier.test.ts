@@ -46,6 +46,7 @@ describe("ELTA Courier tracking", () => {
     expect(found).toMatchObject({
       carrier: "elta_courier",
       status: "out_for_delivery",
+      url: `https://www.elta-courier.gr/search?br=${CODE}`,
       rawStatus: "Σε διανομέα προς παράδοση",
       expectedFrom: null,
     });

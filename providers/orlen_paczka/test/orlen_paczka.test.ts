@@ -61,6 +61,7 @@ describe("ORLEN Paczka public tracking", () => {
       carrier: "orlen_paczka",
       trackingNumber: ACTIVE,
       status: "delivered",
+      url: `https://www.orlenpaczka.pl/sledz-paczke/?numer=${ACTIVE}`,
       rawStatus: "Doręczona",
       delivered: true,
       // November is CET (UTC+1).

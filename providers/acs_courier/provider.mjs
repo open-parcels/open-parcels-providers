@@ -20,6 +20,7 @@ import {
   isoTime,
   newestFirst,
   ruleStatus,
+  rulesTrackingUrl,
   snapshot,
   text,
   trackEach,
@@ -176,7 +177,7 @@ function acsSnapshot(raw, barcode, report) {
     // A bare date (midnight) means the whole local day; a real time stays a point estimate.
     expectedFrom: eta,
     expectedTo: eta !== null && MIDNIGHT.test(text(raw["expectedDeliveryDate"]) ?? "") ? localDay(eta, ZONE)?.to ?? null : null,
-    url: TRACKING_PAGE,
+    url: rulesTrackingUrl(CARRIER_ID, barcode),
     sender: text(raw["sender"]),
     receiver: text(raw["recipientName"]) ?? text(raw["recipient"]),
     history: newestFirst(history),

@@ -20,8 +20,3 @@ export const isoTime = (value: unknown): string | null =>
 export function mapLabel(label: string | null): ParcelStatus | null {
   return ruleStatus(CARRIER_ID, label);
 }
-
-export function publicUrl(barcode: string, postalCode: string | null): string {
-  const base = `https://${TRACKING_HOST}/shipments/tracking/order?tracking_number=${encodeURIComponent(barcode)}`;
-  return postalCode === null ? base : `${base}&postal_code=${encodeURIComponent(postalCode)}`;
-}

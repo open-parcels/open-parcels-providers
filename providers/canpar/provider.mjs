@@ -24,6 +24,7 @@ import {
   parseLocal,
   requestJson,
   ruleStatus,
+  rulesTrackingUrl,
   snapshot,
   text,
   trackEach,
@@ -112,8 +113,7 @@ function toSnapshot(raw, code, report) {
     expectedTo: window?.to ?? null,
     pickup: status === "at_pickup_point",
     pickupPoint: status === "at_pickup_point" ? joinParts(text(address["city"]), text(address["province"])) : null,
-    // The carrier's own links are plain HTTP; the public page takes the code in a form.
-    url: "https://www.canpar.com/en/track/",
+    url: rulesTrackingUrl(CARRIER_ID, code),
     history: history(raw),
     raw: safeRaw(raw)
   });

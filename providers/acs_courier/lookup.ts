@@ -13,7 +13,7 @@ import {
 export const API_HOST = "api.acscourier.net";
 export const SITE_HOST = "www.acscourier.net";
 const SITE_ORIGIN = `https://${SITE_HOST}`;
-export const TRACKING_PAGE = `${SITE_ORIGIN}/en/quick-access/non-registered-users/track-and-trace/`;
+const TRACKING_PAGE = `${SITE_ORIGIN}/en/quick-access/non-registered-users/track-and-trace/`;
 
 const TOKEN_PATTERN = /publictoken\s*=\s*["']([^"']+)["']/i;
 const NOT_FOUND_NOTE = "Shipment not found";

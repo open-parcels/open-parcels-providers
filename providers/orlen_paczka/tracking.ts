@@ -1,6 +1,7 @@
 import {
   carrierPattern,
   echoRef,
+  rulesTrackingUrl,
   snapshot,
   TransientError,
   UnexpectedResponseError,
@@ -126,6 +127,7 @@ export function trackingSnapshot(
     delivered,
     deliveredAt: delivered ? isoTime(latest["date"]) : null,
     pickup: status === "at_pickup_point",
+    url: rulesTrackingUrl(CARRIER_ID, barcode),
     history: readEvents(raw),
     raw: safe,
   });

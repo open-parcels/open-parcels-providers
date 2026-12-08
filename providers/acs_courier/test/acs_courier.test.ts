@@ -42,6 +42,7 @@ describe("ACS Courier tracking", () => {
       carrier: "acs_courier",
       trackingNumber: CODE,
       status: "in_transit",
+      url: `https://www.acscourier.net/en/track-and-trace?generalCode=${CODE}`,
       rawStatus: "On the way to the hub",
       expectedFrom: "2026-11-19T22:00:00.000Z",
       expectedTo: "2026-11-20T21:59:59.000Z",

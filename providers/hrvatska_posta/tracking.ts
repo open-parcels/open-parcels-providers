@@ -2,6 +2,7 @@ import {
   carrierPattern,
   expectStatus,
   rulesStatus,
+  rulesTrackingUrl,
   snapshot,
   text,
   UnexpectedResponseError,
@@ -62,14 +63,12 @@ export const BARCODE_PATTERN = carrierPattern("hrvatska_posta");
 
 export type Report = (kind: string, key: string) => void;
 
-function publicUrl(barcode: string): string {
-  return `https://${TRACKING_HOST}/hr/tracking/trackingdata?barcode=${encodeURIComponent(barcode)}`;
-}
-
 /** The parsed page, or null when the carrier has no data for the code. */
 export async function lookUp(http: ProviderHttp, barcode: string): Promise<Page | null> {
   const code = barcode.toUpperCase();
-  const response = await http.request(new URL(publicUrl(code)), {
+  const url = new URL(`https://${TRACKING_HOST}/hr/tracking/trackingdata`);
+  url.searchParams.set("barcode", code);
+  const response = await http.request(url, {
     headers: { accept: "text/html" },
     redirect: "manual",
     maxBytes: 512 * 1024,
@@ -199,7 +198,7 @@ export function trackingSnapshot(page: Page, report: Report): ParcelSnapshot {
     pickup: headedForPoint,
     // Office or locker name without its leading postcode.
     pickupPoint: showPoint ? text(atPoint?.location?.replace(/^\d{5}\s+/, "")) : null,
-    url: publicUrl(page.number),
+    url: rulesTrackingUrl(CARRIER_ID, page.number),
     weightKg: weightKg(page.weight),
     history,
     raw: page,

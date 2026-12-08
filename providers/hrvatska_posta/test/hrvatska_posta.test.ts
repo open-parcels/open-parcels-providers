@@ -64,6 +64,7 @@ describe("hrvatska_posta tracking", () => {
     expect(parcel?.pickup).toBe(true);
     expect(parcel?.pickupPoint).toBe("Paketomat Primjer");
     expect(parcel?.weightKg).toBe(1.25);
+    expect(parcel?.url).toBe(`https://posiljka.posta.hr/hr/tracking/trackingdata?barcode=${CODE}`);
     expect(parcel?.expectedFrom).toBeNull();
     expect(parcel?.expectedTo).toBeNull();
     // Zagreb is UTC+1 in November; the unknown "ZZ" office code falls back to Zagreb too.
