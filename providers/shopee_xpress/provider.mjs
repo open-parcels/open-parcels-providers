@@ -130,7 +130,7 @@ async function lookUp(http, code, market) {
 async function track(context, barcodes) {
   const market = context.config.market;
   const snapshots = [];
-  let complete = true;
+  const unanswered = /* @__PURE__ */ new Set();
   const report = (code) => {
     context.reportUnknown("milestone_code", code);
   };
@@ -140,12 +140,13 @@ async function track(context, barcodes) {
     }
     const raw = await lookUp(context.http, barcode, market);
     if (raw === null) {
-      complete = false;
+      unanswered.add(barcode);
       continue;
     }
     snapshots.push(orderSnapshot(raw, barcode, market, report));
   }
-  return { snapshots, complete };
+  const asked = barcodes.filter((barcode) => !unanswered.has(barcode));
+  return { snapshots, complete: unanswered.size === 0, asked };
 }
 var PUBLIC = { intervalMs: 6e3, burst: 2 };
 var shopeeXpress = defineCarrier({

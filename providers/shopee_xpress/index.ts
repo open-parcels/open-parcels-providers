@@ -55,7 +55,7 @@ async function lookUp(http: ProviderHttp, code: string, market: Market): Promise
 async function track(context: ProviderContext<Config, null>, barcodes: readonly string[]) {
   const market = context.config.market;
   const snapshots: ParcelSnapshot[] = [];
-  let complete = true;
+  const unanswered = new Set<string>();
   const report = (code: string): void => {
     context.reportUnknown("milestone_code", code);
   };
@@ -65,12 +65,15 @@ async function track(context: ProviderContext<Config, null>, barcodes: readonly 
     }
     const raw = await lookUp(context.http, barcode, market);
     if (raw === null) {
-      complete = false;
+      unanswered.add(barcode);
       continue;
     }
     snapshots.push(orderSnapshot(raw, barcode, market, report));
   }
-  return { snapshots, complete };
+  // The error envelope is no answer, so its codes keep their lookup state instead of reading "not
+  // found" (OP-080). A code that cannot be an SPX number counts as asked.
+  const asked = barcodes.filter((barcode) => !unanswered.has(barcode));
+  return { snapshots, complete: unanswered.size === 0, asked };
 }
 
 const PUBLIC: HostLimit = { intervalMs: 6_000, burst: 2 };

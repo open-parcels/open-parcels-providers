@@ -85,14 +85,29 @@ describe("Shopee Xpress tracking", () => {
     expect(parcel).toMatchObject({ delivered: true, expectedFrom: null, expectedTo: null });
   });
 
-  it("skips an error envelope without calling the result complete", async () => {
+  it("leaves a code answered with the error envelope out of the asked codes (OP-080)", async () => {
     const { fetchImpl, calls } = network({
-      [ROUTE]: [json({ retcode: 2, message: "record not unique" }, 200)],
+      [ROUTE]: [
+        json({ retcode: 2, message: "record not unique" }, 200),
+        found([record(5, 1_794_900_000, "Arrived at hub")]),
+      ],
     });
     const { base } = fakeContext(shopeeXpress, fetchImpl);
-    const result = await plugin.track(base, config, null, [OTHER, "../x"]);
-    expect(result).toEqual({ snapshots: [], complete: false });
-    expect(calls).toHaveLength(1);
+    const result = await plugin.track(base, config, null, [OTHER, CODE, "../x"]);
+    // The envelope means "no answer", not "does not exist": OTHER must keep its lookup state.
+    expect(result.asked).toEqual([CODE, "../x"]);
+    expect(result.complete).toBe(false);
+    expect(result.snapshots.map((parcel) => parcel.trackingNumber)).toEqual([CODE]);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("names every code as asked when each one was answered", async () => {
+    const { fetchImpl } = network({
+      [ROUTE]: [found([record(1, 1_794_800_000, "Order created")])],
+    });
+    const { base } = fakeContext(shopeeXpress, fetchImpl);
+    const result = await plugin.track(base, config, null, [CODE]);
+    expect(result).toMatchObject({ complete: true, asked: [CODE] });
   });
 
   it("reports an unknown milestone code", async () => {
