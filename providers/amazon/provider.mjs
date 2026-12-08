@@ -420,8 +420,10 @@ var CSRF_INPUT_RE = /<input[^>]*name="csrfToken"[^>]*value="([^"]+)"/;
 var CSRF_WINDOW_RE = /window\.csrfToken\s*=\s*["']([^"']{8,})["']/;
 var CSRF_SCRIPT_RE = /csrfToken\s*[=:]\s*["']([^"']{8,})["']/;
 var MAP_RE = /map-tracking|package-location/;
-var POD_IMG_RE = /<img\b[^>]*\bphoto-on-delivery-img-thumb\b[^>]*>/;
-var SRC_RE = /\bsrc="(https:\/\/[^"]+)"/;
+var POD_IMG_RE = /<img\b[^>]*\bphoto-on-delivery-img[^>]*>/g;
+var URL_ATTR_RE = /\b[\w-]+="(https:\/\/[^"]+)"/g;
+var POD_URL_RE = /https:\/\/[^"'\s<>]*\/imageId-[^"'\s<>]+/;
+var PLACEHOLDER_RE = /\/x-locale\/common\/|(?:grey|gray|transparent|blank)[-_]?pixel|spacer\.gif/i;
 var CARRIER_ALIASES = { DHL: "DHL_CONNECT" };
 function queryOf(path) {
   const query = /* @__PURE__ */ new Map();
@@ -616,9 +618,13 @@ function parseEvents(page) {
   return events;
 }
 function deliveryPhoto(page) {
-  const tag = POD_IMG_RE.exec(page)?.[0];
-  const src = tag === void 0 ? void 0 : SRC_RE.exec(tag)?.[1];
-  return src === void 0 ? null : unescapeHtml(src);
+  const tags = [...page.matchAll(POD_IMG_RE)];
+  if (tags.length === 0) return null;
+  const fromTags = tags.flatMap((tag) => [...tag[0].matchAll(URL_ATTR_RE)].map((attr) => unescapeHtml(attr[1] ?? ""))).filter((url) => url !== "" && !PLACEHOLDER_RE.test(url));
+  const photo = fromTags.find((url) => url.includes("/imageId-")) ?? fromTags[0];
+  if (photo !== void 0) return photo;
+  const loose = POD_URL_RE.exec(page)?.[0];
+  return loose === void 0 ? null : unescapeHtml(loose);
 }
 function parseTrackPage(page) {
   const state = pageState(page);
