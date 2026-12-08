@@ -268,7 +268,7 @@ function portalSnapshot(raw, code, report) {
   const status = stateStatus(newestId, () => {
     report(newestId ?? "");
   });
-  const firstWith = (id) => events.find((event) => text3(event["StateId"]) === id);
+  const firstWith = (wanted) => events.find((event) => stateStatus(text3(event["StateId"])) === wanted);
   const history = events.flatMap((event) => {
     const at = cttTime(event["DateTime"]);
     const rawStatus = text3(event["Event"]) ?? text3(event["State"]);
@@ -288,9 +288,9 @@ function portalSnapshot(raw, code, report) {
     status,
     rawStatus: newest === void 0 ? null : text3(newest["State"]),
     delivered: status === "delivered",
-    deliveredAt: status === "delivered" ? cttTime(firstWith("12")?.["DateTime"]) : null,
+    deliveredAt: status === "delivered" ? cttTime(firstWith("delivered")?.["DateTime"]) : null,
     pickup: status === "at_pickup_point",
-    pickupPoint: status === "at_pickup_point" ? text3(firstWith("14")?.["Local"]) : null,
+    pickupPoint: status === "at_pickup_point" ? text3(firstWith("at_pickup_point")?.["Local"]) : null,
     url: rulesTrackingUrl2(CARRIER_ID, barcode),
     sender: text3(raw["Sender"]),
     receiver: text3(raw["Recipient"]),

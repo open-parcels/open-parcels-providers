@@ -10,6 +10,7 @@ import {
   num,
   RateLimitedError,
   requestJson,
+  ruleStatus,
   snapshot,
   text,
   UnexpectedResponseError,
@@ -123,9 +124,11 @@ function toSnapshot(
   const attributes = asObject(backbone["attributes"]);
   const extra = asObject(enrichment);
   const place = asObject(extra["pickupPlace"]);
-  // The 53 event's day is the delivery day; no time of day is ever given.
+  // The out-for-delivery event's day is the delivery day; no time of day is ever given.
   const outDay =
-    status === "out_for_delivery" ? (events.findLast((e) => e.id === "53")?.date ?? null) : null;
+    status === "out_for_delivery"
+      ? (events.findLast((e) => ruleStatus(CARRIER_ID, e.id) === "out_for_delivery")?.date ?? null)
+      : null;
   const window = dayWindow(outDay, ZONE);
   const sender = text(extra["sender"]);
   const weight = num(attributes["weight"], { decimalComma: true });

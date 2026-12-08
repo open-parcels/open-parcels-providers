@@ -22,6 +22,7 @@ import {
   num,
   RateLimitedError,
   requestJson,
+  ruleStatus as ruleStatus2,
   snapshot,
   text as text2,
   UnexpectedResponseError,
@@ -36,24 +37,17 @@ import {
   isObject,
   newestFirst,
   parseLocal,
+  rulesStatus,
   ruleStatus,
   text
 } from "open-parcels/provider";
 var ZONE = "Europe/Prague";
 var CARRIER_ID = "ceska_posta";
-var LADDER = [
-  "registered",
-  "in_transit",
-  "out_for_delivery",
-  "at_pickup_point",
-  "delivered"
-];
 var NOT_FOUND = /* @__PURE__ */ new Set(["-3", "-4"]);
 var notAState = (id) => ruleStatus(CARRIER_ID, id) === "unknown";
 function rank(id) {
-  const status = ruleStatus(CARRIER_ID, id);
-  const place = status === null ? -1 : LADDER.indexOf(status);
-  return status === null || place < 0 ? void 0 : [place, status];
+  const mapped = rulesStatus(CARRIER_ID, { code: id });
+  return mapped?.stage === void 0 ? void 0 : [mapped.stage, mapped.status];
 }
 function normalizeEvents(backbone, enrichment) {
   const fromHistory = asArray(asObject(asObject(backbone)["states"])["state"]).filter(isObject);
@@ -176,7 +170,7 @@ function toSnapshot(code, backbone, enrichment, report) {
   const attributes = asObject2(backbone["attributes"]);
   const extra = asObject2(enrichment);
   const place = asObject2(extra["pickupPlace"]);
-  const outDay = status === "out_for_delivery" ? events.findLast((e) => e.id === "53")?.date ?? null : null;
+  const outDay = status === "out_for_delivery" ? events.findLast((e) => ruleStatus2(CARRIER_ID2, e.id) === "out_for_delivery")?.date ?? null : null;
   const window = dayWindow(outDay, ZONE);
   const sender = text2(extra["sender"]);
   const weight = num(attributes["weight"], { decimalComma: true });

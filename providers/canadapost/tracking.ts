@@ -17,7 +17,7 @@ import {
   type SnapshotEvent,
   rulesTrackingUrl,
 } from "../../provider/api.js";
-import { DELIVERED_EVENT_CODE, mapEvent, resolveStatus } from "./status.js";
+import { mapEvent, resolveStatus } from "./status.js";
 
 export const CARRIER_ID = "canadapost";
 export const TRACKING_HOST = "www.canadapost-postescanada.ca";
@@ -150,9 +150,7 @@ export function toSnapshot(
   );
   const delivered = detail["delivered"] === true || status === "delivered";
   const planned = delivered ? { from: null, to: null } : window(detail, options.zone);
-  const deliveredEvent = dated.find(
-    (d) => d.at !== null && text(d.event["cd"]) === DELIVERED_EVENT_CODE,
-  );
+  const deliveredEvent = dated.find((d) => d.at !== null && mapEvent(d.event) === "delivered");
   return snapshot({
     carrier: CARRIER_ID,
     trackingNumber: pin,

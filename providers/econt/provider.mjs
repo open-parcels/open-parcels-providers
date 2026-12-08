@@ -94,8 +94,8 @@ function toSnapshot(raw, barcode, report) {
     epoch: "auto",
     epochStrings: true
   });
-  const delivered = deliveredAt !== null || rawStatus === "Delivered";
   const headline = rawStatus === null ? null : ruleStatus(CARRIER_ID, `status:${rawStatus}`);
+  const delivered = deliveredAt !== null || headline === "delivered";
   const mapped = delivered ? "delivered" : headline;
   if (rawStatus !== null && mapped === null) {
     report(rawStatus);

@@ -21,6 +21,7 @@ import {
   text,
   type HttpResponse,
   type Json,
+  type ParcelStatus,
   type ParcelSnapshot,
   type ProviderContext,
   type ProviderHttp,
@@ -213,18 +214,25 @@ class Session {
   }
 }
 
-const DELIVERED_EVENTS = new Set(["delivered", "delivered_bag_on_door"]);
-const RETURNED_EVENTS = new Set(["return", "delivered_sender"]);
-
 const when = (value: unknown): string | null => isoTime(value, { naive: "utc", epoch: "ms" });
 
-/** The newest event of the given types: a later bookkeeping event must not hide a delivery. */
-function latestOf(events: readonly Json[], types: ReadonlySet<string>): Json | null {
+/** What an event type concludes in the shared table (`event:` codes), or null. */
+const eventStatus = (event: Json) => {
+  const type = text(event["type"])?.toLowerCase() ?? null;
+  return type === null ? null : ruleStatus(CARRIER_ID, `event:${type}`);
+};
+
+/**
+ * The newest event that concludes (with `wanted`, the newest that concludes so): a later
+ * bookkeeping event must not hide a delivery.
+ */
+function latestConclusive(events: readonly Json[], wanted?: ParcelStatus): Json | null {
   let best: Json | null = null;
   for (const event of events) {
-    const type = text(event["type"])?.toLowerCase() ?? "";
+    const concludes = eventStatus(event);
     if (
-      types.has(type) &&
+      concludes !== null &&
+      (wanted === undefined || concludes === wanted) &&
       when(event["date"]) !== null &&
       (best === null || epoch(when(event["date"])) >= epoch(when(best["date"])))
     ) {
@@ -240,9 +248,8 @@ function statusOf(raw: Json, events: readonly Json[], report: (key: string) => v
   if (status !== "archived" && status !== "archived_by_user") {
     return ruleStatus(CARRIER_ID, status, report);
   }
-  const conclusive = latestOf(events, new Set([...DELIVERED_EVENTS, ...RETURNED_EVENTS]));
-  const type = text(conclusive?.["type"])?.toLowerCase() ?? "";
-  return DELIVERED_EVENTS.has(type) ? "delivered" : RETURNED_EVENTS.has(type) ? "returning" : null;
+  const conclusive = latestConclusive(events);
+  return conclusive === null ? null : eventStatus(conclusive);
 }
 
 function window(raw: Json): { expectedFrom: string | null; expectedTo: string | null } {
@@ -282,7 +289,7 @@ function toSnapshot(raw: Json, report: (key: string) => void): ParcelSnapshot | 
     status,
     rawStatus: text(raw["status"]),
     delivered,
-    deliveredAt: delivered ? when(latestOf(events, DELIVERED_EVENTS)?.["date"]) : null,
+    deliveredAt: delivered ? when(latestConclusive(events, "delivered")?.["date"]) : null,
     ...(delivered ? {} : window(raw)),
     pickup,
     pickupPoint: pickup ? text(asObject(raw["pickupPoint"])["name"]) : null,

@@ -76,7 +76,7 @@ function toSnapshot(raw, barcode, report) {
   const sorted = newestFirst(history);
   const status = mapName(labelStatus) ?? (labelStatus === null ? null : sorted.find((e) => e.status !== null)?.status ?? null);
   const delivered = status === "delivered";
-  const deliveryStep = steps(raw).find((s) => s["name"] === "label_delivered");
+  const deliveryStep = steps(raw).find((s) => mapName(text(s["name"])) === "delivered");
   return snapshot({
     carrier: CARRIER_ID,
     trackingNumber: barcode,

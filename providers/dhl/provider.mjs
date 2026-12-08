@@ -711,7 +711,7 @@ function normalizeIberia(deps, code, raw) {
   }));
   const decided = mapped.find((m) => m.status !== null);
   let status = events.length === 0 ? "registered" : decided?.status ?? null;
-  if (status === "in_transit" && events.some((e) => e["Code"] === "RT")) {
+  if (status === "in_transit" && mapped.some((m) => m.status === "returning")) {
     status = "returning";
   }
   const delivered = status === "delivered";

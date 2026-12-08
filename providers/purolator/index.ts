@@ -124,9 +124,9 @@ function toSnapshot(raw: Json, code: string, report: (key: string) => void): Par
   const last = events[0] ?? asObject(pkg["lastEvent"]);
   const fallbackZone = events.map(zoneOf).find((zone) => zone !== null) ?? DEFAULT_ZONE;
   const zone = zoneOf(last) ?? fallbackZone;
-  const delivered =
-    text(asObject(pkg["status"])["code"]) === "DEL" ||
-    text(asObject(shipment["status"])["code"]) === "DEL";
+  const delivered = [pkg, shipment].some(
+    (part) => ruleStatus(CARRIER_ID, text(asObject(part["status"])["code"])) === "delivered",
+  );
   const eventCode = text(last["code"]);
   const status = delivered ? "delivered" : ruleStatus(CARRIER_ID, eventCode, report);
   const history: SnapshotEvent[] = newestFirst(

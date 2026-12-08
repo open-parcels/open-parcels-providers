@@ -50,6 +50,30 @@ describe("Posten / Bring account", () => {
     expect(result.snapshots[1]?.deliveredAt).toBe("2026-11-10T10:00:00.000Z");
   });
 
+  it("reads an archived parcel whose newest conclusive event is the way back", async () => {
+    const world = new World(postenBring, [
+      on(
+        TOKEN,
+        json({ access_token: "a1", refresh_token: madeUp("refresh", "1"), expires_in: 3600 }),
+      ),
+      on(
+        INBOX,
+        json({
+          parcels: [
+            parcel("TEST00000003NO", "archived", [
+              { type: "delivered", date: "2026-11-10T10:00:00Z" },
+              { type: "delivered_sender", date: "2026-11-12T10:00:00Z" },
+              { type: "added_by_user", date: "2026-11-13T10:00:00Z" },
+            ]),
+          ],
+          remainingCount: 0,
+        }),
+      ),
+    ]);
+    const result = await world.fetchAccount(CONFIG, SECRET);
+    expect(result.snapshots.map((found) => found.status)).toEqual(["returning"]);
+  });
+
   it("asks for a new sign-in only when the grant itself is refused", async () => {
     const world = new World(postenBring, [on(TOKEN, json({ error: "invalid_grant" }, 400))]);
     await expect(world.fetchAccount(CONFIG, SECRET)).rejects.toBeInstanceOf(SignInRejectedError);

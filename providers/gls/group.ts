@@ -185,8 +185,8 @@ export function groupSnapshot(
   const status = returning ? "returning" : (mapped?.status ?? null);
   const events = history(raw, country.timeZone);
   const newest = asObject(asList(raw["history"])[0]);
-  // Exact codes only: DELIVEREDPS means the parcel waits in a ParcelShop.
-  const delivered = code === "DELIVERED" && !returning;
+  // The table matches codes exactly: DELIVEREDPS (waiting in a ParcelShop) is no delivery.
+  const delivered = mapped?.status === "delivered" && !returning;
   return snapshot({
     carrier: CARRIER_ID,
     // The service's own numbers are not always the code on the label; keep the one asked for.

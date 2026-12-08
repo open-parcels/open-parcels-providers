@@ -102,9 +102,9 @@ function toSnapshot(raw: Json, barcode: string, report: (key: string) => void): 
     epoch: "auto",
     epochStrings: true,
   });
-  const delivered = deliveredAt !== null || rawStatus === "Delivered";
   // The headline status, in English where Econt translates it.
   const headline = rawStatus === null ? null : ruleStatus(CARRIER_ID, `status:${rawStatus}`);
+  const delivered = deliveredAt !== null || headline === "delivered";
   const mapped = delivered ? "delivered" : headline;
   if (rawStatus !== null && mapped === null) {
     report(rawStatus);

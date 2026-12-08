@@ -96,7 +96,7 @@ function toSnapshot(raw, barcode, options) {
       history.push({ at, rawStatus: label, status: mapCode(code), location: null });
     }
   }
-  const deliveryEvent = events(raw).find((e) => text(e["processCode"]) === "205") ?? (isObject(raw["lastTrackEvent"]) ? raw["lastTrackEvent"] : {});
+  const deliveryEvent = events(raw).find((e) => mapCode(text(e["processCode"])) === "delivered") ?? (isObject(raw["lastTrackEvent"]) ? raw["lastTrackEvent"] : {});
   return snapshot({
     carrier: CARRIER_ID,
     trackingNumber: barcode,

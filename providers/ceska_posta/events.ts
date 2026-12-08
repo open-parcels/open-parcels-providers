@@ -4,6 +4,7 @@ import {
   isObject,
   newestFirst,
   parseLocal,
+  rulesStatus,
   ruleStatus,
   text,
   type Json,
@@ -14,17 +15,6 @@ import {
 export const ZONE = "Europe/Prague";
 const CARRIER_ID = "ceska_posta";
 
-/**
- * A ladder, not the newest event: the status is the furthest one reached, because pickup-point
- * designation records can follow the final event.
- */
-const LADDER: readonly ParcelStatus[] = [
-  "registered",
-  "in_transit",
-  "out_for_delivery",
-  "at_pickup_point",
-  "delivered",
-];
 /** Answers that mean "no such parcel", not events. */
 const NOT_FOUND = new Set(["-3", "-4"]);
 
@@ -38,11 +28,14 @@ export interface CpEvent {
   readonly text: string | null;
 }
 
-/** The state's status and its place on the ladder; undefined for ids that do not map. */
+/**
+ * The state's status and its `stage` in the shared table; undefined for ids without a stage.
+ * A ladder, not the newest event: the status is the furthest one reached, because pickup-point
+ * designation records can follow the final event.
+ */
 function rank(id: string): readonly [number, ParcelStatus] | undefined {
-  const status = ruleStatus(CARRIER_ID, id);
-  const place = status === null ? -1 : LADDER.indexOf(status);
-  return status === null || place < 0 ? undefined : [place, status];
+  const mapped = rulesStatus(CARRIER_ID, { code: id });
+  return mapped?.stage === undefined ? undefined : [mapped.stage, mapped.status];
 }
 
 /**
