@@ -856,7 +856,7 @@ function orderReturnDays(rules, tiles, now, storefront) {
   for (const tile of tiles) {
     const day = returnUntil(rules, tile, now, storefront);
     const known = days.get(tile.orderId);
-    if (day !== null && (known === void 0 || day > known)) days.set(tile.orderId, day);
+    if (day !== null && (known === void 0 || day < known)) days.set(tile.orderId, day);
   }
   return days;
 }
