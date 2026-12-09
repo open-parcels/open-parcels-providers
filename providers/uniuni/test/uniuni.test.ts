@@ -81,7 +81,7 @@ describe("UniUni tracking", () => {
   it("treats an empty record list as not found", async () => {
     const { fetchImpl } = network({ [TRACK]: [answer([])] });
     const { base } = fakeContext(uniuni, fetchImpl);
-    expect(await plugin.track(base, {}, null, [CODE])).toEqual({ snapshots: [], complete: true });
+    expect(await plugin.track(base, {}, null, [CODE])).toEqual({ snapshots: [], complete: false });
   });
 
   it("reports an unknown state", async () => {

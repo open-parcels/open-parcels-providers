@@ -10,6 +10,7 @@ import {
   type ParcelSnapshot,
   type ProviderContext,
   type SnapshotEvent,
+  trackEach,
 } from "../../provider/api.js";
 import {
   asObject,
@@ -127,21 +128,14 @@ function uniuniSnapshot(
   });
 }
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const snapshots: ParcelSnapshot[] = [];
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const report = (code: string): void => {
     context.reportUnknown("state", code);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, BARCODE_PATTERN, async (barcode) => {
     const raw = await lookUp(context.http, barcode);
-    if (raw !== null) {
-      snapshots.push(uniuniSnapshot(raw, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : uniuniSnapshot(raw, barcode, report);
+  });
 }
 
 export const uniuni = defineCarrier<Config, Secret>({
