@@ -16,6 +16,7 @@ import {
   type ProviderHttp,
   type SnapshotEvent,
   rulesTrackingUrl,
+  trackEach,
 } from "../../provider/api.js";
 import { estimateDay, isPickupSentence, sentenceStatus } from "./status.js";
 
@@ -124,21 +125,14 @@ function toSnapshot(raw: Json, barcode: string, report: (text: string) => void):
   });
 }
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const snapshots: ParcelSnapshot[] = [];
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const report = (sentence: string): void => {
     context.reportUnknown("status_text", sentence);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE.test(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, BARCODE, async (barcode) => {
     const raw = await lookUp(context.http, barcode);
-    if (raw !== null) {
-      snapshots.push(toSnapshot(raw, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : toSnapshot(raw, barcode, report);
+  });
 }
 
 /** Poste Italiane: the public "Dove e quando" tracking. */
