@@ -19,6 +19,7 @@ import {
   UnexpectedResponseError,
   unknownReporter,
   text,
+  weightKg,
   type Json,
   type ParcelSnapshot,
   type ProviderContext,
@@ -29,7 +30,6 @@ import {
 const CARRIER_ID = "purolator";
 const HOST = "public-tracking.purolator.com";
 const PLAUSIBLE = carrierPattern(CARRIER_ID);
-const LB_TO_KG = 0.45359237;
 const HISTORY_LIMIT = 20;
 
 const configSchema = z.looseObject({});
@@ -107,13 +107,13 @@ function pick(list: unknown, index: unknown): Json {
   return asObject(asList(list)[at]);
 }
 
-function weightKg(shipment: Json): number | null {
+function readWeight(shipment: Json): number | null {
   const weight = asObject(asObject(shipment["details"])["weight"]);
   const value = num(weight["value"], { strings: false });
   if (shipment["pieceTotalCount"] !== 1 || weight["unit"] !== "LB" || value === null) {
     return null;
   }
-  return Math.round(value * LB_TO_KG * 1000) / 1000;
+  return weightKg(value, "lb", { digits: 3, positive: false });
 }
 
 function toSnapshot(raw: Json, code: string, report: (key: string) => void): ParcelSnapshot {
@@ -153,7 +153,7 @@ function toSnapshot(raw: Json, code: string, report: (key: string) => void): Par
     expectedFrom: delivered ? null : localTime(pkg["estimatedDeliveryDate"], zone),
     pickup: status === "at_pickup_point",
     url: rulesTrackingUrl(CARRIER_ID, barcode),
-    weightKg: weightKg(shipment),
+    weightKg: readWeight(shipment),
     history,
     raw,
   });
