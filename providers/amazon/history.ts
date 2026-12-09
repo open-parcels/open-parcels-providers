@@ -22,9 +22,8 @@ import {
 import type { AmazonSecret } from "./auth.js";
 import { buildSnapshots, readsAsStatus } from "./build.js";
 import { daysSince, placedDay, today } from "./dates.js";
-import { parseOrderList } from "./order-list.js";
+import { parseOrderList, type OrderList } from "./order-list.js";
 import { orderReports } from "./orders.js";
-import { orderReturnDays, withReturnUntil } from "./returns.js";
 import { nextOrdersPage, parseOrderYears, shipmentKey, type OrderTile } from "./pages.js";
 import { loadSession, serializeSession, type AmazonSession } from "./session.js";
 import { STOREFRONTS, type Storefront } from "./storefronts.js";
@@ -34,6 +33,12 @@ import { STOREFRONTS, type Storefront } from "./storefronts.js";
  * page by page, each page's "next" link naming the one after it. Each page's orders are stored from their order lines alone; only shipments
  * placed recently and not delivered long ago get their tracking pages read, a few per batch.
  * Paced well below a person browsing, with a checkpoint after every batch.
+ *
+ * A year's pages follow its "next" link. The list Amazon serves the provider's mobile User-Agent
+ * has no paging list at all (no "next" link), so there the job asks for the year's next orders
+ * by `startIndex` (the number of orders read of that year so far), as the desktop list's own
+ * paging links do. A page that adds no order the previous one did not list ends the year, so a
+ * storefront that ignores `startIndex` costs one page per year, never a loop.
  *
  * The years come from the orders page's time filter. A page without one (Amazon serves the
  * mobile User-Agent the provider reads with a page that may lack it) is no reason to stop: the
@@ -80,7 +85,6 @@ const tileSchema = z.object({
   placedText: z.string().nullable(),
   position: z.number(),
   imageUrl: z.string().nullable(),
-  returnWindowText: z.string().nullable(),
 });
 
 const checkpointSchema = z.object({
@@ -98,6 +102,10 @@ const checkpointSchema = z.object({
   oldest: z.number().int(),
   /** Pages of the current year read so far, for the phase text. */
   yearPage: z.number().int().min(0),
+  /** Orders of the current year read so far: the next page's `startIndex` on a mobile list. */
+  yearOrders: z.number().int().min(0).default(0),
+  /** The order numbers of the current year's last page, to see a page that repeats it. */
+  lastPage: z.array(z.string()).default([]),
   /** Shipments whose tracking pages are still to be read. */
   pending: z.array(z.array(tileSchema).min(1)),
   orders: z.number().int().min(0),
@@ -155,8 +163,10 @@ class PacedReader implements PageReader {
   }
 }
 
-function yearPath(year: number): string {
-  return `${ORDERS_PATH}?${new URLSearchParams({ timeFilter: `year-${String(year)}` }).toString()}`;
+function yearPath(year: number, startIndex = 0): string {
+  const query = new URLSearchParams({ timeFilter: `year-${String(year)}` });
+  if (startIndex > 0) query.set("startIndex", String(startIndex));
+  return `${ORDERS_PATH}?${query.toString()}`;
 }
 
 /** Whether a shipment is worth its tracking page: placed recently, not delivered long ago. */
@@ -217,6 +227,8 @@ class HistoryImport {
       probing,
       oldest,
       yearPage: 0,
+      yearOrders: 0,
+      lastPage: [],
       pending: [],
       orders: 0,
       parcels: 0,
@@ -227,7 +239,6 @@ class HistoryImport {
   async follow(state: Checkpoint): Promise<Checkpoint> {
     const now = this.context.clock.now();
     const batch = state.pending.slice(0, MAX_SHIPMENT_LOADS);
-    const returnDays = orderReturnDays(this.rules, batch.flat(), now, this.#storefront);
     const snapshots: ParcelSnapshot[] = [];
     for (const tiles of batch) {
       const lead = tiles[0];
@@ -243,7 +254,8 @@ class HistoryImport {
           this.context.reportUnknown(kind, value);
         },
       });
-      snapshots.push(...withReturnUntil(built, returnDays));
+      // No return windows: the import reads no order-details pages (owner's decision 2026-12-08).
+      snapshots.push(...built);
     }
     await this.context.emit({ snapshots });
     return {
@@ -262,11 +274,14 @@ class HistoryImport {
         throw new UnexpectedResponseError("Amazon's orders page for a year was not found.");
       }
       const read = parseOrderList(page.body, (text) => readsAsStatus(this.rules, text));
-      return {
-        list: read,
-        next: read.orders.length === 0 ? null : nextOrdersPage(page.body),
-      };
+      return { list: read, next: this.nextPage(state, year, read, page.body) };
     });
+    const seen = new Set(state.lastPage);
+    if (list.orders.length > 0 && list.orders.every((order) => seen.has(order.orderId))) {
+      // The page repeats the one before it: the storefront ignored `startIndex`. Already stored.
+      this.context.reportUnknown("page", "history_index_ignored");
+      return { ...state, ...this.nextYear(state, year, false) };
+    }
     const tiles = list.tiles;
     if (list.encrypted > 0) {
       // Asked for the page without client-side decryption and still sent encrypted blocks: those
@@ -283,21 +298,53 @@ class HistoryImport {
       const lead = group[0];
       return lead !== undefined && worthFollowing(this.rules, this.#storefront, lead, now);
     });
-    const orders = orderReports(this.rules, this.#storefront, list);
+    const orders = orderReports(
+      {
+        rules: this.rules,
+        storefront: this.#storefront,
+        now,
+        report: (kind, key) => {
+          this.context.reportUnknown(kind, key);
+        },
+      },
+      list,
+    );
     await this.context.emit({ orders });
     const known = new Set(state.pending.map(keyOf));
     return {
       ...state,
       ...(next === null
-        ? {
-            years: this.yearsAfter(state, year, emptyYear),
-            year: state.year + 1,
-            page: null,
-            yearPage: 0,
-          }
-        : { page: next, yearPage: state.yearPage + 1 }),
+        ? this.nextYear(state, year, emptyYear)
+        : {
+            page: next,
+            yearPage: state.yearPage + 1,
+            yearOrders: state.yearOrders + list.orders.length,
+            lastPage: list.orders.map((order) => order.orderId),
+          }),
       pending: [...state.pending, ...follow.filter((group) => !known.has(keyOf(group)))],
       orders: state.orders + orders.length,
+    };
+  }
+
+  /**
+   * The year's next page: the one its "next" link names, or on a list without a paging list (the
+   * mobile one) the orders after those read so far. None after a page without orders.
+   */
+  nextPage(state: Checkpoint, year: number, list: OrderList, body: string): string | null {
+    if (list.orders.length === 0) return null;
+    if (PAGINATION_RE.test(body)) return nextOrdersPage(body);
+    return yearPath(year, state.yearOrders + list.orders.length);
+  }
+
+  /** The checkpoint's fields once `year` is read to its end. */
+  nextYear(state: Checkpoint, year: number, empty: boolean) {
+    return {
+      years: this.yearsAfter(state, year, empty),
+      year: state.year + 1,
+      page: null,
+      yearPage: 0,
+      yearOrders: 0,
+      lastPage: [],
     };
   }
 

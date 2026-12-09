@@ -515,8 +515,7 @@ function parseOrderTiles(page, isStatus) {
       note: parts.note,
       placedText: parts.placedText,
       position,
-      imageUrl: tileImage(fragment),
-      returnWindowText: returnWindow(fragment)
+      imageUrl: tileImage(fragment)
     });
     position += 1;
   }
@@ -881,16 +880,6 @@ function returnDay(rules, text, now, storefront) {
   }
   return parseArrival2(rules, text, { now, timeZone: storefront.timeZone })?.from.slice(0, 10) ?? null;
 }
-function orderReturnDays(rules, tiles, now, storefront) {
-  const days = /* @__PURE__ */ new Map();
-  for (const tile of tiles) {
-    const text = tile.returnWindowText;
-    const day = text === null ? null : returnDay(rules, text, now, storefront);
-    const known = days.get(tile.orderId);
-    if (day !== null && (known === void 0 || day < known)) days.set(tile.orderId, day);
-  }
-  return days;
-}
 function withReturnUntil(snapshots, days) {
   return snapshots.map((parcel) => {
     const until = parcel.order === null ? void 0 : days.get(parcel.order.orderNumber);
@@ -1062,7 +1051,6 @@ async function readOrder(input, lines, known) {
 }
 function failureKey(error) {
   if (error instanceof CaptchaError) return "order_details_captcha";
-  if (error instanceof SignInRejectedError2) return "order_details_sign_in";
   if (error instanceof RateLimitedError) return "order_details_rate_limited";
   return "order_details_failed";
 }
@@ -1072,22 +1060,27 @@ async function readOrderDetails(input) {
   session.orders = Object.fromEntries(
     Object.entries(session.orders).filter(([orderId]) => orders.has(orderId))
   );
+  let captcha = false;
   for (const orderId of pickOrders(input, orders)) {
     const lines = orders.get(orderId) ?? [];
     try {
       session.orders[orderId] = await readOrder(input, lines, session.orders[orderId]);
     } catch (error) {
-      if (!(error instanceof ProviderError)) throw error;
+      if (!(error instanceof ProviderError) || error instanceof SignInRejectedError2) throw error;
       input.report("page", failureKey(error));
       input.logger.warn({ error: error.name }, `Amazon order details stopped: ${error.message}`);
+      captcha = error instanceof CaptchaError;
       break;
     }
   }
-  return new Map(Object.entries(session.orders));
+  return { orders: new Map(Object.entries(session.orders)), captcha };
 }
 
 // providers/amazon/orders.ts
-import { ignoredStatus as ignoredStatus4, mapStatus as mapStatus3 } from "open-parcels/provider";
+import {
+  ignoredStatus as ignoredStatus4,
+  mapStatus as mapStatus3
+} from "open-parcels/provider";
 var CURRENCIES = [
   [/€|\bEUR\b/, "EUR"],
   [/£|\bGBP\b/, "GBP"],
@@ -1106,7 +1099,10 @@ function parseTotal(text) {
   const amount = Number(`${whole}.${decimal?.[1] ?? "00"}`);
   return whole === "" || !Number.isFinite(amount) ? null : { amount, currency };
 }
-function orderStatus(rules, tiles) {
+var PRESUMED_DELIVERED_DAYS = 90;
+var STILL_OPEN = /* @__PURE__ */ new Set(["registered", "problem", "returning"]);
+function orderStatus(input, tiles, old) {
+  const { rules } = input;
   const parcels = tiles.filter((tile) => !isSkipped(rules, tile.statusText));
   if (parcels.length === 0) {
     const cancelled = tiles.some(
@@ -1114,23 +1110,30 @@ function orderStatus(rules, tiles) {
     );
     return cancelled ? "cancelled" : null;
   }
-  const statuses = parcels.map(
-    (tile) => mapStatus3(rules, AMAZON_ID, { text: tile.statusText })?.status ?? null
-  );
+  const statuses = parcels.map((tile) => {
+    const status = mapStatus3(rules, AMAZON_ID, { text: tile.statusText })?.status ?? null;
+    if (status === null) input.report("order_status", maskDigits(tile.statusText) || "(none)");
+    return status;
+  });
   if (statuses.every((status) => status === "delivered")) return "delivered";
+  if (old && !statuses.some((status) => status !== null && STILL_OPEN.has(status))) {
+    return "delivered";
+  }
   return statuses.some((status) => status !== null && status !== "registered") ? "shipped" : null;
 }
-function orderReports(rules, storefront, list) {
+function orderReports(input, list) {
+  const { storefront, now } = input;
   return list.orders.map((order) => {
     const lines = list.tiles.filter((tile) => tile.orderId === order.orderId);
     const day = placedDay(order.placedText);
+    const old = day !== null && daysSince(day, now, storefront.timeZone) > PRESUMED_DELIVERED_DAYS;
     return {
       order: {
         shop: AMAZON_ID,
         orderNumber: order.orderId,
         url: orderPageUrl(storefront, order.orderId)
       },
-      status: orderStatus(rules, lines),
+      status: orderStatus(input, lines, old),
       at: day === null ? null : localIso(day, 0, 0, storefront.timeZone),
       items: lines.map((line) => line.title).filter((title) => title !== ""),
       total: parseTotal(order.totalText),
@@ -1454,7 +1457,7 @@ async function collect(context, rules, storefront, session, reader) {
       };
     }
   }
-  const { returnDays, list } = await withOrderDetails(context, {
+  const { returnDays, list, captcha } = await withOrderDetails(context, {
     rules,
     storefront,
     session,
@@ -1465,14 +1468,25 @@ async function collect(context, rules, storefront, session, reader) {
   return {
     snapshots: withReturnUntil(snapshots, returnDays),
     returns: tileReturns(rules, tiles),
-    orders: orderReports(rules, storefront, list),
-    complete
+    orders: orderReports(
+      {
+        rules,
+        storefront,
+        now,
+        report: (kind, key) => {
+          context.reportUnknown(kind, key);
+        }
+      },
+      list
+    ),
+    complete,
+    ...captcha ? { blocked: "captcha" } : {}
   };
 }
 async function withOrderDetails(context, input) {
-  const { rules, storefront, now, list } = input;
-  const returnDays = orderReturnDays(rules, list.tiles, now, storefront);
-  const details = await readOrderDetails({
+  const { list } = input;
+  const returnDays = /* @__PURE__ */ new Map();
+  const { orders: details, captcha } = await readOrderDetails({
     ...input,
     tiles: list.tiles,
     report: (kind, value) => {
@@ -1481,16 +1495,13 @@ async function withOrderDetails(context, input) {
     logger: context.logger
   });
   for (const [orderId, known] of details) {
-    const day = returnDays.get(orderId);
-    if (known.returnUntil !== null && (day === void 0 || known.returnUntil < day)) {
-      returnDays.set(orderId, known.returnUntil);
-    }
+    if (known.returnUntil !== null) returnDays.set(orderId, known.returnUntil);
   }
   const orders = list.orders.map((order) => ({
     ...order,
     totalText: details.get(order.orderId)?.totalText ?? null
   }));
-  return { returnDays, list: { ...list, orders } };
+  return { returnDays, list: { ...list, orders }, captcha };
 }
 
 // providers/amazon/email-rules.ts
@@ -1989,8 +2000,7 @@ var tileSchema = z3.object({
   note: z3.string().nullable(),
   placedText: z3.string().nullable(),
   position: z3.number(),
-  imageUrl: z3.string().nullable(),
-  returnWindowText: z3.string().nullable()
+  imageUrl: z3.string().nullable()
 });
 var checkpointSchema = z3.object({
   /** The years planned, newest first. */
@@ -2007,6 +2017,10 @@ var checkpointSchema = z3.object({
   oldest: z3.number().int(),
   /** Pages of the current year read so far, for the phase text. */
   yearPage: z3.number().int().min(0),
+  /** Orders of the current year read so far: the next page's `startIndex` on a mobile list. */
+  yearOrders: z3.number().int().min(0).default(0),
+  /** The order numbers of the current year's last page, to see a page that repeats it. */
+  lastPage: z3.array(z3.string()).default([]),
   /** Shipments whose tracking pages are still to be read. */
   pending: z3.array(z3.array(tileSchema).min(1)),
   orders: z3.number().int().min(0),
@@ -2048,8 +2062,10 @@ var PacedReader = class {
     }
   }
 };
-function yearPath(year) {
-  return `${ORDERS_PATH}?${new URLSearchParams({ timeFilter: `year-${String(year)}` }).toString()}`;
+function yearPath(year, startIndex = 0) {
+  const query = new URLSearchParams({ timeFilter: `year-${String(year)}` });
+  if (startIndex > 0) query.set("startIndex", String(startIndex));
+  return `${ORDERS_PATH}?${query.toString()}`;
 }
 function worthFollowing(rules, storefront, lead, now) {
   const placed = placedDay(lead.placedText);
@@ -2101,6 +2117,8 @@ var HistoryImport = class {
       probing,
       oldest,
       yearPage: 0,
+      yearOrders: 0,
+      lastPage: [],
       pending: [],
       orders: 0,
       parcels: 0
@@ -2110,7 +2128,6 @@ var HistoryImport = class {
   async follow(state) {
     const now = this.context.clock.now();
     const batch = state.pending.slice(0, MAX_SHIPMENT_LOADS);
-    const returnDays = orderReturnDays(this.rules, batch.flat(), now, this.#storefront);
     const snapshots = [];
     for (const tiles of batch) {
       const lead = tiles[0];
@@ -2126,7 +2143,7 @@ var HistoryImport = class {
           this.context.reportUnknown(kind, value);
         }
       });
-      snapshots.push(...withReturnUntil(built, returnDays));
+      snapshots.push(...built);
     }
     await this.context.emit({ snapshots });
     return {
@@ -2144,11 +2161,13 @@ var HistoryImport = class {
         throw new UnexpectedResponseError3("Amazon's orders page for a year was not found.");
       }
       const read = parseOrderList(page.body, (text) => readsAsStatus(this.rules, text));
-      return {
-        list: read,
-        next: read.orders.length === 0 ? null : nextOrdersPage(page.body)
-      };
+      return { list: read, next: this.nextPage(state, year, read, page.body) };
     });
+    const seen = new Set(state.lastPage);
+    if (list.orders.length > 0 && list.orders.every((order) => seen.has(order.orderId))) {
+      this.context.reportUnknown("page", "history_index_ignored");
+      return { ...state, ...this.nextYear(state, year, false) };
+    }
     const tiles = list.tiles;
     if (list.encrypted > 0) {
       this.context.reportUnknown("page", "orders_encrypted");
@@ -2162,19 +2181,49 @@ var HistoryImport = class {
       const lead = group[0];
       return lead !== void 0 && worthFollowing(this.rules, this.#storefront, lead, now);
     });
-    const orders = orderReports(this.rules, this.#storefront, list);
+    const orders = orderReports(
+      {
+        rules: this.rules,
+        storefront: this.#storefront,
+        now,
+        report: (kind, key) => {
+          this.context.reportUnknown(kind, key);
+        }
+      },
+      list
+    );
     await this.context.emit({ orders });
     const known = new Set(state.pending.map(keyOf));
     return {
       ...state,
-      ...next === null ? {
-        years: this.yearsAfter(state, year, emptyYear),
-        year: state.year + 1,
-        page: null,
-        yearPage: 0
-      } : { page: next, yearPage: state.yearPage + 1 },
+      ...next === null ? this.nextYear(state, year, emptyYear) : {
+        page: next,
+        yearPage: state.yearPage + 1,
+        yearOrders: state.yearOrders + list.orders.length,
+        lastPage: list.orders.map((order) => order.orderId)
+      },
       pending: [...state.pending, ...follow.filter((group) => !known.has(keyOf(group)))],
       orders: state.orders + orders.length
+    };
+  }
+  /**
+   * The year's next page: the one its "next" link names, or on a list without a paging list (the
+   * mobile one) the orders after those read so far. None after a page without orders.
+   */
+  nextPage(state, year, list, body) {
+    if (list.orders.length === 0) return null;
+    if (PAGINATION_RE.test(body)) return nextOrdersPage(body);
+    return yearPath(year, state.yearOrders + list.orders.length);
+  }
+  /** The checkpoint's fields once `year` is read to its end. */
+  nextYear(state, year, empty) {
+    return {
+      years: this.yearsAfter(state, year, empty),
+      year: state.year + 1,
+      page: null,
+      yearPage: 0,
+      yearOrders: 0,
+      lastPage: []
     };
   }
   /**

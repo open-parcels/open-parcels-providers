@@ -1,9 +1,16 @@
-import { ignoredStatus, mapStatus, type OrderSnapshot, type Rules } from "../../provider/api.js";
+import {
+  ignoredStatus,
+  mapStatus,
+  type OrderSnapshot,
+  type ParcelStatus,
+  type Rules,
+} from "../../provider/api.js";
 import { AMAZON_ID, isSkipped } from "./build.js";
-import { localIso, placedDay } from "./dates.js";
+import { daysSince, localIso, placedDay } from "./dates.js";
 import type { OrderList } from "./order-list.js";
 import type { OrderTile } from "./pages.js";
 import { orderPageUrl, type Storefront } from "./storefronts.js";
+import { maskDigits } from "./text.js";
 
 /**
  * Order reports from the orders page: placed date, total, items and where the order stands, as
@@ -38,10 +45,34 @@ export function parseTotal(text: string | null): { amount: number; currency: str
 }
 
 /**
- * Where the order stands as its lines say: delivered when every line still a parcel says so,
- * shipped when one is on its way, cancelled when every line is, unknown otherwise.
+ * An order placed longer ago than this whose lines name nothing still open is taken as delivered.
+ * Amazon's list keeps naming what is still open (not yet dispatched, a delivery problem, a
+ * cancellation, a return) but leaves many old lines at "Dispatched" for good (shipments without
+ * delivery scans) or shows a text that is no status at all. 90 days is past every delivery
+ * estimate Amazon gives, and past the age the history import still reads tracking pages for.
  */
-function orderStatus(rules: Rules, tiles: readonly OrderTile[]): OrderSnapshot["status"] {
+const PRESUMED_DELIVERED_DAYS = 90;
+/** Line statuses that say the order is not finished, however old it is. */
+const STILL_OPEN: ReadonlySet<ParcelStatus> = new Set(["registered", "problem", "returning"]);
+
+export interface OrderInput {
+  readonly rules: Rules;
+  readonly storefront: Storefront;
+  readonly now: Date;
+  readonly report: (kind: string, key: string) => void;
+}
+
+/**
+ * Where the order stands as its lines say: delivered when every line still a parcel says so,
+ * shipped when one is on its way, cancelled when every line is, unknown otherwise. An order placed
+ * over {@link PRESUMED_DELIVERED_DAYS} days ago is delivered unless a line says it is still open.
+ */
+function orderStatus(
+  input: OrderInput,
+  tiles: readonly OrderTile[],
+  old: boolean,
+): OrderSnapshot["status"] {
+  const { rules } = input;
   const parcels = tiles.filter((tile) => !isSkipped(rules, tile.statusText));
   if (parcels.length === 0) {
     const cancelled = tiles.some(
@@ -49,29 +80,32 @@ function orderStatus(rules: Rules, tiles: readonly OrderTile[]): OrderSnapshot["
     );
     return cancelled ? "cancelled" : null;
   }
-  const statuses = parcels.map(
-    (tile) => mapStatus(rules, AMAZON_ID, { text: tile.statusText })?.status ?? null,
-  );
+  const statuses = parcels.map((tile) => {
+    const status = mapStatus(rules, AMAZON_ID, { text: tile.statusText })?.status ?? null;
+    if (status === null) input.report("order_status", maskDigits(tile.statusText) || "(none)");
+    return status;
+  });
   if (statuses.every((status) => status === "delivered")) return "delivered";
+  if (old && !statuses.some((status) => status !== null && STILL_OPEN.has(status))) {
+    return "delivered";
+  }
   return statuses.some((status) => status !== null && status !== "registered") ? "shipped" : null;
 }
 
 /** One order report per order on the page. */
-export function orderReports(
-  rules: Rules,
-  storefront: Storefront,
-  list: OrderList,
-): OrderSnapshot[] {
+export function orderReports(input: OrderInput, list: OrderList): OrderSnapshot[] {
+  const { storefront, now } = input;
   return list.orders.map((order) => {
     const lines = list.tiles.filter((tile) => tile.orderId === order.orderId);
     const day = placedDay(order.placedText);
+    const old = day !== null && daysSince(day, now, storefront.timeZone) > PRESUMED_DELIVERED_DAYS;
     return {
       order: {
         shop: AMAZON_ID,
         orderNumber: order.orderId,
         url: orderPageUrl(storefront, order.orderId),
       },
-      status: orderStatus(rules, lines),
+      status: orderStatus(input, lines, old),
       at: day === null ? null : localIso(day, 0, 0, storefront.timeZone),
       items: lines.map((line) => line.title).filter((title) => title !== ""),
       total: parseTotal(order.totalText),

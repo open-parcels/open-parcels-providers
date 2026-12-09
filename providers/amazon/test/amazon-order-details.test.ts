@@ -11,6 +11,7 @@ import {
   parseOrderDetails,
 } from "../../../src/carriers/amazon/order-details.js";
 import { parseTotal } from "../../../src/carriers/amazon/orders.js";
+import { SignInRejectedError } from "../../../src/provider/api.js";
 import { FakeClock } from "../../helpers.js";
 import { fakeContext, fakeNetwork, html, json } from "../harness.js";
 import {
@@ -19,6 +20,7 @@ import {
   ordersPage,
   pagingHref,
   plain,
+  SIGN_IN_PAGE,
   type TileSpec,
 } from "./amazon-fixtures.js";
 
@@ -118,7 +120,6 @@ describe("Amazon mobile orders list", () => {
       ["900-0000000-0000503", "Made-up plant pot", "Delivered 1 October", "1 October 2026"],
     ]);
     expect(list.tiles[0]?.note).toBe("Parcel was left in letterbox");
-    expect(list.tiles.map((tile) => tile.returnWindowText)).toEqual([null, null, null, null]);
     expect(list.orders.map((order) => order.totalText)).toEqual([null, null, null]);
     expect(list.encrypted).toBe(0);
   });
@@ -309,7 +310,7 @@ describe("Amazon order details", () => {
     expect(returnsOf(result).get(FIXTURE_ORDER)).toBe("2027-01-31");
   });
 
-  it("keeps the run's results when a details page shows a captcha, and reads no more", async () => {
+  it("keeps the run's results when a details page shows a captcha, then pauses", async () => {
     const { context, fake, detailsRead } = account(LIST, (orderId) =>
       orderId === FIXTURE_ORDER ? CAPTCHA_PAGE : detailsOf(orderId),
     );
@@ -320,6 +321,8 @@ describe("Amazon order details", () => {
       "900-0000000-0000503",
     ]);
     expect(result.complete).toBe(true);
+    // Stored as usual, then the connection pauses as after any captcha (owner, 2026-12-08).
+    expect(result.blocked).toBe("captcha");
     expect(fake.unknown).toContain("page:order_details_captcha");
     expect(fake.warnings).toHaveLength(1);
     // The captcha came first (oldest placed): the other order is not asked for after it.
@@ -351,6 +354,15 @@ describe("Amazon order details", () => {
     expect(returnsOf(result).get("900-0000000-0000501")).toBeNull();
     expect(remembered(fake.stored(), FIXTURE_ORDER)).toBeDefined();
     expect(remembered(fake.stored(), "900-0000000-0000501")).toBeUndefined();
+  });
+
+  it("fails the run when a details page refuses the sign-in", async () => {
+    const { context, detailsRead } = account(LIST, (orderId) =>
+      orderId === FIXTURE_ORDER ? SIGN_IN_PAGE : detailsOf(orderId),
+    );
+    await expect(readAccount(context, rules)).rejects.toBeInstanceOf(SignInRejectedError);
+    // No other order's page is asked for after the refusal.
+    expect(new Set(detailsRead())).toEqual(new Set([FIXTURE_ORDER]));
   });
 
   it("stops after a bot-wall 403 on a details page without signing in again", async () => {

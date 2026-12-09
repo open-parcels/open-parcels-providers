@@ -219,41 +219,48 @@ async function readOrder(
 /** What a failed details page is reported as: a block or refusal by name, anything else alike. */
 function failureKey(error: ProviderError): string {
   if (error instanceof CaptchaError) return "order_details_captcha";
-  if (error instanceof SignInRejectedError) return "order_details_sign_in";
   if (error instanceof RateLimitedError) return "order_details_rate_limited";
   return "order_details_failed";
+}
+
+/** What is known of the listed orders, and whether a captcha ended the reads. */
+export interface DetailsRead {
+  readonly orders: ReadonlyMap<string, RememberedOrder>;
+  /** A details page showed a captcha: the run keeps its results, then the connection pauses. */
+  readonly captcha: boolean;
 }
 
 /**
  * Reads the details pages of the listed orders that need one (see the cost above) and returns
  * what is known of every listed order, read now or earlier. Orders no longer listed are forgotten.
  *
- * A details page that fails never fails the run: the tracking pages read before it are worth more.
- * The failure is reported, the order is not remembered as read, so a later run tries it again
- * within the same cap, and no further details page is read this run. Every error the reader
- * throws for a details page concerns the account or the storefront, not that one order (a
- * captcha, a refused sign-in, a request to slow down, a bot-wall 403, a 5xx, a timeout): the reads
- * stop there, as a failed tracking page ends the whole run. Anything but a provider error (the job
+ * A details page that fails does not lose the run: the tracking pages read before it are worth
+ * more. The failure is reported, the order is not remembered as read, so a later run tries it
+ * again within the same cap, and no further details page is read this run. Every error the reader
+ * throws for a details page concerns the account or the storefront, not that one order, so the
+ * reads stop there. A captcha is handed back, so the run's results are stored and the connection
+ * then pauses at once (owner's decision 2026-12-08); a refused sign-in fails the run, as on any
+ * other page, so the connection asks for a new sign-in. Anything but a provider error (the job
  * being stopped, a bug) propagates.
  */
-export async function readOrderDetails(
-  input: DetailsInput,
-): Promise<ReadonlyMap<string, RememberedOrder>> {
+export async function readOrderDetails(input: DetailsInput): Promise<DetailsRead> {
   const orders = byOrder(input.tiles);
   const session = input.session;
   session.orders = Object.fromEntries(
     Object.entries(session.orders).filter(([orderId]) => orders.has(orderId)),
   );
+  let captcha = false;
   for (const orderId of pickOrders(input, orders)) {
     const lines = orders.get(orderId) ?? [];
     try {
       session.orders[orderId] = await readOrder(input, lines, session.orders[orderId]);
     } catch (error) {
-      if (!(error instanceof ProviderError)) throw error;
+      if (!(error instanceof ProviderError) || error instanceof SignInRejectedError) throw error;
       input.report("page", failureKey(error));
       input.logger.warn({ error: error.name }, `Amazon order details stopped: ${error.message}`);
+      captcha = error instanceof CaptchaError;
       break;
     }
   }
-  return new Map(Object.entries(session.orders));
+  return { orders: new Map(Object.entries(session.orders)), captcha };
 }

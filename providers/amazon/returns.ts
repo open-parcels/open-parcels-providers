@@ -44,28 +44,7 @@ export function returnDay(
   );
 }
 
-/**
- * The last day of each order's return window: the earliest among its lines (owner's decision
- * 2026-12-08), so the return reminder comes in time for every item even when they end on different
- * days (15 and 31 January); one order read from several shipments always gets the same day.
- */
-export function orderReturnDays(
-  rules: Rules,
-  tiles: readonly OrderTile[],
-  now: Date,
-  storefront: Storefront,
-): Map<string, string> {
-  const days = new Map<string, string>();
-  for (const tile of tiles) {
-    const text = tile.returnWindowText;
-    const day = text === null ? null : returnDay(rules, text, now, storefront);
-    const known = days.get(tile.orderId);
-    if (day !== null && (known === undefined || day < known)) days.set(tile.orderId, day);
-  }
-  return days;
-}
-
-/** The snapshots with their order's return window, where the orders page names one. */
+/** The snapshots with their order's return window, where its order-details page named one. */
 export function withReturnUntil(
   snapshots: readonly ParcelSnapshot[],
   days: ReadonlyMap<string, string>,

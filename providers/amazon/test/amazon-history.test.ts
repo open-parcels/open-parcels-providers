@@ -63,6 +63,11 @@ interface Options {
     readonly url: URL;
     readonly count: number;
   }) => Response | undefined;
+  /**
+   * Serve the years as the mobile list does: no paging list, the next orders by `startIndex`.
+   * "ignored": the storefront answers every `startIndex` with the year's first page.
+   */
+  readonly mobile?: boolean | "ignored";
   /** Called at every wait; may abort the job. */
   readonly onWait?: (count: number, abort: () => void) => void;
 }
@@ -116,6 +121,17 @@ function listing(years: Years, year: number, index: number): string | undefined 
   return ordersPage(tiles, spec);
 }
 
+/** A year's page as the mobile list serves it: the orders from `startIndex` on, no paging list. */
+function mobileListing(years: Years, year: number, startIndex: number): string {
+  const pages = years[year] ?? [];
+  let seen = 0;
+  for (const tiles of pages) {
+    if (seen === startIndex) return ordersPage(tiles, { paging: false });
+    seen += new Set(tiles.map((tile) => tile.orderId)).size;
+  }
+  return ordersPage([], { paging: false });
+}
+
 function run(options: Options = {}): Run {
   if (action === undefined) throw new Error("Amazon has no import action.");
   const years = options.years ?? DEFAULT_YEARS;
@@ -132,6 +148,12 @@ function run(options: Options = {}): Run {
         if (filter === null) {
           const listed = options.listed ?? YEARS_LISTED;
           return html(ordersPage([], listed.length === 0 ? {} : { years: listed }));
+        }
+        if (options.mobile !== undefined && options.mobile !== false) {
+          const index = Number(url.searchParams.get("startIndex") ?? 0);
+          return html(
+            mobileListing(years, Number(filter[1]), options.mobile === "ignored" ? 0 : index),
+          );
         }
         const page = listing(years, Number(filter[1]), Number(url.searchParams.get("page") ?? 0));
         return page === undefined ? html("", 404) : html(page);
@@ -343,6 +365,73 @@ describe("Amazon import history", () => {
     await expect(signedOut.result).rejects.toBeInstanceOf(SignInRejectedError);
     // The cookies were just minted from the stored sign-in: a sign-in page means it is refused.
     expect(signedOut.pages).toHaveLength(1);
+  });
+
+  it("pages a mobile list without paging links by startIndex, until a page lists no order", async () => {
+    const job = run({ mobile: true });
+    expect(await job.result).toEqual({ status: "done", summary: "4 orders, 1 parcels" });
+    expect(job.pages.filter((page) => page.includes("timeFilter"))).toEqual([
+      plain("/your-orders/orders?timeFilter=year-2026"),
+      plain("/your-orders/orders?timeFilter=year-2026&startIndex=2"),
+      plain("/your-orders/orders?timeFilter=year-2026&startIndex=3"),
+      plain("/your-orders/orders?timeFilter=year-2024"),
+      plain("/your-orders/orders?timeFilter=year-2024&startIndex=1"),
+    ]);
+    expect(orderNumbers(job.batches)).toHaveLength(4);
+  });
+
+  it("ends a mobile year after one page more when the storefront ignores startIndex", async () => {
+    const job = run({ mobile: "ignored" });
+    // The year's second page is out of reach then: its order is missing, nothing loops.
+    expect(await job.result).toEqual({ status: "done", summary: "3 orders, 1 parcels" });
+    expect(job.pages.filter((page) => page.includes("timeFilter"))).toEqual([
+      plain("/your-orders/orders?timeFilter=year-2026"),
+      plain("/your-orders/orders?timeFilter=year-2026&startIndex=2"),
+      plain("/your-orders/orders?timeFilter=year-2024"),
+      plain("/your-orders/orders?timeFilter=year-2024&startIndex=1"),
+    ]);
+    expect(job.reports).toContain("page:history_index_ignored");
+  });
+
+  it("takes an old order as delivered unless a line says it is still open", async () => {
+    const dispatched: TileSpec = {
+      orderId: "000-2222222-0000011",
+      title: "Example lamp",
+      status: "Versandt",
+      placed: "4 January 2025",
+    };
+    const unread: TileSpec = {
+      orderId: "000-2222222-0000012",
+      title: "Example kettle",
+      status: "Made-up status 12",
+      placed: "5 January 2025",
+    };
+    const stuck: TileSpec = {
+      orderId: "000-2222222-0000013",
+      title: "Example chair",
+      status: "Noch nicht versandt",
+      placed: "6 January 2025",
+    };
+    const recent: TileSpec = {
+      ...unread,
+      orderId: "000-2222222-0000014",
+      placed: "1 November 2026",
+    };
+    const job = run({
+      listed: [2026, 2025],
+      years: { 2026: [[recent]], 2025: [[dispatched, unread, stuck]] },
+    });
+    await job.result;
+    const orders = job.batches.flatMap((batch) => batch.orders ?? []);
+    expect(orders.map((order) => [order.order.orderNumber, order.status])).toEqual([
+      // Placed under 90 days ago: an unread status says nothing.
+      ["000-2222222-0000014", null],
+      ["000-2222222-0000011", "delivered"],
+      ["000-2222222-0000012", "delivered"],
+      ["000-2222222-0000013", null],
+    ]);
+    // Unread line statuses are reported without their digits, so the rules can learn them.
+    expect(job.reports).toContain("order_status:Made-up status #");
   });
 
   it("links to the storefront's orders page", () => {

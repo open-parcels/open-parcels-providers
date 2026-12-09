@@ -794,7 +794,7 @@ describe("Amazon unshipped lines", () => {
 });
 
 describe("Amazon returns", () => {
-  it("reads each order's return window and reports lines that are being returned", async () => {
+  it("reports lines that are being returned, and takes no return window from the list", async () => {
     const open: TileSpec = { ...OWN_FLEET, note: "Rückgabe bis 10. Dezember 2026" };
     const closed: TileSpec = {
       ...BY_DPD,
@@ -813,8 +813,9 @@ describe("Amazon returns", () => {
     const h = harness(storefront([open, closed, returned, refunded], PAGES));
     const result = await readAccount(h.context, rules);
     const [own, dpd] = result.snapshots;
-    expect(own?.order).toMatchObject({ returnUntil: "2026-12-10" });
-    expect(dpd?.order).toMatchObject({ returnUntil: "2026-11-03" });
+    // The mobile list names no window; a text under a line is not read as one (owner, 2026-12-08).
+    expect(own?.order?.returnUntil ?? null).toBeNull();
+    expect(dpd?.order?.returnUntil ?? null).toBeNull();
     expect(result.returns).toEqual([
       expect.objectContaining({
         order: { shop: "amazon", orderNumber: returned.orderId },

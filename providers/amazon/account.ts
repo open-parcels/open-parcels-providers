@@ -12,7 +12,7 @@ import {
 import { mintCookies, type AmazonSecret } from "./auth.js";
 import { AMAZON_ID, buildSnapshots, isSkipped, readsAsStatus } from "./build.js";
 import { pastDay, today, type Day } from "./dates.js";
-import { orderReturnDays, tileReturns, withReturnUntil } from "./returns.js";
+import { tileReturns, withReturnUntil } from "./returns.js";
 import { parseOrderList, type OrderHeader, type OrderList } from "./order-list.js";
 import { readOrderDetails, type DetailsInput } from "./order-details.js";
 import { orderReports } from "./orders.js";
@@ -357,7 +357,7 @@ async function collect(
     }
   }
   // After the tracking pages, which matter more: a run stopped early has those.
-  const { returnDays, list } = await withOrderDetails(context, {
+  const { returnDays, list, captcha } = await withOrderDetails(context, {
     rules,
     storefront,
     session,
@@ -368,22 +368,33 @@ async function collect(
   return {
     snapshots: withReturnUntil(snapshots, returnDays),
     returns: tileReturns(rules, tiles),
-    orders: orderReports(rules, storefront, list),
+    orders: orderReports(
+      {
+        rules,
+        storefront,
+        now,
+        report: (kind, key) => {
+          context.reportUnknown(kind, key);
+        },
+      },
+      list,
+    ),
     complete,
+    ...(captcha ? { blocked: "captcha" as const } : {}),
   };
 }
 
 /**
  * The return windows and totals of the listed orders, from the order-details pages read now or
- * remembered. An order whose line also names a window gets the earliest.
+ * remembered: the mobile orders list names neither.
  */
 async function withOrderDetails(
   context: AmazonContext,
   input: Omit<DetailsInput, "tiles" | "report" | "logger"> & { readonly list: OrderList },
-): Promise<{ returnDays: Map<string, string>; list: OrderList }> {
-  const { rules, storefront, now, list } = input;
-  const returnDays = orderReturnDays(rules, list.tiles, now, storefront);
-  const details = await readOrderDetails({
+): Promise<{ returnDays: Map<string, string>; list: OrderList; captcha: boolean }> {
+  const { list } = input;
+  const returnDays = new Map<string, string>();
+  const { orders: details, captcha } = await readOrderDetails({
     ...input,
     tiles: list.tiles,
     report: (kind, value) => {
@@ -392,14 +403,11 @@ async function withOrderDetails(
     logger: context.logger,
   });
   for (const [orderId, known] of details) {
-    const day = returnDays.get(orderId);
-    if (known.returnUntil !== null && (day === undefined || known.returnUntil < day)) {
-      returnDays.set(orderId, known.returnUntil);
-    }
+    if (known.returnUntil !== null) returnDays.set(orderId, known.returnUntil);
   }
   const orders = list.orders.map((order) => ({
     ...order,
     totalText: details.get(order.orderId)?.totalText ?? null,
   }));
-  return { returnDays, list: { ...list, orders } };
+  return { returnDays, list: { ...list, orders }, captcha };
 }

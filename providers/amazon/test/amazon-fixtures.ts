@@ -28,6 +28,8 @@ export interface ListingSpec {
   readonly next?: number;
   /** 0-based `page` of the previous page's link. */
   readonly previous?: number;
+  /** False: no paging list at all, as the list Amazon serves a mobile User-Agent. */
+  readonly paging?: boolean;
 }
 
 /** A paging link as the desktop page writes it: under a language prefix, `page` 0-based. */
@@ -95,7 +97,7 @@ export function ordersPage(tiles: readonly TileSpec[], listing: ListingSpec = {}
     listing.next === undefined
       ? `<li class="a-disabled a-last">Next</li>`
       : `<li class="a-last"><a href="${pagingHref(listing.year, listing.next)}">Next</a></li>`;
-  const paging = `<ul class="a-pagination">${previous}${next}</ul>`;
+  const paging = listing.paging === false ? "" : `<ul class="a-pagination">${previous}${next}</ul>`;
   return `<html><body>${search}<h1>Your Orders</h1>${filter}${cards}${paging}</body></html>`;
 }
 
