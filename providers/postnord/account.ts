@@ -3,10 +3,10 @@ import { z } from "zod";
 import {
   asArray as asList,
   asObject,
+  BoundSession,
   carrierKey,
-  isOAuthRefusal,
   isObject,
-  num,
+  oauthToken,
   parseJsonBody,
   pastedRedirect,
   SignInRejectedError,
@@ -50,26 +50,15 @@ const clientId = (): string => carrierKey(CARRIER_ID, "receiver_app_client_id");
  * a 404, a 5xx or a network error is not, and never asks the user to sign in again.
  */
 async function postToken(http: ProviderHttp, form: Record<string, string>) {
-  const response = await http.request(new URL(`https://${ACCOUNT_HOST}/oauth2/token`), {
-    method: "POST",
-    headers: { accept: "application/json" },
-    body: new URLSearchParams({ client_id: clientId(), ...form }),
+  const tokens = await oauthToken(http, new URL(`https://${ACCOUNT_HOST}/oauth2/token`), {
+    carrier: "PostNord's token endpoint",
+    grant: { client_id: clientId(), ...form },
+    refusedMessage: "PostNord refused the sign-in; sign in again.",
   });
-  if (isOAuthRefusal(response)) {
-    throw new SignInRejectedError("PostNord refused the sign-in; sign in again.");
-  }
-  if (response.status !== 200) {
-    throw new TransientError(`PostNord's token endpoint answered HTTP ${response.status}.`);
-  }
-  const body = asObject(parseJsonBody(response.body));
-  const access = text(body["access_token"]);
-  if (access === null) {
-    throw new UnexpectedResponseError("PostNord's token answer has no access token.");
-  }
   return {
-    access,
-    refresh: text(body["refresh_token"]),
-    lifetimeMs: (num(body["expires_in"]) ?? 900) * 1000,
+    access: tokens.accessToken,
+    refresh: tokens.refreshToken,
+    lifetimeMs: tokens.expiresInMs ?? 900_000,
   };
 }
 
@@ -133,26 +122,24 @@ export function accountSignIn<Config>(): InteractiveSignIn<Config, AccountSecret
   });
 }
 
+/** Bound to the refresh token signed in with: a new sign-in starts from that one. */
 const storedSchema = z.object({
-  base: z.string(),
   refreshToken: z.string().min(1),
   accessToken: z.string().nullable(),
   expiresAt: z.number(),
 });
 type Stored = z.infer<typeof storedSchema>;
-const fingerprint = (value: string): string =>
-  createHash("sha256").update(value).digest("hex").slice(0, 16);
 
 async function readInbox(
   context: ProviderContext<unknown, unknown>,
   secret: AccountSecret,
 ): Promise<Json> {
-  const parsed = storedSchema.safeParse(context.session.load());
-  const base = fingerprint(secret.refreshToken);
-  let stored: Stored =
-    parsed.success && parsed.data.base === base
-      ? parsed.data
-      : { base, refreshToken: secret.refreshToken, accessToken: null, expiresAt: 0 };
+  const session = new BoundSession(context.session, storedSchema, secret.refreshToken);
+  let stored: Stored = session.load() ?? {
+    refreshToken: secret.refreshToken,
+    accessToken: null,
+    expiresAt: 0,
+  };
   const renew = async (): Promise<string> => {
     const tokens = await postToken(context.http, {
       grant_type: "refresh_token",
@@ -164,7 +151,7 @@ async function readInbox(
       accessToken: tokens.access,
       expiresAt: context.clock.now().getTime() + tokens.lifetimeMs,
     };
-    await context.session.save(stored);
+    await session.save(stored);
     return tokens.access;
   };
   const url = new URL(GATEWAY);

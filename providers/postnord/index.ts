@@ -2,7 +2,6 @@ import { z } from "zod";
 import {
   carrierPattern,
   asArray,
-  asTracked,
   carrierKey,
   defineCarrier,
   isObject,
@@ -10,8 +9,8 @@ import {
   SignInRejectedError,
   TransientError,
   UnexpectedResponseError,
-  type ParcelSnapshot,
   type ProviderContext,
+  trackEach,
 } from "../../provider/api.js";
 
 import { ACCOUNT_HOST, accountSignIn, fetchPostnordAccount } from "./account.js";
@@ -29,15 +28,11 @@ const secretSchema = z
 type Config = z.infer<typeof configSchema>;
 type Secret = z.infer<typeof secretSchema>;
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const snapshots: ParcelSnapshot[] = [];
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const report = (status: string): void => {
     context.reportUnknown("status_code", status);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE.test(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, BARCODE, async (barcode) => {
     const url = new URL(API);
     url.search = new URLSearchParams({ id: barcode, locale: "en" }).toString();
     const response = await context.http.request(url, {
@@ -59,16 +54,15 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
     }
     const first: unknown = asArray(envelope["shipments"])[0];
     if (first === undefined) {
-      continue;
+      return null;
     }
     if (!isObject(first)) {
       throw new UnexpectedResponseError("PostNord listed something that is not a shipment.");
     }
     // An item id or SSCC answers with its shipment: filed under the code tracked, the shipment id
-    // kept as the reference, so the tracked code never reads as not found.
-    snapshots.push(asTracked(shipmentSnapshot(first, barcode, report), barcode));
-  }
-  return { snapshots, complete: false };
+    // kept as the reference (trackEach does it), so the tracked code never reads as not found.
+    return shipmentSnapshot(first, barcode, report);
+  });
 }
 
 /** PostNord (Denmark, Sweden, Norway, Finland): the public recipient view and the receiver app account. */
