@@ -4,6 +4,7 @@ import {
   snapshot,
   TransientError,
   UnexpectedResponseError,
+  readObject,
   type ParcelSnapshot,
   type ProviderHttp,
   type SnapshotEvent,
@@ -22,11 +23,7 @@ import {
   type Json,
 } from "./shared.js";
 
-const BARCODE_PATTERN = carrierPattern("oesterreichische_post");
-
-export function isPlausibleBarcode(barcode: string): boolean {
-  return BARCODE_PATTERN.test(barcode);
-}
+export const BARCODE_PATTERN = carrierPattern("oesterreichische_post");
 
 const QUERY = `query ShipmentPublic($id: String!) {
   einzelsendung(sendungsnummer: $id) {
@@ -68,15 +65,7 @@ export async function lookUp(
   if (response.status !== 200 && response.status !== 400) {
     throw new TransientError(`Austrian Post tracking answered HTTP ${response.status}.`);
   }
-  let payload: unknown;
-  try {
-    payload = response.json();
-  } catch {
-    throw new UnexpectedResponseError("Austrian Post tracking did not answer with JSON.");
-  }
-  if (!isObject(payload)) {
-    throw new UnexpectedResponseError("Austrian Post tracking did not answer with an object.");
-  }
+  const payload = readObject(response, "Austrian Post tracking");
   const errors = payload["errors"];
   if (Array.isArray(errors) && errors.length > 0) {
     if (isInvalidCode(errors)) {
