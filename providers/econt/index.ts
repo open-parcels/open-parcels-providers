@@ -4,6 +4,7 @@ import {
   defineCarrier,
   snapshot,
   UnexpectedResponseError,
+  weightKg,
   type FetchResult,
   type ParcelSnapshot,
   type ProviderContext,
@@ -21,6 +22,7 @@ import {
   expectStatus,
   unknownReporter,
   rulesTrackingUrl,
+  trackBatches,
 } from "../../provider/api.js";
 
 const CARRIER_ID = "econt";
@@ -127,33 +129,22 @@ function toSnapshot(raw: Json, barcode: string, report: (key: string) => void): 
     expectedFrom: day?.from ?? null,
     expectedTo: day?.to ?? null,
     url: rulesTrackingUrl(CARRIER_ID, barcode),
-    weightKg: weight !== null && weight > 0 ? weight : null,
+    weightKg: weightKg(weight, "kg"),
     history: history(raw, report),
     raw,
   });
 }
 
-async function track(
+function track(
   context: ProviderContext<unknown, unknown>,
   barcodes: readonly string[],
 ): Promise<FetchResult> {
   const report = unknownReporter(context, "status");
-  const tracked = new Map<string, string>();
-  for (const barcode of barcodes) {
-    const code = barcode.trim();
-    if (PLAUSIBLE.test(code) && !tracked.has(code)) {
-      tracked.set(code, barcode);
-    }
-  }
-  const codes = [...tracked.keys()];
-  const snapshots: ParcelSnapshot[] = [];
-  for (let start = 0; start < codes.length; start += BATCH) {
-    const found = await lookUpBatch(context.http, codes.slice(start, start + BATCH));
-    for (const [code, raw] of found) {
-      snapshots.push(toSnapshot(raw, tracked.get(code) ?? code, report));
-    }
-  }
-  return { snapshots, complete: true };
+  const settings = { plausible: PLAUSIBLE, normalize: (code: string) => code.trim() };
+  return trackBatches(barcodes, settings, BATCH, async (batch) => {
+    const found = await lookUpBatch(context.http, batch);
+    return new Map([...found].map(([code, raw]) => [code, toSnapshot(raw, code, report)]));
+  });
 }
 
 /** Econt (Bulgaria): the public shipment status service, several codes per request. */
