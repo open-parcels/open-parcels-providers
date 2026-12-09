@@ -109,5 +109,6 @@
   "radius": "16px",
   "space": "20px",
   "css": "theme.css",
-  "images": ["tiles.svg"]
+  "images": ["tiles.svg"],
+  "preview": "preview.webp"
 }

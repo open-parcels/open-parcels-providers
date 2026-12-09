@@ -108,5 +108,6 @@
   "font": "\"Bricolage Grotesque\", Outfit, \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
   "radius": "0px",
   "space": "20px",
-  "css": "theme.css"
+  "css": "theme.css",
+  "preview": "preview.webp"
 }

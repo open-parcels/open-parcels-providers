@@ -108,5 +108,6 @@
   "font": "\"Amazon Ember\", Arial, \"Helvetica Neue\", Helvetica, sans-serif",
   "radius": "8px",
   "space": "16px",
-  "css": "theme.css"
+  "css": "theme.css",
+  "preview": "preview.webp"
 }

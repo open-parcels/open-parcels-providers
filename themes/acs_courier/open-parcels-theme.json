@@ -108,5 +108,6 @@
   "font": "Roboto, Inter, \"Helvetica Neue\", \"Segoe UI\", Arial, sans-serif",
   "radius": "4px",
   "space": "20px",
-  "css": "theme.css"
+  "css": "theme.css",
+  "preview": "preview.webp"
 }

@@ -110,5 +110,6 @@
   "space": "20px",
   "css": "theme.css",
   "mono": "\"IBM Plex Mono\", \"SF Mono\", Consolas, \"Liberation Mono\", monospace",
-  "images": ["route.svg"]
+  "images": ["route.svg"],
+  "preview": "preview.webp"
 }

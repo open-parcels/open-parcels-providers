@@ -109,5 +109,6 @@
   "radius": "0px",
   "space": "20px",
   "css": "theme.css",
-  "images": ["tower.svg"]
+  "images": ["tower.svg"],
+  "preview": "preview.webp"
 }

@@ -108,5 +108,6 @@
   "font": "\"Pluto Sans\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
   "radius": "7px",
   "space": "20px",
-  "css": "theme.css"
+  "css": "theme.css",
+  "preview": "preview.webp"
 }

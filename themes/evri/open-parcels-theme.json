@@ -108,5 +108,6 @@
   "font": "Poppins, \"Segoe UI\", Arial, Helvetica, sans-serif",
   "radius": "16px",
   "space": "20px",
-  "css": "theme.css"
+  "css": "theme.css",
+  "preview": "preview.webp"
 }

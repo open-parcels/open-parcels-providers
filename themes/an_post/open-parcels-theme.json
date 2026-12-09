@@ -108,5 +108,6 @@
   "font": "AnPostSans, Poppins, \"Segoe UI\", system-ui, sans-serif",
   "radius": "4px",
   "space": "20px",
-  "css": "theme.css"
+  "css": "theme.css",
+  "preview": "preview.webp"
 }

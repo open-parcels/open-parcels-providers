@@ -109,5 +109,6 @@
   "radius": "10px",
   "space": "20px",
   "css": "theme.css",
-  "images": ["van.svg"]
+  "images": ["van.svg"],
+  "preview": "preview.webp"
 }

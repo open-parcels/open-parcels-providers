@@ -20,6 +20,10 @@ first: the server defines the provider API, the manifest format and the gate.
 - **The repo manifest lists every provider** (`open-parcels-repo.json`: `id`, `kind` (`code` or
   `declarative`), `folder`), and `themes` and `consumers` the same way. A folder not listed, or a
   listed folder missing, fails the server's test.
+- **Every theme ships a preview:** `themes/<id>/preview.webp` (512×320, at most 40 KB), named
+  `preview` in its manifest: the parcels page of the theme studio's fixtures (made-up data, never
+  live data) in the light variant at 1600×1000, scaled down. Make it again whenever the look
+  changes much.
 - **Providers import only the provider API** (`src/provider/api.js` of the server). The server's
   ESLint enforces it. A helper several providers need goes into the API's `kit/`, in the server;
   a helper only one provider uses stays in its folder.

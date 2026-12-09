@@ -108,5 +108,6 @@
   "font": "OnTrac-Regular, \"Helvetica Neue\", \"Segoe UI\", Arial, sans-serif",
   "radius": "40px",
   "space": "20px",
-  "css": "theme.css"
+  "css": "theme.css",
+  "preview": "preview.webp"
 }
