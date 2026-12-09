@@ -3,7 +3,7 @@ import {
   carrierPattern,
   snapshot,
   TransientError,
-  UnexpectedResponseError,
+  readObject,
   type ParcelSnapshot,
   type ProviderHttp,
   type SnapshotEvent,
@@ -20,11 +20,7 @@ import {
 } from "./shared.js";
 
 /** NZ Post codes are letters and digits; anything else is never sent. */
-const BARCODE_PATTERN = carrierPattern("nz_post");
-
-export function isPlausibleBarcode(barcode: string): boolean {
-  return BARCODE_PATTERN.test(barcode);
-}
+export const BARCODE_PATTERN = carrierPattern("nz_post");
 
 /**
  * Looks one code up. Returns null when NZ Post does not know it yet (status_code 2, no results,
@@ -37,15 +33,7 @@ export async function lookUp(http: ProviderHttp, barcode: string): Promise<Json 
   if (response.status !== 200) {
     throw new TransientError(`NZ Post tracking answered HTTP ${response.status}.`);
   }
-  let payload: unknown;
-  try {
-    payload = response.json();
-  } catch {
-    throw new UnexpectedResponseError("NZ Post tracking did not answer with JSON.");
-  }
-  if (!isObject(payload)) {
-    throw new UnexpectedResponseError("NZ Post tracking did not answer with an object.");
-  }
+  const payload = readObject(response, "NZ Post tracking");
   const results = payload["results"];
   if (payload["status_code"] === 2 || !Array.isArray(results)) {
     return null;

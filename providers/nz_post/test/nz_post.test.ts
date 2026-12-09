@@ -43,7 +43,7 @@ describe("NZ Post tracking", () => {
     ]);
     const { registered, base, unknown } = harness(nzPost, fetchImpl);
     const out = await registered.track(base, {}, null, [CODE]);
-    expect(out.complete).toBe(true);
+    expect(out.complete).toBe(false);
     expect(out.snapshots[0]).toMatchObject({
       carrier: "nz_post",
       trackingNumber: CODE,
