@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   own,
+  readJson,
   SignInRejectedError,
   TransientError,
   UnexpectedResponseError,
@@ -79,12 +80,7 @@ const mapAnswerSchema = z.object({
 });
 
 function parseAnswer(response: HttpResponse): z.infer<typeof mapAnswerSchema> {
-  let body: unknown;
-  try {
-    body = response.json();
-  } catch {
-    throw new UnexpectedResponseError("Amazon's courier map answer was not JSON.");
-  }
+  const body = readJson(response, "Amazon's courier map");
   const parsed = mapAnswerSchema.safeParse(body);
   if (!parsed.success) {
     throw new UnexpectedResponseError("Amazon's courier map answer had an unexpected shape.");
