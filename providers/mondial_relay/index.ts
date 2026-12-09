@@ -5,8 +5,9 @@ import {
   InvalidConfigError,
   recipientPostcode,
   SignInRejectedError,
-  type ParcelSnapshot,
+  postcodeSchema,
   type ProviderContext,
+  trackEach,
 } from "../../provider/api.js";
 import {
   ACCOUNT_HOST,
@@ -17,7 +18,12 @@ import {
 } from "./account.js";
 import { CARRIER_ID, TRACKING_HOST } from "./shared.js";
 import { trackingSnapshot, type Reporter } from "./snapshot.js";
-import { isPlausibleBarcode, isPlausiblePostcode, TrackingRun } from "./tracking.js";
+import {
+  BARCODE_PATTERN,
+  isPlausibleBarcode,
+  isPlausiblePostcode,
+  TrackingRun,
+} from "./tracking.js";
 
 /**
  * A tracking connection is one recipient postcode: the lookup needs it next to every code. An account
@@ -25,7 +31,9 @@ import { isPlausibleBarcode, isPlausiblePostcode, TrackingRun } from "./tracking
  */
 const configSchema = z.looseObject({
   /** Renamed from `postcode` (OP-115); migration 0036 moved stored settings over. */
-  postalCode: z.string().trim().min(3).max(10).optional().meta({ title: "Postcode" }),
+  postalCode: postcodeSchema({ pattern: /^[\s\S]{3,10}$/ })
+    .optional()
+    .meta({ title: "Postcode" }),
   market: z.enum(["FR", "BE", "NL", "ES", "PT"]).optional().meta({ title: "Market" }),
 });
 type Config = z.infer<typeof configSchema>;
@@ -57,15 +65,11 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
     },
   };
   const run = await TrackingRun.open(context.http);
-  const snapshots: ParcelSnapshot[] = [];
   // One at a time: the host limiter paces them, and an error stops the run before more go out.
-  for (const barcode of wanted) {
+  return trackEach(wanted, BARCODE_PATTERN, async (barcode) => {
     const expedition = await run.lookUp(barcode, postcode);
-    if (expedition !== null) {
-      snapshots.push(trackingSnapshot(expedition, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return expedition === null ? null : trackingSnapshot(expedition, barcode, report);
+  });
 }
 
 export const mondialRelay = defineCarrier<Config, Secret>({

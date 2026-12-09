@@ -3,11 +3,12 @@ import { z } from "zod";
 import {
   asArray as asList,
   asObject,
+  BoundSession,
   carrierKey,
-  isOAuthRefusal,
   isObject,
   isoTime,
   num,
+  oauthToken,
   parseJsonBody,
   pastedRedirect,
   ruleStatus,
@@ -68,28 +69,15 @@ export function signatureHeaders(now: Date, nonce: string = randomUUID()): Recor
 }
 
 async function postToken(http: ProviderHttp, form: Record<string, string>) {
-  const response = await http.request(new URL(`https://${ACCOUNT_HOST}/oauth2/token`), {
-    method: "POST",
-    headers: { accept: "application/json" },
-    body: new URLSearchParams({ client_id: clientId(), ...form }),
+  const tokens = await oauthToken(http, new URL(`https://${ACCOUNT_HOST}/oauth2/token`), {
+    carrier: "Mondial Relay's token endpoint",
+    grant: { client_id: clientId(), ...form },
+    refusedMessage: "The Mondial Relay sign-in was refused.",
   });
-  const body = asObject(parseJsonBody(response.body));
-  if (isOAuthRefusal(response)) {
-    throw new SignInRejectedError(
-      `The Mondial Relay sign-in was refused (${text(body["error"]) ?? String(response.status)}).`,
-    );
-  }
-  if (response.status !== 200) {
-    throw new TransientError(`Mondial Relay's token endpoint answered HTTP ${response.status}.`);
-  }
-  const access = text(body["access_token"]);
-  if (access === null) {
-    throw new UnexpectedResponseError("Mondial Relay's token answer has no access token.");
-  }
   return {
-    access,
-    refresh: text(body["refresh_token"]),
-    lifetimeMs: (num(body["expires_in"]) ?? 900) * 1000,
+    access: tokens.accessToken,
+    refresh: tokens.refreshToken,
+    lifetimeMs: tokens.expiresInMs ?? 900_000,
   };
 }
 
@@ -154,21 +142,20 @@ export function accountSignIn<Config extends { market?: string | undefined }>():
   });
 }
 
+/** Bound to the refresh token signed in with: a new sign-in starts from that one. */
 const storedSchema = z.object({
-  base: z.string(),
   refreshToken: z.string().min(1),
   accessToken: z.string().nullable(),
   expiresAt: z.number(),
 });
 type Stored = z.infer<typeof storedSchema>;
-const fingerprint = (value: string): string =>
-  createHash("sha256").update(value).digest("hex").slice(0, 16);
 
 /**
  * The signed-in backend. A 401 renews the token once; a 403 with a valid bearer means the
  * signature was refused, which a new sign-in cannot fix, so it stops the run as transient.
  */
 class Backend {
+  readonly #session: BoundSession<Stored>;
   #stored: Stored;
   #renewed = false;
 
@@ -176,12 +163,12 @@ class Backend {
     private readonly context: ProviderContext<unknown, unknown>,
     private readonly secret: AccountSecret,
   ) {
-    const parsed = storedSchema.safeParse(context.session.load());
-    const base = fingerprint(secret.refreshToken);
-    this.#stored =
-      parsed.success && parsed.data.base === base
-        ? parsed.data
-        : { base, refreshToken: secret.refreshToken, accessToken: null, expiresAt: 0 };
+    this.#session = new BoundSession(context.session, storedSchema, secret.refreshToken);
+    this.#stored = this.#session.load() ?? {
+      refreshToken: secret.refreshToken,
+      accessToken: null,
+      expiresAt: 0,
+    };
   }
 
   async #renew(): Promise<string> {
@@ -199,7 +186,7 @@ class Backend {
       accessToken: tokens.access,
       expiresAt: this.context.clock.now().getTime() + tokens.lifetimeMs,
     };
-    await this.context.session.save(this.#stored);
+    await this.#session.save(this.#stored);
     return tokens.access;
   }
 

@@ -99,3 +99,11 @@ describe("Mondial Relay account", () => {
     await expect(world.fetchAccount({}, SECRET)).rejects.toBeInstanceOf(TransientError);
   });
 });
+
+describe("Mondial Relay postcode setting", () => {
+  it("trims the postcode and keeps 3 to 10 characters", () => {
+    expect(mondialRelay.configSchema.parse({ postalCode: " 99999 " }).postalCode).toBe("99999");
+    expect(mondialRelay.configSchema.safeParse({ postalCode: " 99 " }).success).toBe(false);
+    expect(mondialRelay.configSchema.safeParse({ postalCode: "99999999999" }).success).toBe(false);
+  });
+});

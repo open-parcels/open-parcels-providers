@@ -4,6 +4,7 @@ import {
   isObject,
   TransientError,
   UnexpectedResponseError,
+  readObject,
   type HttpResponse,
   type Json,
   type ProviderHttp,
@@ -11,7 +12,7 @@ import {
 import { API_URL, PAGE_URL } from "./shared.js";
 
 /** Shipment numbers are digits; anything else is never sent. */
-const BARCODE_PATTERN = carrierPattern("mondial_relay");
+export const BARCODE_PATTERN = carrierPattern("mondial_relay");
 const POSTCODE_PATTERN = /^[A-Z0-9 -]{3,10}$/i;
 const TOKEN_PATTERN = /id="tracking"[^>]*\btoken="([^"]+:[^"]+)"/;
 
@@ -76,15 +77,7 @@ export class TrackingRun {
     }).toString();
     const response = await this.http.request(url, { jar: this.jar, headers: this.headers });
     checkStatus(response, "tracking lookup");
-    let body: unknown;
-    try {
-      body = response.json();
-    } catch {
-      throw new UnexpectedResponseError("Mondial Relay tracking did not answer with JSON.");
-    }
-    if (!isObject(body)) {
-      throw new UnexpectedResponseError("Mondial Relay tracking did not answer with an object.");
-    }
+    const body = readObject(response, "Mondial Relay tracking");
     const expedition = body["Expedition"];
     if (isObject(expedition)) {
       return expedition;
