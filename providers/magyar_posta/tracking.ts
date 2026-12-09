@@ -2,6 +2,7 @@ import {
   carrierPattern,
   snapshot,
   UnexpectedResponseError,
+  weightKg,
   type ParcelSnapshot,
   type SnapshotEvent,
   expectStatus,
@@ -123,11 +124,11 @@ function office(row: Json): string | null {
 }
 
 /** The newest row that states a weight wins; weights are whole grams. */
-function weightKg(rows: readonly Json[]): number | null {
+function readWeight(rows: readonly Json[]): number | null {
   for (const row of rows) {
     const grams = text(row["suly"]);
     if (grams !== null && /^\d+$/.test(grams)) {
-      return Number(grams) / 1000;
+      return weightKg(Number(grams), "g", { positive: false });
     }
   }
   return null;
@@ -168,7 +169,7 @@ export function trackingSnapshot(
     deliveredAt: delivered && current !== undefined ? rowTime(current.row) : null,
     pickup: status === "at_pickup_point",
     pickupPoint: status === "at_pickup_point" && current !== undefined ? office(current.row) : null,
-    weightKg: weightKg(rows),
+    weightKg: readWeight(rows),
     history,
     raw: { rows: rawRows },
   });
