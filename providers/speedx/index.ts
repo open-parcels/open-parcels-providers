@@ -5,8 +5,9 @@ import {
   defineCarrier,
   TransientError,
   UnexpectedResponseError,
-  type ParcelSnapshot,
+  readJson,
   type ProviderContext,
+  trackEach,
 } from "../../provider/api.js";
 import type { ProviderHttp } from "../../provider/api.js";
 import { flightEvents } from "./flight.js";
@@ -40,12 +41,7 @@ async function currentScan(http: ProviderHttp, code: string): Promise<Json | nul
   if (response.status !== 200) {
     throw new TransientError(`SpeedX answered HTTP ${response.status}.`);
   }
-  let payload: unknown;
-  try {
-    payload = response.json();
-  } catch {
-    throw new UnexpectedResponseError("SpeedX did not answer with JSON.");
-  }
+  const payload = readJson(response, "SpeedX");
   if (!Array.isArray(payload)) {
     throw new UnexpectedResponseError("SpeedX answered without a list.");
   }
@@ -70,21 +66,14 @@ async function lookUp(http: ProviderHttp, code: string): Promise<Json[] | null> 
   return null;
 }
 
-async function track(context: ProviderContext<Config, null>, barcodes: readonly string[]) {
-  const snapshots: ParcelSnapshot[] = [];
+function track(context: ProviderContext<Config, null>, barcodes: readonly string[]) {
   const report = (code: string): void => {
     context.reportUnknown("status_code", code);
   };
-  for (const barcode of barcodes) {
-    if (!CODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, CODE_PATTERN, async (barcode) => {
     const events = await lookUp(context.http, barcode);
-    if (events !== null) {
-      snapshots.push(eventsSnapshot(events, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return events === null ? null : eventsSnapshot(events, barcode, report);
+  });
 }
 
 export const speedx = defineCarrier<Config, null>({
