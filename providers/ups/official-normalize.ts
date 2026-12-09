@@ -5,6 +5,7 @@ import {
   objects,
   snapshot,
   text,
+  weightKg,
   type Json,
   type ParcelSnapshot,
   type ProviderContext,
@@ -50,7 +51,7 @@ function statusType(activity: Json): string | null {
   return text(asObject(activity["status"])["type"]);
 }
 
-function weightKg(pkg: Json): number | null {
+function readWeight(pkg: Json): number | null {
   const weight = asObject(pkg["weight"]);
   const value = num(weight["weight"]);
   const unit = (
@@ -64,7 +65,7 @@ function weightKg(pkg: Json): number | null {
   if (unit === "KGS") {
     return value;
   }
-  return unit === "LBS" ? Math.round(value * 0.45359237 * 1000) / 1000 : null;
+  return unit === "LBS" ? weightKg(value, "lb", { digits: 3 }) : null;
 }
 
 export function normalizeOfficial(
@@ -101,7 +102,7 @@ export function normalizeOfficial(
     deliveredAt: delivered ? (history.findLast((e) => e.status === "delivered")?.at ?? null) : null,
     pickup: status === "at_pickup_point",
     url: publicTrackingUrl(code, locale),
-    weightKg: weightKg(pkg),
+    weightKg: readWeight(pkg),
     history,
     raw: {
       trackingNumber: pkg["trackingNumber"],

@@ -4,6 +4,7 @@ import {
   objects,
   snapshot,
   text,
+  weightKg,
   type Json,
   type ParcelSnapshot,
   type ProviderContext,
@@ -99,7 +100,7 @@ function plannedWindow(raw: Json): { from: string | null; to: string | null } {
   return from === null || to === null ? { from: null, to: null } : { from, to };
 }
 
-function weightKg(raw: Json): number | null {
+function readWeight(raw: Json): number | null {
   const info = asObject(raw["additionalInformation"]);
   const value = Number(text(info["weight"]) ?? "");
   if (!Number.isFinite(value) || value <= 0) {
@@ -109,7 +110,7 @@ function weightKg(raw: Json): number | null {
   if (unit === "KGS") {
     return value;
   }
-  return unit === "LBS" ? Math.round(value * 0.45359237 * 1000) / 1000 : null;
+  return unit === "LBS" ? weightKg(value, "lb", { digits: 3 }) : null;
 }
 
 /**
@@ -159,7 +160,7 @@ export function normalizePublic(
     expectedTo: window.to,
     pickup: status === "at_pickup_point",
     url: publicTrackingUrl(code, locale),
-    weightKg: weightKg(raw),
+    weightKg: readWeight(raw),
     history: events,
     raw: Object.fromEntries(KEPT_FIELDS.filter((k) => k in raw).map((k) => [k, raw[k]])),
   });

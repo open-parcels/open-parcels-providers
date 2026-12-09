@@ -1,8 +1,9 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   asObject,
-  num,
+  bindingOf,
+  oauthToken,
   objects,
   readJson,
   SignInRejectedError,
@@ -35,43 +36,30 @@ export type StoredToken = z.infer<typeof tokenSchema>;
 
 type Deps = Pick<ProviderContext<unknown, unknown>, "http" | "clock">;
 
-const fingerprint = (credentials: Credentials): string =>
-  createHash("sha256").update(credentials.clientId).digest("hex").slice(0, 16);
-
 /** One token request. Only an explicit refusal is a sign-in problem; anything else is transient. */
 async function requestToken(deps: Deps, credentials: Credentials): Promise<StoredToken> {
   const basic = Buffer.from(`${credentials.clientId}:${credentials.clientSecret}`).toString(
     "base64",
   );
-  const response = await deps.http.request(
+  const tokens = await oauthToken(
+    deps.http,
     new URL(`https://${OFFICIAL_HOST}/security/v1/oauth/token`),
     {
-      method: "POST",
-      headers: {
-        accept: "application/json",
-        authorization: `Basic ${basic}`,
-        "user-agent": HONEST_USER_AGENT,
-      },
-      body: new URLSearchParams({ grant_type: "client_credentials" }),
+      carrier: "UPS's token endpoint",
+      grant: { grant_type: "client_credentials" },
+      headers: { authorization: `Basic ${basic}`, "user-agent": HONEST_USER_AGENT },
+      refused: [401, 403],
+      refusedMessage: "UPS refused the developer client id and secret.",
     },
   );
-  if (response.status === 401 || response.status === 403) {
-    throw new SignInRejectedError("UPS refused the developer client id and secret.");
-  }
-  if (response.status !== 200) {
-    throw new TransientError(`UPS's token endpoint answered HTTP ${response.status}.`);
-  }
-  const body = asObject(readJson(response, "UPS's token endpoint"));
-  const accessToken = text(body["access_token"]);
   // `expires_in` is documented as a string of seconds.
-  const expiresIn = num(body["expires_in"]);
-  if (accessToken === null || expiresIn === null) {
+  if (tokens.expiresInMs === null) {
     throw new UnexpectedResponseError("UPS's token response has no token.");
   }
   return {
-    base: fingerprint(credentials),
-    accessToken,
-    expiresAt: deps.clock.now().getTime() + Math.max(0, expiresIn * 1000 - TOKEN_MARGIN_MS),
+    base: bindingOf(credentials.clientId),
+    accessToken: tokens.accessToken,
+    expiresAt: deps.clock.now().getTime() + Math.max(0, tokens.expiresInMs - TOKEN_MARGIN_MS),
   };
 }
 
@@ -88,7 +76,7 @@ export class OfficialSession {
     private readonly credentials: Credentials,
     stored: StoredToken | null,
   ) {
-    this.#token = stored?.base === fingerprint(credentials) ? stored : null;
+    this.#token = stored?.base === bindingOf(credentials.clientId) ? stored : null;
   }
 
   /** The token to persist, if one was issued. */

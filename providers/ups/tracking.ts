@@ -1,8 +1,10 @@
 import {
   asTracked,
+  mergeSnapshots,
   RateLimitedError,
   restoreJar,
   serializeJar,
+  type BackendAnswer,
   type FetchResult,
   type Json,
   type ParcelSnapshot,
@@ -10,7 +12,6 @@ import {
 } from "../../provider/api.js";
 import { charge, exhaust, msUntilToken, spend } from "./budget.js";
 import { BUDGET_REFILL_MS, MIN_CYCLE_GAP_MS, TRACKED_CODE_SOFT_LIMIT } from "./keys.js";
-import { mergeAnswers, type Answer } from "./merge.js";
 import { normalizeOfficial } from "./official-normalize.js";
 import { OfficialSession, type Credentials } from "./official.js";
 import { BotGuardError, lookUpPublic, type Counter } from "./public.js";
@@ -113,7 +114,7 @@ async function askOfficial(
   context: Context,
   codes: readonly string[],
   locale: string,
-  answers: Map<string, Answer[]>,
+  answers: Map<string, BackendAnswer[]>,
 ): Promise<void> {
   for (const code of codes) {
     const pkg = await session.track(code);
@@ -141,7 +142,7 @@ export async function trackCodes(
   const codes = [...new Set(barcodes.map(normalizeCode))].filter((c) => PLAUSIBLE.test(c));
   const state = loadState(context.session.load(), context.clock.now().getTime());
   state.codes = Object.fromEntries(Object.entries(state.codes).filter(([c]) => codes.includes(c)));
-  const answers = new Map(codes.map((code) => [code, [] as Answer[]]));
+  const answers = new Map(codes.map((code) => [code, [] as BackendAnswer[]]));
   const official =
     credentials === null ? null : new OfficialSession(context, credentials, state.token);
   let askedPublic: string | null = null;
@@ -172,7 +173,7 @@ export async function trackCodes(
   }
   const snapshots: ParcelSnapshot[] = [];
   for (const [code, list] of answers) {
-    const merged = mergeAnswers(list);
+    const merged = mergeSnapshots(list, ["expectedFrom", "expectedTo", "weightKg"]);
     if (merged !== null) {
       // Filed under each code as tracked; the normalised spelling sent is only a reference.
       const tracked = new Set(barcodes.filter((barcode) => normalizeCode(barcode) === code));
