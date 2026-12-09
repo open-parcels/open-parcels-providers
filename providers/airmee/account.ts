@@ -1,5 +1,6 @@
-import { createHash } from "node:crypto";
+import { z } from "zod";
 import {
+  BoundSession,
   SignInRejectedError,
   TransientError,
   UnexpectedResponseError,
@@ -125,26 +126,22 @@ export function smsSignIn<Config>(): InteractiveSignIn<Config, AirmeeTokens> {
   };
 }
 
-const fingerprint = (value: string): string =>
-  createHash("sha256").update(value).digest("hex").slice(0, 16);
+const tokensSchema = z.object({
+  accessToken: z.string().trim().min(1),
+  refreshToken: z.string().trim().min(1),
+});
 
 /** The rotating token pair of one account, newest first in the session store. */
 class Session {
   #tokens: AirmeeTokens;
-  readonly #base: string;
+  readonly #stored: BoundSession<AirmeeTokens>;
 
   constructor(
     private readonly deps: Deps,
     signedIn: AirmeeTokens,
   ) {
-    this.#base = fingerprint(signedIn.refreshToken);
-    const saved = asObject(deps.session.load());
-    const access = text(saved["accessToken"]);
-    const refresh = text(saved["refreshToken"]);
-    this.#tokens =
-      saved["base"] === this.#base && access !== null && refresh !== null
-        ? { accessToken: access, refreshToken: refresh }
-        : signedIn;
+    this.#stored = new BoundSession(deps.session, tokensSchema, signedIn.refreshToken);
+    this.#tokens = this.#stored.load() ?? signedIn;
   }
 
   get access(): string {
@@ -166,7 +163,7 @@ class Session {
       throw new TransientError(`Airmee's token refresh answered HTTP ${response.status}.`);
     }
     this.#tokens = tokensOf(readJson(response, "Airmee"));
-    await this.deps.session.save({ base: this.#base, ...this.#tokens });
+    await this.#stored.save(this.#tokens);
   }
 }
 

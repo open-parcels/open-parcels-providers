@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { airmee } from "../../../src/carriers/airmee/index.js";
 import {
+  bindingOf,
   RateLimitedError,
   SignInRejectedError,
   TransientError,
@@ -78,6 +79,20 @@ describe("Airmee account", () => {
     expect(world.calls[0]?.headers.get("authorization")).toBe(madeUp("at", "0"));
     expect(world.calls[2]?.headers.get("authorization")).toBe(madeUp("at", "2"));
     expect(world.stored).toMatchObject({ refreshToken: madeUp("rt", "2") });
+  });
+
+  it("reuses the rotated pair of this sign-in, never one from another sign-in", async () => {
+    const rotated = { accessToken: madeUp("at", "5"), refreshToken: madeUp("rt", "5") };
+    for (const [base, expected] of [
+      [bindingOf(SIGNED_IN.refreshToken), madeUp("at", "5")],
+      [bindingOf(madeUp("rt", "9")), madeUp("at", "0")],
+    ] as const) {
+      const world = new World(airmee, [on(ACTIVE, json([])), on(DONE, json([]))], {
+        session: { base, ...rotated },
+      });
+      await world.fetchAccount({}, SIGNED_IN);
+      expect(world.calls[0]?.headers.get("authorization")).toBe(expected);
+    }
   });
 
   it("asks for a new sign-in only when the refresh is refused", async () => {
