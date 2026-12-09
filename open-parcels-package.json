@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "official",
   "name": "Open Parcels official",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "items": [
     {
       "kind": "provider",
@@ -1593,7 +1593,7 @@
       "folder": "themes/dhl",
       "files": {
         "open-parcels-theme.json": "690e10310eb8479a24c2da286c1b0e37dfa1986da529605c95224d0b883bf53f",
-        "theme.css": "514f9a4adf181991c6a45dda3fb3b1cf07c815546b7b8d8ace31f81d4c6fd2e9",
+        "theme.css": "297b5719b855b8038f77113c5e9bf91d77c267c33b2aae27d5fdf7853b7f5007",
         "van.svg": "1170c7cc558074fe454b0a70a3ab0070828600b16e17cc1854f63b961bf4ef72"
       }
     },
@@ -2045,7 +2045,7 @@
       "files": {
         "banner.svg": "f47680156865e54c0c612da76d62d765e686afdcc3c703c96979481d047f1f4b",
         "open-parcels-theme.json": "1f4ea53b8b479eab50ba2da14b4a4841ce477023556e4e3eb7487c7a0929f6ed",
-        "theme.css": "2132804a213936ee47b6bf7921fd5ff9a722201c2db92c2b944ecf9a2798f5d8"
+        "theme.css": "de0cc728607df01e1c1ee6172f19ed5eeb8bc264f27894dfd5694ca1863fa846"
       }
     },
     {
@@ -2066,7 +2066,7 @@
       "files": {
         "open-parcels-theme.json": "5425f137234c206895009fdd03473744b7e0f622c4ec3e7d10b28d6afc46b010",
         "phone.svg": "69ea9edf359cad7dcae83a3751067d21be35c553bb3533599e935b457bf8e515",
-        "theme.css": "53f02aee649c83792c2227416c31621e454d30cf11581d28abd68bb3499134f2"
+        "theme.css": "8924323496a4cce20d0320ee215ef7cc65b54984bbf315a61671bcc487d0884f"
       }
     },
     {
@@ -2118,7 +2118,7 @@
       "files": {
         "open-parcels-theme.json": "3d88090a6f9a9a752e73c4d567cb36df5690dd600b93e9cddd4eb3d5dd85aeba",
         "plane.svg": "4da416c4d32e47c1026248f7c507efa753e3aebe09437105e2f98fafc9d6bf69",
-        "theme.css": "f00a333862504348635d84cc5f111c8311bcecb43830e79672cf8cb170f23dfd",
+        "theme.css": "7eeeb011640347f41ed49aae585c8fe1e88d261f6c1f1ac8387a63cc1e32df16",
         "van.svg": "0416450fbcb564470093844db813c1e3cab9d7604bb8961f547234a0bef0dc68"
       }
     },
@@ -2149,7 +2149,7 @@
       "files": {
         "mock.svg": "d7fecda8bbbd08cdcb2cf20b0923f9d162585ab7e60cdbfee76eeedb5fa02514",
         "open-parcels-theme.json": "0f1f08bddbeedbd8017e836228602bf1c9aa9e1255b7d5fb1609c4478099416b",
-        "theme.css": "76cd4a9d6364d29f382409e6bca6e7827d0b1b97d26018854040a091ce03382d"
+        "theme.css": "7e81c2fe3a75035d86945d93aa3ac1ee908cd5b9850a7c8874bc80c5eea06bb2"
       }
     },
     {
