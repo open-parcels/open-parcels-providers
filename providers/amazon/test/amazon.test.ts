@@ -261,7 +261,7 @@ describe("Amazon account", () => {
 
     expect(dhl).toMatchObject({
       status: "in_transit",
-      handoff: { carrier: "dhl", trackingNumber: "00340000000000000001" },
+      handoff: { carrier: "dhl_deutsche_post", trackingNumber: "00340000000000000001" },
       expectedFrom: "2026-11-19T23:00:00.000Z",
       live: null,
     });

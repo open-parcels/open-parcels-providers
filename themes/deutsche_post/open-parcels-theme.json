@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "id": "deutsche_post",
+  "id": "carrier_deutsche_post",
   "name": "Deutsche Post",
   "description": "After Deutsche Post's own look, in a light and a dark variant.",
   "variants": {
@@ -109,5 +109,6 @@
   "radius": "8px",
   "space": "18px",
   "css": "theme.css",
-  "images": ["postbox.svg"]
+  "images": ["postbox.svg"],
+  "preview": "preview.webp"
 }

@@ -1,0 +1,20 @@
+{
+  "API key": "Clé API",
+  "Account": "Compte",
+  "Cookies": "Cookies",
+  "DHL API key (optional)": "Clé API DHL (facultative)",
+  "DHL Germany account (sign in in your browser)": "Compte DHL Allemagne (connexion dans votre navigateur)",
+  "DHL Netherlands account": "Compte DHL Pays-Bas",
+  "DHL Netherlands account (email and password)": "Compte DHL Pays-Bas (e-mail et mot de passe)",
+  "Device ID": "ID de l’appareil",
+  "Email": "E-mail",
+  "Language": "Langue",
+  "Mój DHL account": "Compte Mój DHL",
+  "Mój DHL account (Poland, SMS code)": "Compte Mój DHL (Pologne, code SMS)",
+  "Password": "Mot de passe",
+  "Phone number (Poland, 9 digits)": "Numéro de téléphone (Pologne, 9 chiffres)",
+  "Refresh token": "Jeton d’actualisation",
+  "Regional DHL networks to ask as well. PL: Mój DHL's public lookup asks every client to compute a proof of work first (up to 2,000,000 SHA-256 hashes, at most 4 seconds of CPU per lookup), which open-parcels does; it never answers a challenge meant for a person. With a DHL API key (optional sign-in) Polish parcels come from DHL's official API instead, without the proof of work.": "Réseaux DHL régionaux à interroger en plus. PL : la recherche publique de Mój DHL demande à chaque client de calculer d’abord une preuve de travail (jusqu’à 2 000 000 de hachages SHA-256, au plus 4 secondes de processeur par recherche), ce que open-parcels fait ; il ne répond jamais à un défi destiné à une personne. Avec une clé API DHL (connexion facultative), les colis polonais proviennent de l’API officielle de DHL, sans preuve de travail.",
+  "Regions": "Régions",
+  "The email and password of your my.dhlecommerce.nl account.": "L’e-mail et le mot de passe de votre compte my.dhlecommerce.nl."
+}

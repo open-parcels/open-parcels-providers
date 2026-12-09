@@ -1769,7 +1769,7 @@ var AMAZON_EMAIL_RULES = [
           {
             ruleId: "parcel-amazon",
             kind: "parcel",
-            carrier: "dhl",
+            carrier: "dhl_deutsche_post",
             trackingNumbers: ["00340434123456789012"],
             orderNumbers: ["302-1234567-1234567"],
             status: "in_transit",

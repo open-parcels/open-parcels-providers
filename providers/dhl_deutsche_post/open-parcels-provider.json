@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "dhl_deutsche_post",
+  "name": "DHL & Deutsche Post",
+  "logo_url": "https://www.dhl.com/content/dam/dhl/global/core/images/logos/dhl-logo.svg",
+  "countries": ["*"],
+  "aliases": ["DHL", "Deutsche Post", "Einschreiben", "Warenpost International"],
+  "provides": {
+    "connections": ["account", "tracking"],
+    "live": false,
+    "fallback": false
+  },
+  "permissions": {
+    "network": [
+      {
+        "host": ".dhl.com",
+        "reason": "Tracking and account data."
+      },
+      {
+        "host": ".dhl.de",
+        "reason": "Sign-in and parcel data."
+      },
+      {
+        "host": ".deutschepost.de",
+        "reason": "Letter tracking data."
+      },
+      {
+        "host": ".dhl.es",
+        "reason": "Tracking and account data."
+      },
+      {
+        "host": ".dhlecommerce.nl",
+        "reason": "Tracking and account data."
+      },
+      {
+        "host": ".dhlparcel.nl",
+        "reason": "Tracking and account data."
+      },
+      {
+        "host": ".mojdhl.pl",
+        "reason": "Tracking and account data."
+      }
+    ],
+    "image_hosts": [],
+    "secrets": ["api_key", "token"],
+    "session": true,
+    "user_agent": false
+  },
+  "email": {
+    "from_domains": [".dhl.com", ".dhl.de", ".deutschepost.de"]
+  },
+  "themes": ["carrier_dhl", "carrier_deutsche_post"]
+}
