@@ -1,12 +1,12 @@
 import type { ProviderHttp } from "../../provider/api.js";
 import {
-  isOAuthRefusal,
+  oauthToken,
   SignInRejectedError,
   UnexpectedResponseError,
   type ProviderLogger,
   type SessionStore,
 } from "../../provider/api.js";
-import { expectStatus, isObject, readJson, text, type Json } from "../../provider/api.js";
+import { asObject, expectStatus, isObject, readJson, text, type Json } from "../../provider/api.js";
 
 export const API_HOST = "apis.usps.com";
 
@@ -55,32 +55,25 @@ export class UspsClient {
     if (!force && cached !== null && this.now() < cached.expiresAt) {
       return cached.accessToken;
     }
-    const response = await this.http.request(new URL(`https://${API_HOST}/oauth2/v3/token`), {
-      method: "POST",
-      headers: { accept: "application/json", "content-type": "application/json" },
-      body: JSON.stringify({
+    const tokens = await oauthToken(this.http, new URL(`https://${API_HOST}/oauth2/v3/token`), {
+      carrier: "USPS",
+      grant: {
         client_id: this.credentials.consumerKey,
         client_secret: this.credentials.consumerSecret,
         grant_type: "client_credentials",
-      }),
+      },
+      json: true,
+      refusedMessage: "USPS refused the consumer key.",
     });
-    if (isOAuthRefusal(response)) {
-      throw new SignInRejectedError(`USPS refused the consumer key (HTTP ${response.status}).`);
-    }
-    expectStatus(response, "USPS", 200);
-    const payload = readJson(response, "USPS");
-    const accessToken = isObject(payload) ? text(payload["access_token"]) : null;
-    if (!isObject(payload) || accessToken === null) {
-      throw new UnexpectedResponseError("USPS answered the token request without a token.");
-    }
-    const scope = text(payload["scope"]);
+    const { accessToken } = tokens;
+    const scope = text(asObject(tokens.body)["scope"]);
     if (scope !== null && !scope.toLowerCase().split(/\s+/).includes("tracking")) {
       throw new SignInRejectedError(
         "This USPS consumer key does not have the Tracking API enabled.",
       );
     }
-    const lifetime = typeof payload["expires_in"] === "number" ? payload["expires_in"] : 0;
-    const token: Token = { accessToken, expiresAt: this.now() + Math.max(0, lifetime - 60) * 1000 };
+    const lifetime = tokens.expiresInMs ?? 0;
+    const token: Token = { accessToken, expiresAt: this.now() + Math.max(0, lifetime - 60_000) };
     this.#token = token;
     await this.session.save(token);
     this.logger.debug({}, "USPS issued a new access token.");

@@ -1,12 +1,13 @@
-import { createHash } from "node:crypto";
+import { z } from "zod";
 import {
+  BoundSession,
   SignInRejectedError,
   TransientError,
   UnexpectedResponseError,
   asObject,
   isObject,
-  isOAuthRefusal,
   isoTime,
+  oauthToken,
   objects,
   parseJsonBody,
   rulesStatus,
@@ -47,51 +48,39 @@ function mapCategory(value: string | null): Status | null {
   return mapped === "unknown" ? null : mapped;
 }
 
-const fingerprint = (value: string): string =>
-  createHash("sha256").update(value).digest("hex").slice(0, 16);
+const chainSchema = z.object({ refresh: z.string() });
 
 /** The rotating refresh-token chain. Each renewal is saved before its access token is used. */
 class Chain {
   #refresh: string;
-  readonly #base: string;
+  readonly #session: BoundSession<z.infer<typeof chainSchema>>;
 
   constructor(
     private readonly deps: Deps,
     signedIn: string,
   ) {
-    this.#base = fingerprint(signedIn);
-    const saved = asObject(deps.session.load());
-    const refresh = text(saved["refresh"]);
-    this.#refresh = saved["base"] === this.#base && refresh !== null ? refresh : signedIn;
+    this.#session = new BoundSession(deps.session, chainSchema, signedIn);
+    this.#refresh = this.#session.load()?.refresh ?? signedIn;
   }
 
-  /** A fresh access token. Only HTTP 400 (a dead chain) means "sign in again". */
+  /** A fresh access token. Only an OAuth refusal (a dead chain) means "sign in again". */
   async access(): Promise<string> {
-    const response = await this.deps.http.request(new URL(`${INFORMED.am}/oauth2/access_token`), {
-      method: "POST",
-      headers: { accept: "application/json" },
-      body: new URLSearchParams({
+    const tokens = await oauthToken(this.deps.http, new URL(`${INFORMED.am}/oauth2/access_token`), {
+      carrier: "USPS's token renewal",
+      grant: {
         grant_type: "refresh_token",
         client_id: INFORMED.clientId,
         refresh_token: this.#refresh,
         redirect_uri: INFORMED.redirectUri,
-      }),
+      },
+      refusedMessage: "USPS's sign-in chain expired. Sign in again.",
     });
-    if (isOAuthRefusal(response)) {
-      throw new SignInRejectedError("USPS's sign-in chain expired. Sign in again.");
-    }
-    if (response.status !== 200) {
-      throw new TransientError(`USPS's token renewal answered HTTP ${response.status}.`);
-    }
-    const body = asObject(parseJsonBody(response.body));
-    const access = text(body["access_token"]);
-    const refresh = text(body["refresh_token"]);
-    if (access === null || refresh === null) {
+    if (tokens.refreshToken === null) {
       throw new UnexpectedResponseError("USPS renewed the sign-in without tokens.");
     }
-    this.#refresh = refresh;
-    await this.deps.session.save({ base: this.#base, refresh });
-    return access;
+    this.#refresh = tokens.refreshToken;
+    await this.#session.save({ refresh: tokens.refreshToken });
+    return tokens.accessToken;
   }
 }
 

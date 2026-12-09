@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  asTracked,
   carrierPattern,
   ruleStatus,
   defineCarrier,
@@ -9,6 +8,7 @@ import {
   snapshot,
   type ParcelSnapshot,
   type ProviderContext,
+  trackEach,
   type SnapshotEvent,
 } from "../../provider/api.js";
 import { isoTime, objects, rulesTrackingUrl, text, type Json } from "../../provider/api.js";
@@ -114,21 +114,15 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
     () => context.clock.now().getTime(),
     context.logger,
   );
-  const snapshots: ParcelSnapshot[] = [];
   const report = (value: string): void => {
     context.reportUnknown("status_category", value);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  // An async function, so a missing setting above rejects rather than throws.
+  return await trackEach(barcodes, BARCODE_PATTERN, async (barcode) => {
     const raw = await client.parcel(barcode);
-    if (raw !== null) {
-      // USPS echoes its own spelling of the number; the tracked code stays the key.
-      snapshots.push(asTracked(uspsSnapshot(raw, barcode, report), barcode));
-    }
-  }
-  return { snapshots, complete: true };
+    // USPS echoes its own spelling of the number; the tracked code stays the key (trackEach).
+    return raw === null ? null : uspsSnapshot(raw, barcode, report);
+  });
 }
 
 export const usps = defineCarrier<Config, Secret>({

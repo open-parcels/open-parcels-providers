@@ -75,7 +75,7 @@ describe("USPS tracking", () => {
   it("treats a 404 as not found", async () => {
     const { fetchImpl } = network({ [TOKEN]: [token(1)], [DETAIL]: [json({}, 404)] });
     const { base } = fakeContext(usps, fetchImpl);
-    expect(await plugin.track(base, {}, keys, [CODE])).toEqual({ snapshots: [], complete: true });
+    expect(await plugin.track(base, {}, keys, [CODE])).toEqual({ snapshots: [], complete: false });
   });
 
   it("reports an unknown status category", async () => {
