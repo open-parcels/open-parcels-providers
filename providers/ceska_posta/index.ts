@@ -15,12 +15,14 @@ import {
   text,
   UnexpectedResponseError,
   unknownReporter,
+  weightKg,
   type Json,
   type ParcelSnapshot,
   type ProviderContext,
   type ProviderHttp,
   type ProviderLogger,
   rulesTrackingUrl,
+  trackBatches,
 } from "../../provider/api.js";
 import {
   buildHistory,
@@ -145,7 +147,7 @@ function toSnapshot(
     pickupPoint: joinParts(text(place["name"]), text(place["address"])),
     url: rulesTrackingUrl(CARRIER_ID, code),
     sender: sender === "-" ? null : sender,
-    weightKg: weight === null || weight <= 0 ? null : weight,
+    weightKg: weightKg(weight, "kg"),
     history,
     raw: { backbone, enrichment },
   });
@@ -156,24 +158,22 @@ type Config = z.infer<typeof configSchema>;
 const secretSchema = z.null();
 type Secret = z.infer<typeof secretSchema>;
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const report = unknownReporter(context, "status_code", { once: false });
   // A code listed twice is asked for once.
-  const codes = [...new Set(barcodes)].filter((code) => PLAUSIBLE.test(code));
-  const snapshots: ParcelSnapshot[] = [];
-  for (let start = 0; start < codes.length; start += BATCH_SIZE) {
-    const batch = codes.slice(start, start + BATCH_SIZE);
+  return trackBatches(barcodes, PLAUSIBLE, BATCH_SIZE, async (batch) => {
     const found = await readHistory(context.http, batch);
+    const snapshots = new Map<string, ParcelSnapshot>();
     for (const code of batch) {
       const backbone = found.get(code) ?? null;
       if (backbone === null || isNotFound(backbone)) {
         continue;
       }
       const enrichment = await readPackage(context.http, context.logger, code);
-      snapshots.push(toSnapshot(code, backbone, enrichment, report));
+      snapshots.set(code, toSnapshot(code, backbone, enrichment, report));
     }
-  }
-  return { snapshots, complete: true };
+    return snapshots;
+  });
 }
 
 export const ceskaPosta = defineCarrier<Config, Secret>({
