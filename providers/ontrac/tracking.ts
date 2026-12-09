@@ -1,8 +1,11 @@
 import {
   carrierPattern,
+  readJson,
+  readObject,
   snapshot,
   TransientError,
   UnexpectedResponseError,
+  weightKg,
   type ParcelSnapshot,
   type ProviderHttp,
   type SnapshotEvent,
@@ -22,26 +25,13 @@ import {
 } from "./shared.js";
 
 /** OnTrac numbers are letters and digits; anything else is never sent. */
-const BARCODE_PATTERN = carrierPattern("ontrac");
-const LB_IN_KG = 0.45359237;
+export const BARCODE_PATTERN = carrierPattern("ontrac");
 const PERSONAL_KEYS = new Set([
   "Consignee",
   "SignatureImageString",
   "SignatureImageFormat",
   "PodText",
 ]);
-
-export function isPlausibleBarcode(barcode: string): boolean {
-  return BARCODE_PATTERN.test(barcode);
-}
-
-function parseJson(body: string): unknown {
-  try {
-    return JSON.parse(body) as unknown;
-  } catch {
-    throw new UnexpectedResponseError("OnTrac tracking did not answer with JSON.");
-  }
-}
 
 /**
  * Looks one code up. Returns null for the structured "Not Found" 404 or an empty package list;
@@ -53,7 +43,7 @@ export async function lookUp(http: ProviderHttp, barcode: string): Promise<Json 
   );
   const response = await http.request(url, { headers: { accept: "application/json" } });
   if (response.status === 404) {
-    const problem = asObject(parseJson(response.body));
+    const problem = asObject(readJson(response, "OnTrac tracking"));
     if (problem["Title"] === "Not Found" || problem["Status"] === 404) {
       return null;
     }
@@ -62,10 +52,7 @@ export async function lookUp(http: ProviderHttp, barcode: string): Promise<Json 
   if (response.status !== 200) {
     throw new TransientError(`OnTrac tracking answered HTTP ${response.status}.`);
   }
-  const payload = parseJson(response.body);
-  if (!isObject(payload)) {
-    throw new UnexpectedResponseError("OnTrac tracking did not answer with an object.");
-  }
+  const payload = readObject(response, "OnTrac tracking");
   const packages = payload["Packages"];
   if (!Array.isArray(packages) || packages.length === 0) {
     return null;
@@ -96,16 +83,16 @@ function readEvents(raw: Json, report: (code: string) => void): SnapshotEvent[] 
   return events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 
-function weightKg(raw: Json): number | null {
+function readWeight(raw: Json): number | null {
   const weight = num(raw["Weight"]);
   if (weight === null) {
     return null;
   }
   const unit = text(raw["WeightUnits"]);
   if (unit === "lbs") {
-    return Math.round(weight * LB_IN_KG * 100) / 100;
+    return weightKg(weight, "lb", { digits: 2, positive: false });
   }
-  return unit === "kg" ? Math.round(weight * 100) / 100 : null;
+  return unit === "kg" ? weightKg(weight, "kg", { digits: 2, positive: false }) : null;
 }
 
 /** Turns one package into a snapshot; `report` receives unmapped event codes once each. */
@@ -135,7 +122,7 @@ export function trackingSnapshot(
     deliveredAt: delivered ? isoTime(raw["UtcDeliveryDateTime"]) : null,
     expectedTo: delivered ? null : isoTime(raw["UtcExpectedDeliveryDateTime"]),
     url: publicUrl(barcode),
-    weightKg: weightKg(raw),
+    weightKg: readWeight(raw),
     history,
     raw: withoutPersonalData(raw),
   });
