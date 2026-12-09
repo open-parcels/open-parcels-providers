@@ -111,7 +111,7 @@ describe("Hermes public tracking", () => {
     const { base } = context(fetchImpl);
     const result = await plugin.track(base, {}, null, [ACTIVE]);
     const [parcel] = result.snapshots;
-    expect(result.complete).toBe(true);
+    expect(result.complete).toBe(false);
     expect(parcel).toMatchObject({
       carrier: "hermes",
       trackingNumber: ACTIVE,

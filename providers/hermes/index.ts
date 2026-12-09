@@ -7,12 +7,13 @@ import {
   type ParcelSnapshot,
   type ProviderContext,
   type ProviderLogger,
+  trackEach,
 } from "../../provider/api.js";
 import { accountSnapshot } from "./account-parcels.js";
 import { HermesAccount, readInbox } from "./account.js";
 import { HERMES_EMAIL_RULES } from "./email-rules.js";
 import { ACCOUNT_HOST, CARRIER_ID, TRACKING_HOST } from "./shared.js";
-import { isPlausibleBarcode, lookUp, readForecast, trackingSnapshot } from "./tracking.js";
+import { BARCODE_PATTERN, isPlausibleBarcode, lookUp, readForecast, trackingSnapshot } from "./tracking.js";
 
 /** Public lookups run at most this many at a time while an account run adds forecasts. */
 const FORECAST_CONCURRENCY = 2;
@@ -93,22 +94,15 @@ async function fetchAccount(context: ProviderContext<Config, Secret>) {
   return { snapshots: withForecast, complete: true };
 }
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const snapshots: ParcelSnapshot[] = [];
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const report = (code: string): void => {
     context.reportUnknown("status_code", code);
   };
   // One at a time: the host limiter paces them, and an error stops the run before more go out.
-  for (const barcode of barcodes) {
-    if (!isPlausibleBarcode(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, BARCODE_PATTERN, async (barcode) => {
     const raw = await lookUp(context.http, barcode);
-    if (raw !== null) {
-      snapshots.push(trackingSnapshot(raw, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : trackingSnapshot(raw, barcode, report);
+  });
 }
 
 export const hermes = defineCarrier<Config, Secret>({

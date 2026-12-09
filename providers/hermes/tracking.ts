@@ -18,7 +18,7 @@ import {
 import { CARRIER_ID, isoTime, mapCode, publicUrl, text, TRACKING_HOST } from "./shared.js";
 
 /** Hermes parcel numbers are digits (sometimes letters for international ones); anything else is never sent. */
-const BARCODE_PATTERN = carrierPattern("hermes");
+export const BARCODE_PATTERN = carrierPattern("hermes");
 
 export function isPlausibleBarcode(barcode: string): boolean {
   return BARCODE_PATTERN.test(barcode);
