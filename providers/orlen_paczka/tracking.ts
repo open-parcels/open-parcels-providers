@@ -21,15 +21,11 @@ import {
   type Json,
 } from "./shared.js";
 
-const BARCODE_PATTERN = carrierPattern("orlen_paczka");
+export const BARCODE_PATTERN = carrierPattern("orlen_paczka");
 const PREFIX = "callback(";
 const SUFFIX = ");";
 /** Errors that do not mean "no such parcel": the code is kept, its status unknown. */
 const KEPT_ERRORS = new Set([1003, 1004]);
-
-export function isPlausibleBarcode(barcode: string): boolean {
-  return BARCODE_PATTERN.test(barcode);
-}
 
 export type LookUpResult = { readonly raw: Json } | { readonly untrackable: string } | null;
 
