@@ -3,6 +3,7 @@ import {
   snapshot,
   TransientError,
   UnexpectedResponseError,
+  readObject,
   type ParcelSnapshot,
   type ProviderHttp,
   type SnapshotEvent,
@@ -19,11 +20,7 @@ import {
   type Json,
 } from "./shared.js";
 
-const BARCODE_PATTERN = carrierPattern("packeta");
-
-export function isPlausibleBarcode(barcode: string): boolean {
-  return BARCODE_PATTERN.test(barcode);
-}
+export const BARCODE_PATTERN = carrierPattern("packeta");
 
 /** The error values that mean "no such parcel"; any other error is a failure, not a missing code. */
 const NOT_FOUND_ERRORS = new Set(["notfound", "packetnotfound", "not found"]);
@@ -43,20 +40,12 @@ export async function lookUp(http: ProviderHttp, barcode: string): Promise<Json 
   if (response.status !== 200) {
     throw new TransientError(`Packeta tracking answered HTTP ${response.status}.`);
   }
-  let payload: unknown;
-  try {
-    payload = response.json();
-  } catch {
-    throw new UnexpectedResponseError("Packeta tracking did not answer with JSON.");
-  }
-  if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
-    throw new UnexpectedResponseError("Packeta tracking did not answer with an object.");
-  }
-  const item: unknown = (payload as Json)["item"];
+  const payload = readObject(response, "Packeta tracking");
+  const item: unknown = payload["item"];
   if (typeof item === "object" && item !== null && !Array.isArray(item)) {
     return item as Json;
   }
-  const error: unknown = (payload as Json)["error"];
+  const error: unknown = payload["error"];
   if (typeof error === "string" && NOT_FOUND_ERRORS.has(error.toLowerCase())) {
     return null;
   }
