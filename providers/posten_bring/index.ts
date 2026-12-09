@@ -1,8 +1,9 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import {
   asArray as asList,
   asObject,
+  BoundSession,
   carrierKey,
   defineCarrier,
   epoch,
@@ -141,16 +142,13 @@ const signIn = pastedRedirect<Config, Secret>({
   },
 });
 
+/** Bound to the refresh token signed in with: a new sign-in starts from that one. */
 const storedSchema = z.object({
-  base: z.string(),
   refreshToken: z.string().min(1),
   accessToken: z.string().nullable(),
   expiresAt: z.number(),
 });
 type Stored = z.infer<typeof storedSchema>;
-
-const fingerprint = (value: string): string =>
-  createHash("sha256").update(value).digest("hex").slice(0, 16);
 
 /**
  * The bearer session. Refresh tokens rotate on every use, so the newest is saved before the
@@ -158,16 +156,17 @@ const fingerprint = (value: string): string =>
  * inbox's problem, not the sign-in's.
  */
 class Session {
+  readonly #session: BoundSession<Stored>;
   #stored: Stored;
 
   constructor(private readonly context: ProviderContext<Config, Secret>) {
     const signedInWith = context.secret.refreshToken;
-    const parsed = storedSchema.safeParse(context.session.load());
-    const base = fingerprint(signedInWith);
-    this.#stored =
-      parsed.success && parsed.data.base === base
-        ? parsed.data
-        : { base, refreshToken: signedInWith, accessToken: null, expiresAt: 0 };
+    this.#session = new BoundSession(context.session, storedSchema, signedInWith);
+    this.#stored = this.#session.load() ?? {
+      refreshToken: signedInWith,
+      accessToken: null,
+      expiresAt: 0,
+    };
   }
 
   async #renew(): Promise<string> {
@@ -181,7 +180,7 @@ class Session {
       accessToken: tokens.access,
       expiresAt: this.context.clock.now().getTime() + tokens.lifetimeMs,
     };
-    await this.context.session.save(this.#stored);
+    await this.#session.save(this.#stored);
     return tokens.access;
   }
 
