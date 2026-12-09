@@ -3,8 +3,7 @@ import { z } from "zod";
 import {
   asObject,
   carrierKey,
-  isOAuthRefusal,
-  num,
+  oauthToken,
   parseJsonBody,
   SignInRejectedError,
   TransientError,
@@ -37,32 +36,18 @@ const clientId = (): string => carrierKey(CARRIER_ID, "client_id");
  * the stored password is dead, which happens when the user signs in to the app again.
  */
 async function passwordGrant(http: ProviderHttp, secret: Secret) {
-  const response = await http.request(new URL(TOKEN_URL), {
-    method: "POST",
-    headers: { accept: "application/json" },
-    body: new URLSearchParams({
+  const tokens = await oauthToken(http, new URL(TOKEN_URL), {
+    carrier: "PPL's token endpoint",
+    grant: {
       client_id: clientId(),
       scope: `openid ${clientId()} offline_access`,
       grant_type: "password",
       username: secret.email,
       password: secret.password,
-    }),
+    },
+    refusedMessage: "PPL refused the stored sign-in; signing in to the mojePPL app replaces it.",
   });
-  const body = asObject(parseJsonBody(response.body));
-  if (isOAuthRefusal(response)) {
-    throw new SignInRejectedError(
-      "PPL refused the stored sign-in; signing in to the mojePPL app replaces it.",
-    );
-  }
-  if (response.status !== 200) {
-    throw new TransientError(`PPL's token endpoint answered HTTP ${response.status}.`);
-  }
-  const access = text(body["access_token"]);
-  if (access === null) {
-    // B2C answers some of its own outages with an HTML page and HTTP 200.
-    throw new UnexpectedResponseError("PPL's token endpoint answered without a token.");
-  }
-  return { access, lifetimeMs: (num(body["expires_in"]) ?? 3600) * 1000 };
+  return { access: tokens.accessToken, lifetimeMs: tokens.expiresInMs ?? 3_600_000 };
 }
 
 const flowState = z.object({
