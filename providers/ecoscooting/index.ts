@@ -5,6 +5,7 @@ import {
   defineCarrier,
   snapshot,
   UnexpectedResponseError,
+  weightKg,
   type ParcelSnapshot,
   type ProviderContext,
   type SnapshotEvent,
@@ -106,11 +107,11 @@ function pickupPoint(raw: Json): string | null {
   return parts.length === 0 ? null : parts.join(", ");
 }
 
-function weightKg(raw: Json): number | null {
+function readWeight(raw: Json): number | null {
   const weight = asObject(asObject(raw["packageParam"])["dimWeight"]);
   const grams = num(weight["weight"]);
   return grams !== null && text(weight["weightUnit"])?.toLowerCase() === "g"
-    ? Math.round(grams) / 1000
+    ? weightKg(Math.round(grams), "g", { positive: false })
     : null;
 }
 
@@ -140,7 +141,7 @@ function toSnapshot(raw: Json, barcode: string, report: (key: string) => void): 
     pickup: status === "at_pickup_point",
     pickupPoint: pickupPoint(raw),
     url: rulesTrackingUrl(CARRIER_ID, barcode),
-    weightKg: weightKg(raw),
+    weightKg: readWeight(raw),
     history: history(events),
     raw,
   });
