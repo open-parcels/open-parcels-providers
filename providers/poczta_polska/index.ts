@@ -19,6 +19,7 @@ import {
   type ProviderHttp,
   type SnapshotEvent,
   echoRef,
+  trackEach,
 } from "../../provider/api.js";
 import { codeStatus } from "./status.js";
 
@@ -161,22 +162,15 @@ async function lookUp(
   return found(payload);
 }
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const holder: KeyHolder = { key: null };
-  const snapshots: ParcelSnapshot[] = [];
   const report = (code: string): void => {
     context.reportUnknown("status_code", code);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE.test(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, BARCODE, async (barcode) => {
     const raw = await lookUp(context.http, holder, barcode);
-    if (raw !== null) {
-      snapshots.push(toSnapshot(raw, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : toSnapshot(raw, barcode, report);
+  });
 }
 
 /** Poczta Polska: the public tracking behind the e-monitoring portal. */
