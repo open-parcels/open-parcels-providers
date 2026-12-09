@@ -52,7 +52,9 @@ function currentCode(product, events, raw) {
     return text(asObject(raw["currentState"])["code"]) ?? text(newest["group"]);
   }
   const codes = events.map((e) => text(e["code"]));
-  return codes.includes("RE1") && !codes.includes("DI1") ? "RE1" : text(newest["code"]);
+  const statuses = codes.map((code) => mapCode(product, code));
+  const returned = codes.find((_, index) => statuses[index] === "returning");
+  return returned !== void 0 && !statuses.includes("delivered") ? returned : text(newest["code"]);
 }
 function toSnapshot(raw, barcode, report) {
   const product = (text(raw["product"]) ?? "").toLowerCase();

@@ -95,6 +95,19 @@ describe("Dynalogic tracking", () => {
     expect(unknown).toEqual(["status:scenario:XX_NEW", "status:result:999"]);
   });
 
+  it("reads a return order from the shared table and reports a step it does not know", async () => {
+    const { fetchImpl } = fakeNetwork([
+      routeTable(
+        { [ROUTE]: [json(order("RS_DEF", 2, 0), 200), json(order("DEL_DEF", 7, 0), 200)] },
+        "host",
+      ),
+    ]);
+    const { base, unknown } = fakeContext(dynalogic, fetchImpl);
+    expect((await plugin.track(base, CONFIG, null, [CODE])).snapshots[0]?.status).toBe("returning");
+    expect((await plugin.track(base, CONFIG, null, [CODE])).snapshots[0]?.status).toBeNull();
+    expect(unknown).toEqual(["status:step:7"]);
+  });
+
   it("refuses a source without a valid postcode", async () => {
     const { fetchImpl } = fakeNetwork([routeTable({}, "host")]);
     const { base } = fakeContext(dynalogic, fetchImpl);

@@ -22,6 +22,8 @@ import {
   objects,
   readObject,
   recipientPostcode,
+  ruleFieldsStatus,
+  rulesStatus,
   snapshot,
   text,
   trackEach,
@@ -36,34 +38,26 @@ var configSchema = z.object({
   /** Orders are looked up by order number and the recipient's postcode, e.g. `1234AB`. */
   postalCode: POSTCODE.optional().meta({ title: "Postcode" })
 });
-var SCENARIOS = new Set(
-  ["DEL", "PU", "SW", "RS", "DP", "COR"].flatMap((job) => [`${job}_DEF`, `${job}_FAIL`])
-);
-SCENARIOS.add("DEL_NB");
-var FIRST_STEP = 1;
-var LAST_STEP = 4;
-var COMPLETE = 0;
-var KNOWN_RESULTS = /* @__PURE__ */ new Set([0, 1, 3, 9, 11, 14, 22, 25, 27, 32, 52, 73, 76, 78, 79, 86]);
 var ACTIVITY_TEXT_KEYS = ["Description", "ActivityDescription", "Text", "Name", "Status"];
 var ADDRESSEE_NAME_KEYS = ["Name1", "Company", "Name", "FullName", "CompanyName"];
 var PLAUSIBLE = carrierPattern("dynalogic");
-function statusOf(scenario, step, code) {
-  if (scenario?.endsWith("_FAIL") === true) {
-    return "problem";
+function statusOf(parts, report) {
+  const fields = {};
+  for (const [name, value] of Object.entries(parts)) {
+    if (value === null) {
+      continue;
+    }
+    if (rulesStatus(CARRIER_ID, { code: `${name}:${value}` }) === null) {
+      report(`${name}:${value}`);
+    } else {
+      fields[name] = value;
+    }
   }
-  if (scenario === "RS_DEF") {
-    return "returning";
-  }
-  if (code === COMPLETE && step === LAST_STEP) {
-    return "delivered";
-  }
-  if (step === null) {
-    return null;
-  }
-  if (step >= 3) {
-    return "out_for_delivery";
-  }
-  return step === 2 ? "in_transit" : "registered";
+  return Object.keys(fields).length === 0 ? null : ruleFieldsStatus(CARRIER_ID, fields);
+}
+function numeric(value) {
+  const n = num(value);
+  return n === null ? null : String(n);
 }
 function timestamp(value) {
   const raw = text(value);
@@ -108,21 +102,14 @@ function receiver(order) {
   return ADDRESSEE_NAME_KEYS.map((key) => text(block[key])).find((name) => name !== null) ?? null;
 }
 function toSnapshot(raw, barcode, report) {
-  const rawScenario = text(raw["Scenario"])?.toUpperCase() ?? null;
-  const scenario = rawScenario !== null && SCENARIOS.has(rawScenario) ? rawScenario : null;
-  const rawStep = num(raw["ActiveStep"]);
-  const step = rawStep !== null && rawStep >= FIRST_STEP && rawStep <= LAST_STEP ? rawStep : null;
-  const code = num(raw["TransportResultCode"]);
-  if (rawScenario !== null && scenario === null) {
-    report(`scenario:${rawScenario}`);
-  }
-  if (rawStep !== null && step === null) {
-    report(`step:${String(rawStep)}`);
-  }
-  if (code !== null && !KNOWN_RESULTS.has(code)) {
-    report(`result:${String(code)}`);
-  }
-  const status = scenario === null && step === null ? null : statusOf(scenario, step, code);
+  const status = statusOf(
+    {
+      scenario: text(raw["Scenario"])?.toUpperCase() ?? null,
+      step: numeric(raw["ActiveStep"]),
+      result: numeric(raw["TransportResultCode"])
+    },
+    report
+  );
   const parts = [raw["Scenario"], raw["ActiveStep"], raw["TransportResultCode"]].map(
     (part) => text(part) ?? "?"
   );

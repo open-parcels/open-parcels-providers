@@ -124,6 +124,8 @@ function toSnapshot(raw: Json, code: string, report: (key: string) => void): Par
   const last = events[0] ?? asObject(pkg["lastEvent"]);
   const fallbackZone = events.map(zoneOf).find((zone) => zone !== null) ?? DEFAULT_ZONE;
   const zone = zoneOf(last) ?? fallbackZone;
+  // Only DEL on the package or shipment means delivered: 9000 and 9500 are delivered *events* in
+  // the shared table, but nothing shows them as a package status (decided 2026-12-08, OP-099).
   const delivered =
     text(asObject(pkg["status"])["code"]) === "DEL" ||
     text(asObject(shipment["status"])["code"]) === "DEL";

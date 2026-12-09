@@ -584,7 +584,7 @@ function groupSnapshot(raw, barcode, country, report) {
   const status = returning ? "returning" : mapped?.status ?? null;
   const events = history2(raw, country.timeZone);
   const newest = asObject3(asList3(raw["history"])[0]);
-  const delivered = code === "DELIVERED" && !returning;
+  const delivered = mapped?.status === "delivered" && !returning;
   return snapshot3({
     carrier: CARRIER_ID,
     // The service's own numbers are not always the code on the label; keep the one asked for.

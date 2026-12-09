@@ -6,8 +6,6 @@ const CARRIER_ID = "canadapost";
 const lookUp = (vocabulary: string, value: string | null): ParcelStatus | null =>
   value === null ? null : ruleStatus(CARRIER_ID, `${vocabulary}:${value}`);
 
-export const DELIVERED_EVENT_CODE = "1466";
-
 /** The parcel-level `status` string; variants like `InTransit-xyz` fall back to their family. */
 function mapParcelStatus(value: string | null): ParcelStatus | null {
   return lookUp("status", value);

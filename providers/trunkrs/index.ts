@@ -96,7 +96,7 @@ function trunkrsSnapshot(
   if (state !== null && status === null) {
     report(state);
   }
-  const delivered = state === "SHIPMENT_DELIVERED";
+  const delivered = status === "delivered";
   // The narrow live window once the tour is planned, otherwise the wide promised slot.
   const slot = asObject(raw["timeSlot"]);
   return snapshot({

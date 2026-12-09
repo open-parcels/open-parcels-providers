@@ -49,6 +49,7 @@ function mapCode(eventCode, label) {
 import {
   carrierPattern,
   echoRef,
+  rulesTrackingUrl,
   snapshot,
   TransientError,
   UnexpectedResponseError
@@ -139,6 +140,7 @@ function trackingSnapshot(raw, barcode, report) {
     delivered,
     deliveredAt: delivered ? isoTime(latest["date"]) : null,
     pickup: status === "at_pickup_point",
+    url: rulesTrackingUrl(CARRIER_ID, barcode),
     history: readEvents(raw),
     raw: safe
   });

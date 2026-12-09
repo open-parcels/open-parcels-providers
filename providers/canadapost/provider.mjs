@@ -277,7 +277,6 @@ import {
 import { ruleStatus, text as text2 } from "open-parcels/provider";
 var CARRIER_ID = "canadapost";
 var lookUp = (vocabulary, value) => value === null ? null : ruleStatus(CARRIER_ID, `${vocabulary}:${value}`);
-var DELIVERED_EVENT_CODE = "1466";
 function mapParcelStatus(value) {
   return lookUp("status", value);
 }
@@ -398,9 +397,7 @@ function toSnapshot(detail, pin, options2, report) {
   );
   const delivered = detail["delivered"] === true || status === "delivered";
   const planned = delivered ? { from: null, to: null } : window(detail, options2.zone);
-  const deliveredEvent = dated.find(
-    (d) => d.at !== null && text3(d.event["cd"]) === DELIVERED_EVENT_CODE
-  );
+  const deliveredEvent = dated.find((d) => d.at !== null && mapEvent(d.event) === "delivered");
   return snapshot({
     carrier: CARRIER_ID2,
     trackingNumber: pin,

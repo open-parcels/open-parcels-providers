@@ -19,9 +19,6 @@ const STRINGS = { numbers: false } as const;
 const DECIMAL = { decimalComma: true } as const;
 const INSTANT = { naive: "utc", epoch: "ms" } as const;
 
-/** "Delivery in progress": the shipment still says EN_ROUTE. */
-const OUT_FOR_DELIVERY_EVENT = "113";
-
 /** The machine status ("status:") shared by shipments and their events, from the shared table. */
 const statusOf = (status: string | null): ParcelStatus | null =>
   status === null ? null : ruleStatus(CARRIER_ID, `status:${status}`);
@@ -124,15 +121,23 @@ export function shipmentSnapshot(
     report(statusCode);
   }
   const newest = ordered.at(-1)?.event;
-  if (status === "in_transit" && eventCode(newest ?? {}) === OUT_FOR_DELIVERY_EVENT) {
+  // "Delivery in progress": the shipment still says EN_ROUTE while its newest event code is out.
+  const newestCode = eventCode(newest ?? {});
+  if (
+    status === "in_transit" &&
+    newestCode !== "" &&
+    ruleStatus(CARRIER_ID, `event:${newestCode}`) === "out_for_delivery"
+  ) {
     status = "out_for_delivery";
   }
   // A return ends with a DELIVERED event while the shipment keeps saying RETURNED.
-  if (status === "returning" && newest?.["status"] === "DELIVERED") {
+  if (status === "returning" && statusOf(text(newest?.["status"], STRINGS)) === "delivered") {
     status = "delivered";
   }
   const delivered = status === "delivered";
-  const deliveries = ordered.filter(({ event }) => event["status"] === "DELIVERED");
+  const deliveries = ordered.filter(
+    ({ event }) => statusOf(text(event["status"], STRINGS)) === "delivered",
+  );
   const shipmentId = text(raw["shipmentId"], STRINGS) ?? code;
   return snapshot({
     carrier: CARRIER_ID,

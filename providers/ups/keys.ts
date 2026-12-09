@@ -5,7 +5,7 @@
  * The browser identity (User-Agent and its client hint) is read from the shared rules.
  */
 
-import { carrierKey } from "../../provider/api.js";
+import { carrierKey, rulesTrackingUrl } from "../../provider/api.js";
 
 export const PUBLIC_HOST = "webapis.ups.com";
 export const OFFICIAL_HOST = "onlinetools.ups.com";
@@ -29,11 +29,9 @@ export const DEFAULT_LOCALE = "en_US";
 /** Locales UPS is known to answer; anything else falls back to the default. */
 export const LOCALES = ["en_US", "en_NL"] as const;
 
-export function publicTrackingUrl(code: string, locale: string): string {
-  const url = new URL("https://www.ups.com/track");
-  url.searchParams.set("loc", locale);
-  url.searchParams.set("tracknum", code);
-  return url.toString();
+/** UPS's tracking page from the shared rules, in the locale UPS answered in (`en_US` is `en-US`). */
+export function publicTrackingUrl(code: string, locale: string): string | null {
+  return rulesTrackingUrl("ups", code, locale.replace("_", "-"));
 }
 
 /**

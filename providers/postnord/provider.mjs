@@ -59,7 +59,6 @@ var CARRIER_ID = "postnord";
 var STRINGS = { numbers: false };
 var DECIMAL = { decimalComma: true };
 var INSTANT = { naive: "utc", epoch: "ms" };
-var OUT_FOR_DELIVERY_EVENT = "113";
 var statusOf = (status) => status === null ? null : ruleStatus(CARRIER_ID, `status:${status}`);
 var OTHER = "OTHER";
 function events(raw) {
@@ -132,14 +131,17 @@ function shipmentSnapshot(raw, code, report) {
     report(statusCode);
   }
   const newest = ordered.at(-1)?.event;
-  if (status === "in_transit" && eventCode(newest ?? {}) === OUT_FOR_DELIVERY_EVENT) {
+  const newestCode = eventCode(newest ?? {});
+  if (status === "in_transit" && newestCode !== "" && ruleStatus(CARRIER_ID, `event:${newestCode}`) === "out_for_delivery") {
     status = "out_for_delivery";
   }
-  if (status === "returning" && newest?.["status"] === "DELIVERED") {
+  if (status === "returning" && statusOf(text(newest?.["status"], STRINGS)) === "delivered") {
     status = "delivered";
   }
   const delivered = status === "delivered";
-  const deliveries = ordered.filter(({ event }) => event["status"] === "DELIVERED");
+  const deliveries = ordered.filter(
+    ({ event }) => statusOf(text(event["status"], STRINGS)) === "delivered"
+  );
   const shipmentId = text(raw["shipmentId"], STRINGS) ?? code;
   return snapshot({
     carrier: CARRIER_ID,

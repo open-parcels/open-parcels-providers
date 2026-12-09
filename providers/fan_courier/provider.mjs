@@ -35,7 +35,6 @@ import {
 var CARRIER_ID = "fan_courier";
 var HOST = "www.fancourier.ro";
 var ZONE = "Europe/Bucharest";
-var DELIVERED_CODE = "S2";
 var mentionsLocker = (name) => rulesStatus(CARRIER_ID, { text: name, fields: { use: "locker" } }) !== null;
 var PLAUSIBLE = carrierPattern("fan_courier");
 async function lookUp(http, code) {
@@ -97,7 +96,9 @@ function toSnapshot(raw, barcode, report) {
   if (status !== "delivered" && mentionsLocker(name)) {
     status = "at_pickup_point";
   }
-  const deliveredEvent = events.find((event) => text(event["id"]) === DELIVERED_CODE);
+  const deliveredEvent = events.find(
+    (event) => ruleStatus(CARRIER_ID, text(event["id"])) === "delivered"
+  );
   if (deliveredEvent !== void 0) {
     status = "delivered";
   } else if (text(raw["returnAwbNumber"]) !== null) {

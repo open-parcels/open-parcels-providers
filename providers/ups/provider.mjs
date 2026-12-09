@@ -90,7 +90,7 @@ var UPS_EMAIL_RULES = [
 ];
 
 // providers/ups/keys.ts
-import { carrierKey } from "open-parcels/provider";
+import { carrierKey, rulesTrackingUrl } from "open-parcels/provider";
 var PUBLIC_HOST = "webapis.ups.com";
 var OFFICIAL_HOST = "onlinetools.ups.com";
 var PUBLIC_TRACK_PATH = "/track/api/Track/GetStatus";
@@ -100,10 +100,7 @@ var NOT_FOUND_ERROR_CODE = "504";
 var DEFAULT_LOCALE = "en_US";
 var LOCALES = ["en_US", "en_NL"];
 function publicTrackingUrl(code, locale) {
-  const url = new URL("https://www.ups.com/track");
-  url.searchParams.set("loc", locale);
-  url.searchParams.set("tracknum", code);
-  return url.toString();
+  return rulesTrackingUrl("ups", code, locale.replace("_", "-"));
 }
 var BROWSER_USER_AGENT = carrierKey("ups", "browser_user_agent");
 var BROWSER_HEADERS_REASON = "UPS's public tracking sits behind a bot guard that never answers (the request hangs until it times out) unless the request carries a Chrome User-Agent with matching client-hint headers.";
@@ -363,7 +360,7 @@ function normalizePublic(deps, code, raw, locale) {
   const status = mapAndReport(deps, "milestone", milestone);
   const events = history(deps, raw);
   const delivered = raw["isDelivered"] === true;
-  const deliveredAt = delivered ? events.findLast((e) => e.rawStatus === "cms.stapp.delivered")?.at ?? events.at(-1)?.at ?? null : null;
+  const deliveredAt = delivered ? events.findLast((e) => e.status === "delivered")?.at ?? events.at(-1)?.at ?? null : null;
   const window = delivered ? { from: null, to: null } : plannedWindow(raw);
   return snapshot({
     carrier: "ups",

@@ -30,15 +30,12 @@ var isoTime = (value) => kitIsoTime(value, { naive: { zone: "Europe/Madrid" }, e
 function mapLabel(label) {
   return ruleStatus(CARRIER_ID, label);
 }
-function publicUrl(barcode, postalCode) {
-  const base = `https://${TRACKING_HOST}/shipments/tracking/order?tracking_number=${encodeURIComponent(barcode)}`;
-  return postalCode === null ? base : `${base}&postal_code=${encodeURIComponent(postalCode)}`;
-}
 
 // providers/paack/tracking.ts
 import {
   carrierPattern,
   echoRef,
+  rulesTrackingUrl,
   snapshot,
   TransientError
 } from "open-parcels/provider";
@@ -167,7 +164,7 @@ function trackingSnapshot(raw, barcode, postalCode, report) {
     expectedTo: delivered ? null : planned.to,
     pickup: status === "at_pickup_point",
     pickupPoint: text(track2["pudo_name"]) ?? text(asObject(raw["pickupPoint"])["name"]),
-    url: publicUrl(ownCode, postalCode),
+    url: rulesTrackingUrl(CARRIER_ID, ownCode, void 0, { postcode: postalCode }),
     sender: text(track2["retailer_name"]) ?? text(raw["sender"]),
     history: events(raw),
     raw

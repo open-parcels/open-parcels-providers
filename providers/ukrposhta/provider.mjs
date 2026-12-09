@@ -27,14 +27,13 @@ import {
   isoTime,
   readJson,
   ruleStatus,
+  ruleTextStatus,
   text
 } from "open-parcels/provider";
 var CARRIER_ID = "ukrposhta";
 var API_HOST = "www.ukrposhta.ua";
 var ZONE = "Europe/Kyiv";
 var publicBearer = () => carrierKey(CARRIER_ID, "public_bearer");
-var RETURN_OPENING_CODE = "31200";
-var RETURN_LABEL_PREFIX = "Return: ";
 var BARCODE_PATTERN = carrierPattern("ukrposhta");
 var configSchema = z.looseObject({});
 var secretSchema = z.null();
@@ -64,9 +63,9 @@ function classify(events) {
   let returning = false;
   return events.map((event) => {
     const code = text(event["event"]);
-    const name = text(event["eventName"]);
-    returning ||= code === RETURN_OPENING_CODE || (name?.startsWith(RETURN_LABEL_PREFIX) ?? false);
-    const status = returning ? "returning" : code === null ? null : ruleStatus(CARRIER_ID, code);
+    const byCode = code === null ? null : ruleStatus(CARRIER_ID, code);
+    returning ||= byCode === "returning" || ruleTextStatus(CARRIER_ID, text(event["eventName"])) === "returning";
+    const status = returning ? "returning" : byCode;
     return { event, code, status };
   });
 }

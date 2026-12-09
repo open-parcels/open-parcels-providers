@@ -44,7 +44,11 @@ function currentCode(product: string, events: readonly Json[], raw: Json): strin
   }
   // A return stays current while its legs add transport events, until a final delivery.
   const codes = events.map((e) => text(e["code"]));
-  return codes.includes("RE1") && !codes.includes("DI1") ? "RE1" : text(newest["code"]);
+  const statuses = codes.map((code) => mapCode(product, code));
+  const returned = codes.find((_, index) => statuses[index] === "returning");
+  return returned !== undefined && !statuses.includes("delivered")
+    ? returned
+    : text(newest["code"]);
 }
 
 /** One shipment as a snapshot; the carrier gives no delivery window. */

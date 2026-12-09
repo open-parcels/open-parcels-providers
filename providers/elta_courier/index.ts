@@ -10,6 +10,7 @@ import {
   asObject,
   isObject,
   ruleStatus,
+  rulesTrackingUrl,
   objects,
   readJson,
   text,
@@ -102,8 +103,7 @@ function toSnapshot(
     status,
     rawStatus: newest?.rawStatus ?? null,
     deliveredAt: status === "delivered" ? (newest?.at ?? null) : null,
-    // The site has no deep link per code; the form is the closest a user gets.
-    url: `https://${HOST}/track`,
+    url: rulesTrackingUrl(CARRIER_ID, barcode),
     history: entries,
     raw: events.map((event) => ({
       date: event["date"],

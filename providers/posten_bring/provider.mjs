@@ -177,14 +177,16 @@ var Session = class {
     return payload;
   }
 };
-var DELIVERED_EVENTS = /* @__PURE__ */ new Set(["delivered", "delivered_bag_on_door"]);
-var RETURNED_EVENTS = /* @__PURE__ */ new Set(["return", "delivered_sender"]);
 var when = (value) => isoTime(value, { naive: "utc", epoch: "ms" });
-function latestOf(events, types) {
+var eventStatus = (event) => {
+  const type = text(event["type"])?.toLowerCase() ?? null;
+  return type === null ? null : ruleStatus(CARRIER_ID, `event:${type}`);
+};
+function latestConclusive(events, wanted) {
   let best = null;
   for (const event of events) {
-    const type = text(event["type"])?.toLowerCase() ?? "";
-    if (types.has(type) && when(event["date"]) !== null && (best === null || epoch(when(event["date"])) >= epoch(when(best["date"])))) {
+    const concludes = eventStatus(event);
+    if (concludes !== null && (wanted === void 0 || concludes === wanted) && when(event["date"]) !== null && (best === null || epoch(when(event["date"])) >= epoch(when(best["date"])))) {
       best = event;
     }
   }
@@ -195,9 +197,8 @@ function statusOf(raw, events, report) {
   if (status !== "archived" && status !== "archived_by_user") {
     return ruleStatus(CARRIER_ID, status, report);
   }
-  const conclusive = latestOf(events, /* @__PURE__ */ new Set([...DELIVERED_EVENTS, ...RETURNED_EVENTS]));
-  const type = text(conclusive?.["type"])?.toLowerCase() ?? "";
-  return DELIVERED_EVENTS.has(type) ? "delivered" : RETURNED_EVENTS.has(type) ? "returning" : null;
+  const conclusive = latestConclusive(events);
+  return conclusive === null ? null : eventStatus(conclusive);
 }
 function window(raw) {
   const time = asObject(asObject(raw["delivery"])["deliveryTime"]);
@@ -229,7 +230,7 @@ function toSnapshot(raw, report) {
     status,
     rawStatus: text(raw["status"]),
     delivered,
-    deliveredAt: delivered ? when(latestOf(events, DELIVERED_EVENTS)?.["date"]) : null,
+    deliveredAt: delivered ? when(latestConclusive(events, "delivered")?.["date"]) : null,
     ...delivered ? {} : window(raw),
     pickup,
     pickupPoint: pickup ? text(asObject(raw["pickupPoint"])["name"]) : null,

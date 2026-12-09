@@ -20,6 +20,7 @@ import {
   newestFirst as newestFirst2,
   readObject,
   recipientPostcode,
+  rulesTrackingUrl as rulesTrackingUrl2,
   SignInRejectedError as SignInRejectedError2,
   snapshot as snapshot2,
   text as text2,
@@ -377,8 +378,6 @@ function bpostSnapshot(input, report) {
   const window = delivered ? { from: null, to: null } : plannedWindow(item);
   const point = item["deliveryPoint"];
   const grams = item["weightInGrams"];
-  const url = new URL(`https://${HOST}/btr/web/`);
-  url.hash = `/search?lang=${language}&itemCode=${encodeURIComponent(barcode)}&postalCode=${encodeURIComponent(postalCode)}`;
   return snapshot2({
     carrier: CARRIER_ID2,
     trackingNumber: barcode,
@@ -391,7 +390,7 @@ function bpostSnapshot(input, report) {
     // bpost names the pickup point as soon as the parcel is routed there.
     pickup: isObject2(point) || status === "at_pickup_point",
     pickupPoint: isObject2(point) ? text2(point["name"]) : null,
-    url: url.toString(),
+    url: rulesTrackingUrl2(CARRIER_ID2, barcode, language, { postcode: postalCode }),
     sender: text2(item["senderCommercialName"]) ?? text2(asObject2(item["sender"])["name"]),
     receiver: text2(asObject2(item["receiver"])["name"]) ?? text2(asObject2(item["announcedReceiver"])["name"]),
     weightKg: typeof grams === "number" && grams > 0 ? grams / 1e3 : null,

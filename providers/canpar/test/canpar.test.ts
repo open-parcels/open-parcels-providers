@@ -42,6 +42,7 @@ describe("Canpar tracking", () => {
     expect(snap).toMatchObject({
       carrier: "canpar",
       status: "out_for_delivery",
+      url: `https://www.canpar.com/en/tracking/track.htm?barcode=${CODE}`,
       rawStatus: "Step WC",
       expectedFrom: "2026-11-19T05:00:00.000Z",
       expectedTo: "2026-11-20T04:59:59.000Z",

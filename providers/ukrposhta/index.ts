@@ -19,6 +19,7 @@ import {
   isoTime,
   readJson,
   ruleStatus,
+  ruleTextStatus,
   text,
   type Json,
 } from "../../provider/api.js";
@@ -32,9 +33,6 @@ const publicBearer = (): string => carrierKey(CARRIER_ID, "public_bearer");
 
 type Status = NonNullable<ParcelSnapshot["status"]>;
 
-/** A refused parcel's way back reuses the forward codes; everything from here on is the return. */
-const RETURN_OPENING_CODE = "31200";
-const RETURN_LABEL_PREFIX = "Return: ";
 const BARCODE_PATTERN = carrierPattern("ukrposhta");
 
 const configSchema = z.looseObject({});
@@ -73,18 +71,19 @@ interface Classified {
   readonly status: Status | null;
 }
 
-/** Pairs each event with its status; once a return leg opens, every later event is returning. */
+/**
+ * Pairs each event with its status. A refused parcel's way back reuses the forward codes, so once
+ * an event's code or name maps to returning (the shared table), every later event is returning.
+ */
 function classify(events: readonly Json[]): Classified[] {
   let returning = false;
   return events.map((event) => {
     const code = text(event["event"]);
-    const name = text(event["eventName"]);
-    returning ||= code === RETURN_OPENING_CODE || (name?.startsWith(RETURN_LABEL_PREFIX) ?? false);
-    const status: Status | null = returning
-      ? "returning"
-      : code === null
-        ? null
-        : ruleStatus(CARRIER_ID, code);
+    const byCode = code === null ? null : ruleStatus(CARRIER_ID, code);
+    returning ||=
+      byCode === "returning" ||
+      ruleTextStatus(CARRIER_ID, text(event["eventName"])) === "returning";
+    const status: Status | null = returning ? "returning" : byCode;
     return { event, code, status };
   });
 }

@@ -8,6 +8,7 @@ import {
   isoTime,
   newestFirst,
   ruleStatus,
+  rulesTrackingUrl,
   snapshot,
   text,
   trackEach,
@@ -18,7 +19,7 @@ import {
   type SnapshotEvent,
   echoRef,
 } from "../../provider/api.js";
-import { API_HOST, lookUp, SITE_HOST, TRACKING_PAGE } from "./lookup.js";
+import { API_HOST, lookUp, SITE_HOST } from "./lookup.js";
 
 const CARRIER_ID = "acs_courier";
 /** ACS works in Greece and Cyprus; its times carry no offset and are Athens time. */
@@ -107,7 +108,7 @@ function acsSnapshot(raw: Json, barcode: string, report: (key: string) => void):
       eta !== null && MIDNIGHT.test(text(raw["expectedDeliveryDate"]) ?? "")
         ? (localDay(eta, ZONE)?.to ?? null)
         : null,
-    url: TRACKING_PAGE,
+    url: rulesTrackingUrl(CARRIER_ID, barcode),
     sender: text(raw["sender"]),
     receiver: text(raw["recipientName"]) ?? text(raw["recipient"]),
     history: newestFirst(history),

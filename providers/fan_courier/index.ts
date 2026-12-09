@@ -30,7 +30,6 @@ import {
 const CARRIER_ID = "fan_courier";
 const HOST = "www.fancourier.ro";
 const ZONE = "Europe/Bucharest";
-const DELIVERED_CODE = "S2";
 
 /** Event names that mean the parcel waits in a locker, whatever the code says (shared table). */
 const mentionsLocker = (name: string): boolean =>
@@ -101,7 +100,9 @@ function toSnapshot(raw: Json, barcode: string, report: (key: string) => void): 
   if (status !== "delivered" && mentionsLocker(name)) {
     status = "at_pickup_point";
   }
-  const deliveredEvent = events.find((event) => text(event["id"]) === DELIVERED_CODE);
+  const deliveredEvent = events.find(
+    (event) => ruleStatus(CARRIER_ID, text(event["id"])) === "delivered",
+  );
   if (deliveredEvent !== undefined) {
     status = "delivered";
   } else if (text(raw["returnAwbNumber"]) !== null) {

@@ -113,7 +113,7 @@ export function normalizeIberia(deps: Deps, code: string, raw: Json): ParcelSnap
   const decided = mapped.find((m) => m.status !== null);
   let status: ParcelStatus | null = events.length === 0 ? "registered" : (decided?.status ?? null);
   // Movement after a return scan is the trip back to the sender.
-  if (status === "in_transit" && events.some((e) => e["Code"] === "RT")) {
+  if (status === "in_transit" && mapped.some((m) => m.status === "returning")) {
     status = "returning";
   }
   const delivered = status === "delivered";

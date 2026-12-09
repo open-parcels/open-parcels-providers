@@ -92,7 +92,7 @@ export function toSnapshot(
   }
 
   const deliveryEvent =
-    events(raw).find((e) => text(e["processCode"]) === "205") ??
+    events(raw).find((e) => mapCode(text(e["processCode"])) === "delivered") ??
     (isObject(raw["lastTrackEvent"]) ? raw["lastTrackEvent"] : {});
   return snapshot({
     carrier: CARRIER_ID,

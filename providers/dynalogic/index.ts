@@ -10,6 +10,8 @@ import {
   objects,
   readObject,
   recipientPostcode,
+  ruleFieldsStatus,
+  rulesStatus,
   snapshot,
   text,
   trackEach,
@@ -39,17 +41,6 @@ const configSchema = z.object({
 });
 type Config = z.infer<typeof configSchema>;
 
-/** Job types: delivery, neighbour, pickup, swap, return, drop-off and correction, each `_DEF`/`_FAIL`. */
-const SCENARIOS = new Set(
-  ["DEL", "PU", "SW", "RS", "DP", "COR"].flatMap((job) => [`${job}_DEF`, `${job}_FAIL`]),
-);
-SCENARIOS.add("DEL_NB");
-const FIRST_STEP = 1;
-const LAST_STEP = 4;
-/** The result code of a completed order. */
-const COMPLETE = 0;
-/** Result codes seen on real orders; others are reported so they can be named. */
-const KNOWN_RESULTS = new Set([0, 1, 3, 9, 11, 14, 22, 25, 27, 32, 52, 73, 76, 78, 79, 86]);
 const ACTIVITY_TEXT_KEYS = ["Description", "ActivityDescription", "Text", "Name", "Status"];
 const ADDRESSEE_NAME_KEYS = ["Name1", "Company", "Name", "FullName", "CompanyName"];
 
@@ -57,29 +48,32 @@ const PLAUSIBLE = carrierPattern("dynalogic");
 
 /**
  * Dynalogic has no status field; the scenario (job type plus outcome), the active step of a
- * four-step ladder and the result code together describe where the order is.
+ * four-step ladder and the result code together describe where the order is. The shared table
+ * maps them as `fields`, and lists the values seen on real orders as `scenario:`, `step:` and
+ * `result:` codes; any other value is reported and left out.
  */
 function statusOf(
-  scenario: string | null,
-  step: number | null,
-  code: number | null,
+  parts: Readonly<Record<"scenario" | "step" | "result", string | null>>,
+  report: (key: string) => void,
 ): ParcelStatus | null {
-  if (scenario?.endsWith("_FAIL") === true) {
-    return "problem";
+  const fields: Record<string, string> = {};
+  for (const [name, value] of Object.entries(parts)) {
+    if (value === null) {
+      continue;
+    }
+    if (rulesStatus(CARRIER_ID, { code: `${name}:${value}` }) === null) {
+      report(`${name}:${value}`);
+    } else {
+      fields[name] = value;
+    }
   }
-  if (scenario === "RS_DEF") {
-    return "returning";
-  }
-  if (code === COMPLETE && step === LAST_STEP) {
-    return "delivered";
-  }
-  if (step === null) {
-    return null;
-  }
-  if (step >= 3) {
-    return "out_for_delivery";
-  }
-  return step === 2 ? "in_transit" : "registered";
+  return Object.keys(fields).length === 0 ? null : ruleFieldsStatus(CARRIER_ID, fields);
+}
+
+/** A step or result code as the table writes it (`04` and `4` are one step). */
+function numeric(value: unknown): string | null {
+  const n = num(value);
+  return n === null ? null : String(n);
 }
 
 /** `20261118093000` (local Dutch time) or ISO 8601. */
@@ -132,21 +126,14 @@ function receiver(order: Json): string | null {
 }
 
 function toSnapshot(raw: Json, barcode: string, report: (key: string) => void): ParcelSnapshot {
-  const rawScenario = text(raw["Scenario"])?.toUpperCase() ?? null;
-  const scenario = rawScenario !== null && SCENARIOS.has(rawScenario) ? rawScenario : null;
-  const rawStep = num(raw["ActiveStep"]);
-  const step = rawStep !== null && rawStep >= FIRST_STEP && rawStep <= LAST_STEP ? rawStep : null;
-  const code = num(raw["TransportResultCode"]);
-  if (rawScenario !== null && scenario === null) {
-    report(`scenario:${rawScenario}`);
-  }
-  if (rawStep !== null && step === null) {
-    report(`step:${String(rawStep)}`);
-  }
-  if (code !== null && !KNOWN_RESULTS.has(code)) {
-    report(`result:${String(code)}`);
-  }
-  const status = scenario === null && step === null ? null : statusOf(scenario, step, code);
+  const status = statusOf(
+    {
+      scenario: text(raw["Scenario"])?.toUpperCase() ?? null,
+      step: numeric(raw["ActiveStep"]),
+      result: numeric(raw["TransportResultCode"]),
+    },
+    report,
+  );
   const parts = [raw["Scenario"], raw["ActiveStep"], raw["TransportResultCode"]].map(
     (part) => text(part) ?? "?",
   );

@@ -80,7 +80,7 @@ function trunkrsSnapshot(raw, barcode, postcode, report) {
   if (state !== null && status === null) {
     report(state);
   }
-  const delivered = state === "SHIPMENT_DELIVERED";
+  const delivered = status === "delivered";
   const slot = asObject(raw["timeSlot"]);
   return snapshot({
     carrier: CARRIER_ID,
