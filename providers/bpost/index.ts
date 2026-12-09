@@ -16,6 +16,8 @@ import {
   TransientError,
   UnexpectedResponseError,
   zonedIso,
+  weightKg,
+  postcodeSchema,
   type Json,
   type ParcelSnapshot,
   type ProviderContext,
@@ -150,16 +152,14 @@ function bpostSnapshot(input: BpostInput, report: (key: string) => void): Parcel
     sender: text(item["senderCommercialName"]) ?? text(asObject(item["sender"])["name"]),
     receiver:
       text(asObject(item["receiver"])["name"]) ?? text(asObject(item["announcedReceiver"])["name"]),
-    weightKg: typeof grams === "number" && grams > 0 ? grams / 1000 : null,
+    weightKg: weightKg(typeof grams === "number" ? grams : null, "g"),
     history: history(item, language),
     raw: item,
   });
 }
 
 const configSchema = z.looseObject({
-  postalCode: z
-    .string()
-    .regex(/^[A-Z0-9 -]{3,10}$/i)
+  postalCode: postcodeSchema({ clean: "none" })
     .optional()
     .describe("The recipient's postcode; bpost's tracking needs it with every barcode.")
     .meta({ title: "Postcode" }),

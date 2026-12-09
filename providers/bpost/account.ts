@@ -13,6 +13,7 @@ import {
   UnexpectedResponseError,
   unknownReporter,
   text,
+  weightKg,
   type FetchResult,
   type Json,
   type ParcelSnapshot,
@@ -235,7 +236,7 @@ function accountSnapshot(raw: Json, report: (key: string) => void): ParcelSnapsh
     url: rulesTrackingUrl("bpost", barcode),
     sender: text(asObject(raw["sender"])["name"]),
     receiver: text(asObject(raw["receiver"])["name"]),
-    weightKg: typeof grams === "number" && grams > 0 ? grams / 1000 : null,
+    weightKg: weightKg(typeof grams === "number" ? grams : null, "g"),
     history: newestFirst(
       asList(raw["events"])
         .filter(isObject)
