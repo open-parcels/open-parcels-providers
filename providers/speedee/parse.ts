@@ -5,7 +5,7 @@ import {
   rulesTrackingUrl,
   snapshot,
   UnexpectedResponseError,
-  zonedIso,
+  localDateTime,
   type HtmlTable,
   type ParcelSnapshot,
   type ParcelStatus,
@@ -29,27 +29,10 @@ function stem(value: string): string {
     .trim();
 }
 
-const STAMP = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})(?::(\d{2}))? ?([AP]M)$/i;
-
 /** The page shows US Central time as `MM/DD/YYYY hh:mm[:ss] AM`. */
 function centralTime(value: string): string | null {
-  const match = STAMP.exec(cleanText(value));
-  if (match === null) {
-    return null;
-  }
-  const [, mo, d, y, h, mi, s, half] = match;
-  const hour = (Number(h) % 12) + (half?.toUpperCase() === "PM" ? 12 : 0);
-  return zonedIso(
-    {
-      year: Number(y),
-      month: Number(mo),
-      day: Number(d),
-      hour,
-      minute: Number(mi),
-      second: Number(s ?? 0),
-    },
-    "America/Chicago",
-  );
+  const [date, ...clock] = cleanText(value).split(" ");
+  return localDateTime(date, clock.join(" "), "America/Chicago", "MDY");
 }
 
 function summary(tables: readonly HtmlTable[]): Map<string, string> {

@@ -3,8 +3,8 @@ import {
   carrierPattern,
   defineCarrier,
   TransientError,
-  type ParcelSnapshot,
   type ProviderContext,
+  trackEach,
 } from "../../provider/api.js";
 import { CARRIER_ID, pageSnapshot } from "./parse.js";
 
@@ -16,15 +16,11 @@ const configSchema = z.looseObject({});
 type Config = z.infer<typeof configSchema>;
 const secretSchema = z.null();
 
-async function track(context: ProviderContext<Config, null>, barcodes: readonly string[]) {
-  const snapshots: ParcelSnapshot[] = [];
+function track(context: ProviderContext<Config, null>, barcodes: readonly string[]) {
   const report = (text: string): void => {
     context.reportUnknown("status_text", text);
   };
-  for (const barcode of barcodes) {
-    if (!CODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, CODE_PATTERN, async (barcode) => {
     const url = new URL(`https://${HOST}/package_progress.php`);
     url.searchParams.set("barcode", barcode);
     // A redirect means the page moved or blocked us; never follow it.
@@ -34,14 +30,13 @@ async function track(context: ProviderContext<Config, null>, barcodes: readonly 
       headers: { accept: "text/html" },
     });
     if (response.status === 404) {
-      continue;
+      return null;
     }
     if (response.status !== 200) {
       throw new TransientError(`Spee-Dee answered HTTP ${response.status}.`);
     }
-    snapshots.push(pageSnapshot(response.body, barcode, report));
-  }
-  return { snapshots, complete: true };
+    return pageSnapshot(response.body, barcode, report);
+  });
 }
 
 export const speeDee = defineCarrier<Config, null>({
