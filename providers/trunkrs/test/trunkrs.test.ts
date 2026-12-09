@@ -93,7 +93,7 @@ describe("Trunkrs tracking", () => {
     const { fetchImpl } = network({ [DETAILS]: [json({ message: "Unauthorized" }, 401)] });
     const { base } = fakeContext(trunkrs, fetchImpl);
     const result = await plugin.track(base, config, null, [CODE]);
-    expect(result).toEqual({ snapshots: [], complete: true });
+    expect(result).toEqual({ snapshots: [], complete: false });
   });
 
   it("reads a blocked request as a failure, never as not found (OP-088)", async () => {

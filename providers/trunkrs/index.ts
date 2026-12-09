@@ -7,9 +7,11 @@ import {
   ruleStatus,
   rulesTrackingUrl,
   snapshot,
+  postcodeSchema,
   type ParcelSnapshot,
   type ProviderContext,
   type SnapshotEvent,
+  trackEach,
 } from "../../provider/api.js";
 import {
   asObject,
@@ -33,7 +35,9 @@ const BARCODE_PATTERN = carrierPattern("trunkrs");
 
 const configSchema = z.looseObject({
   /** The receiver's postcode. Trunkrs only answers for a parcel number together with it. */
-  postalCode: z.string().min(1).optional().meta({ title: "Postcode" }),
+  postalCode: postcodeSchema({ clean: "none", pattern: /^[\s\S]+$/ })
+    .optional()
+    .meta({ title: "Postcode" }),
 });
 type Config = z.infer<typeof configSchema>;
 const secretSchema = z.null();
@@ -120,20 +124,14 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
   const postcode = normalizePostcode(
     recipientPostcode(context, context.config.postalCode, "Trunkrs"),
   );
-  const snapshots: ParcelSnapshot[] = [];
   const report = (state: string): void => {
     context.reportUnknown("state", state);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  // An async function, so a missing setting above rejects rather than throws.
+  return await trackEach(barcodes, BARCODE_PATTERN, async (barcode) => {
     const raw = await lookUp(context.http, barcode, postcode);
-    if (raw !== null) {
-      snapshots.push(trunkrsSnapshot(raw, barcode, postcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : trunkrsSnapshot(raw, barcode, postcode, report);
+  });
 }
 
 export const trunkrs = defineCarrier<Config, Secret>({
