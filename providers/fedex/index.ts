@@ -3,6 +3,7 @@ import {
   carrierPattern,
   defineCarrier,
   snapshot,
+  weightKg,
   type ParcelSnapshot,
   type ProviderContext,
   type SnapshotEvent,
@@ -23,7 +24,6 @@ import { FedExSession, HOST } from "./api.js";
 import { FEDEX_EMAIL_RULES } from "./email-rules.js";
 
 const CARRIER_ID = "fedex";
-const POUND_KG = 0.45359237;
 
 /** The user's own FedEx developer API key (client id and secret), stored encrypted. */
 const secretSchema = z.object({
@@ -60,13 +60,13 @@ function history(raw: Json): SnapshotEvent[] {
   return newestFirst(events);
 }
 
-function weightKg(raw: Json): number | null {
+function readWeight(raw: Json): number | null {
   const weights = objects(
     asObject(asObject(raw["packageDetails"])["weightAndDimensions"])["weight"],
   );
   const kg = num(weights.find((weight) => weight["unit"] === "KG")?.["value"]);
   const lb = num(weights.find((weight) => weight["unit"] === "LB")?.["value"]);
-  return kg ?? (lb === null ? null : Math.round(lb * POUND_KG * 1000) / 1000);
+  return kg ?? weightKg(lb, "lb", { digits: 3, positive: false });
 }
 
 function deliveredAt(raw: Json): string | null {
@@ -100,7 +100,7 @@ function toSnapshot(raw: Json, barcode: string, report: (key: string) => void): 
     pickup: status === "at_pickup_point",
     pickupPoint: status === "at_pickup_point" ? place(latest["scanLocation"]) : null,
     url: rulesTrackingUrl(CARRIER_ID, barcode),
-    weightKg: weightKg(raw),
+    weightKg: readWeight(raw),
     history: history(raw),
     raw,
   });

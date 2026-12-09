@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
+  BoundSession,
   SignInRejectedError,
   TransientError,
   UnexpectedResponseError,
@@ -8,10 +8,9 @@ import {
   type ProviderContext,
   asObject,
   isObject,
-  num,
+  oauthToken,
   objects,
   readJson,
-  text,
   type Json,
 } from "../../provider/api.js";
 
@@ -25,8 +24,6 @@ export interface Credentials {
 }
 
 const storedSchema = z.object({
-  /** Which credentials the token belongs to; a changed key starts over. */
-  base: z.string(),
   accessToken: z.string().min(1),
   expiresAt: z.number(),
 });
@@ -34,46 +31,40 @@ type Stored = z.infer<typeof storedSchema>;
 
 type Deps = Pick<ProviderContext<unknown, unknown>, "http" | "clock" | "session">;
 
-const fingerprint = (credentials: Credentials): string =>
-  createHash("sha256").update(credentials.clientId).digest("hex").slice(0, 16);
-
 /**
  * One token request with the user's own API key. Only an explicit refusal is a sign-in
  * problem; network errors and server errors stay transient and never count as a refusal.
  */
-async function requestToken(deps: Deps, credentials: Credentials): Promise<Stored> {
-  const response = await deps.http.request(new URL(`https://${HOST}/oauth/token`), {
-    method: "POST",
-    headers: { accept: "application/json" },
-    body: new URLSearchParams({
+async function requestToken(
+  deps: Deps,
+  credentials: Credentials,
+  session: BoundSession<Stored>,
+): Promise<Stored> {
+  const tokens = await oauthToken(deps.http, new URL(`https://${HOST}/oauth/token`), {
+    carrier: "FedEx's token endpoint",
+    grant: {
       grant_type: "client_credentials",
       client_id: credentials.clientId,
       client_secret: credentials.clientSecret,
-    }),
+    },
+    refused: [401, 403],
+    refusedMessage: "FedEx refused the API key.",
   });
-  if (response.status === 401 || response.status === 403) {
-    throw new SignInRejectedError("FedEx refused the API key.");
-  }
-  if (response.status !== 200) {
-    throw new TransientError(`FedEx's token endpoint answered HTTP ${response.status}.`);
-  }
-  const body = asObject(readJson(response, "FedEx's token endpoint"));
-  const accessToken = text(body["access_token"]);
-  const expiresIn = num(body["expires_in"]);
-  if (accessToken === null || expiresIn === null) {
+  if (tokens.expiresInMs === null) {
     throw new UnexpectedResponseError("FedEx's token response has no token.");
   }
   const stored: Stored = {
-    base: fingerprint(credentials),
-    accessToken,
-    expiresAt: deps.clock.now().getTime() + Math.max(0, expiresIn * 1000 - MARGIN_MS),
+    accessToken: tokens.accessToken,
+    expiresAt: deps.clock.now().getTime() + Math.max(0, tokens.expiresInMs - MARGIN_MS),
   };
-  await deps.session.save(stored);
+  await session.save(stored);
   return stored;
 }
 
 /** The access token of one connection: reused while valid, renewed when expired or refused once. */
 export class FedExSession {
+  /** Bound to the client id: a changed key starts over. */
+  readonly #session: BoundSession<Stored>;
   #stored: Stored | null;
   /** One renewal per run (a session lives for one run), never one per tracked code. */
   #renewed = false;
@@ -82,14 +73,13 @@ export class FedExSession {
     private readonly deps: Deps,
     private readonly credentials: Credentials,
   ) {
-    const parsed = storedSchema.safeParse(deps.session.load());
-    this.#stored =
-      parsed.success && parsed.data.base === fingerprint(credentials) ? parsed.data : null;
+    this.#session = new BoundSession(deps.session, storedSchema, credentials.clientId);
+    this.#stored = this.#session.load();
   }
 
   async #token(): Promise<string> {
     if (this.#stored === null || this.deps.clock.now().getTime() >= this.#stored.expiresAt) {
-      this.#stored = await requestToken(this.deps, this.credentials);
+      this.#stored = await requestToken(this.deps, this.credentials, this.#session);
     }
     return this.#stored.accessToken;
   }
