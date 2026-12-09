@@ -10,53 +10,325 @@ var speedee_exports = {};
 __export(speedee_exports, {
   speeDee: () => speeDee
 });
-import { z } from "zod";
-import {
-  carrierPattern,
-  defineCarrier,
-  TransientError
-} from "open-parcels/provider";
+import { z as z2 } from "zod";
 
-// providers/speedee/parse.ts
-import {
-  ruleStatus,
-  cleanText,
-  readTables,
-  rulesTrackingUrl,
-  snapshot,
-  UnexpectedResponseError,
-  zonedIso
-} from "open-parcels/provider";
-var CARRIER_ID = "speedee";
-function classify(value) {
-  const key = cleanText(value ?? "").toLowerCase();
-  if (key === "") {
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:kit/html.ts
+var ENTITIES = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  auml: "ä",
+  ouml: "ö",
+  uuml: "ü",
+  Auml: "Ä",
+  Ouml: "Ö",
+  Uuml: "Ü",
+  szlig: "ß",
+  aacute: "á",
+  eacute: "é",
+  iacute: "í",
+  oacute: "ó",
+  uacute: "ú",
+  Aacute: "Á",
+  Eacute: "É",
+  Iacute: "Í",
+  Oacute: "Ó",
+  Uacute: "Ú",
+  ntilde: "ñ",
+  Ntilde: "Ñ",
+  ccedil: "ç",
+  Ccedil: "Ç",
+  ordf: "ª",
+  ordm: "º"
+};
+function codePoint(value) {
+  return Number.isInteger(value) && value > 0 && value <= 1114111 ? String.fromCodePoint(value) : void 0;
+}
+function unescapeHtml(value) {
+  return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name) => {
+    if (name.startsWith("#x") || name.startsWith("#X")) {
+      return codePoint(Number.parseInt(name.slice(2), 16)) ?? whole;
+    }
+    if (name.startsWith("#")) {
+      return codePoint(Number.parseInt(name.slice(1), 10)) ?? whole;
+    }
+    const known = [name, name.toLowerCase()].find((key) => Object.hasOwn(ENTITIES, key));
+    return known === void 0 ? whole : ENTITIES[known] ?? whole;
+  });
+}
+function cleanText(value) {
+  return value.replace(/\s+/g, " ").trim();
+}
+function attributes(source) {
+  const result = /* @__PURE__ */ new Map();
+  for (const match of source.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) {
+    const name = match[1]?.toLowerCase();
+    if (name !== void 0 && !result.has(name)) {
+      result.set(name, unescapeHtml(match[2] ?? match[3] ?? match[4] ?? ""));
+    }
+  }
+  return result;
+}
+var VOID_TAGS = /* @__PURE__ */ new Set(["input", "img", "br", "hr", "meta", "link", "source", "wbr"]);
+var RAW_TEXT_TAGS = /* @__PURE__ */ new Set(["script", "style"]);
+function walkHtml(html, handler) {
+  const token = /<!--[\s\S]*?-->|<!\w[^>]*>|<(\/?)([a-zA-Z][\w:-]*)([^>]*)>|([^<]+)|</g;
+  for (let match = token.exec(html); match !== null; match = token.exec(html)) {
+    const [whole, closing, rawTag, rest, data] = match;
+    if (data !== void 0) {
+      handler.data(unescapeHtml(data));
+      continue;
+    }
+    if (rawTag === void 0) {
+      continue;
+    }
+    const tag = rawTag.toLowerCase();
+    if (closing === "/") {
+      handler.end(tag);
+      continue;
+    }
+    if (RAW_TEXT_TAGS.has(tag)) {
+      const close = html.toLowerCase().indexOf(`</${tag}`, token.lastIndex);
+      token.lastIndex = close === -1 ? html.length : close;
+      continue;
+    }
+    handler.start(tag, attributes(rest ?? ""));
+    if (VOID_TAGS.has(tag) || whole.endsWith("/>")) {
+      handler.end(tag);
+    }
+  }
+}
+function closeCell(open) {
+  if (open.cell !== null && open.row !== null) {
+    const { header, attrs, parts } = open.cell;
+    open.row.cells.push({ text: cleanText(parts.join("")), header, attrs });
+  }
+  open.cell = null;
+}
+function closeRow(open) {
+  if (open === void 0) {
+    return;
+  }
+  closeCell(open);
+  if (open.row !== null) {
+    open.table.rows.push(open.row.cells.map((cell) => cell.text));
+    open.table.details.push(open.row);
+  }
+  open.row = null;
+}
+function addText(scan, value) {
+  scan.text.push(value);
+  scan.open.at(-1)?.cell?.parts.push(value);
+  scan.headingParts?.push(value);
+  scan.paragraph?.push(value);
+}
+function openTable(scan, attrs) {
+  if (scan.open.length > 0 && scan.options.nested !== "allow") {
+    throw new UnexpectedResponseError(`${scan.carrier} page has a nested table.`);
+  }
+  const classes = new Set((attrs.get("class") ?? "").split(/\s+/));
+  const table = { classes, id: attrs.get("id") ?? null, heading: scan.heading, rows: [], details: [] };
+  scan.tables.push(table);
+  scan.open.push({ table, row: null, cell: null });
+}
+function openTag(scan, tag, attrs) {
+  const current = scan.open.at(-1);
+  if (tag === "table") {
+    openTable(scan, attrs);
+  } else if (tag === "tr" && current !== void 0) {
+    closeRow(current);
+    current.row = { attrs, cells: [] };
+  } else if ((tag === "td" || tag === "th") && current !== void 0 && current.row !== null) {
+    closeCell(current);
+    current.cell = { header: tag === "th", attrs, parts: [] };
+  } else if ((scan.options.headings ?? ["h3"]).includes(tag)) {
+    scan.headingParts = [];
+  } else if (tag === "p" && scan.options.paragraphs === true) {
+    scan.paragraph = [];
+  } else if (tag === "br") {
+    addText(scan, " ");
+  }
+}
+function closeTag(scan, tag) {
+  const current = scan.open.at(-1);
+  if ((tag === "td" || tag === "th") && current !== void 0) {
+    closeCell(current);
+  } else if (tag === "tr") {
+    closeRow(current);
+  } else if (tag === "table" && current !== void 0) {
+    closeRow(current);
+    scan.open.pop();
+  } else if (scan.headingParts !== null && (scan.options.headings ?? ["h3"]).includes(tag)) {
+    scan.heading = cleanText(scan.headingParts.join("")).toLowerCase();
+    scan.headingParts = null;
+  } else if (tag === "p" && scan.paragraph !== null) {
+    scan.paragraphs.push(cleanText(scan.paragraph.join("")));
+    scan.paragraph = null;
+  }
+}
+function readTables(html, carrier, options = {}) {
+  const scan = {
+    carrier,
+    options,
+    heading: "",
+    headingParts: null,
+    open: [],
+    paragraph: null,
+    tables: [],
+    text: [],
+    paragraphs: []
+  };
+  walkHtml(html, {
+    start: (tag, attrs) => {
+      openTag(scan, tag, attrs);
+    },
+    end: (tag) => {
+      closeTag(scan, tag);
+    },
+    data: (data) => {
+      addText(scan, data);
+    }
+  });
+  for (const open of scan.open) {
+    closeRow(open);
+  }
+  return { tables: scan.tables, text: cleanText(scan.text.join(" ")), paragraphs: scan.paragraphs };
+}
+
+// open-parcels-kit:kit/time.ts
+var formatters = /* @__PURE__ */ new Map();
+function formatter(timeZone) {
+  let format = formatters.get(timeZone);
+  if (format === void 0) {
+    format = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    });
+    formatters.set(timeZone, format);
+  }
+  return format;
+}
+function wallTimeAt(epochMs, timeZone) {
+  const fields = {};
+  for (const part of formatter(timeZone).formatToParts(new Date(epochMs))) {
+    if (part.type !== "literal") {
+      fields[part.type] = Number(part.value);
+    }
+  }
+  const get = (key) => fields[key] ?? 0;
+  return {
+    year: get("year"),
+    month: get("month"),
+    day: get("day"),
+    hour: get("hour"),
+    minute: get("minute"),
+    second: get("second")
+  };
+}
+function offsetMs(epochMs, timeZone) {
+  const wall = wallTimeAt(epochMs, timeZone);
+  const asUtc = Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour, wall.minute, wall.second);
+  return asUtc - Math.floor(epochMs / 1e3) * 1e3;
+}
+function isTimeZone(value) {
+  try {
+    formatter(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function isRealWallTime(time) {
+  const probe = new Date(Date.UTC(time.year, time.month - 1, time.day));
+  return !Number.isNaN(probe.getTime()) && probe.getUTCFullYear() === time.year && probe.getUTCMonth() === time.month - 1 && probe.getUTCDate() === time.day && time.hour <= 23 && time.minute <= 59 && time.second <= 59;
+}
+function zonedIso(time, timeZone) {
+  const full = { hour: 0, minute: 0, second: 0, ...time };
+  if (!isRealWallTime(full) || !isTimeZone(timeZone)) {
     return null;
   }
-  return ruleStatus(CARRIER_ID, key);
+  const guess = Date.UTC(full.year, full.month - 1, full.day, full.hour, full.minute, full.second);
+  const instant = guess - offsetMs(guess - offsetMs(guess, timeZone), timeZone);
+  return new Date(instant).toISOString();
 }
-function stem(value) {
-  return cleanText(value).replace(/\s*[(:][\s\S]*$/, "").trim();
-}
-var STAMP = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})(?::(\d{2}))? ?([AP]M)$/i;
-function centralTime(value) {
-  const match = STAMP.exec(cleanText(value));
+var DATE_FORMS = {
+  DMY: /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/,
+  MDY: /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/,
+  YMD: /^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/
+};
+var CLOCK = /^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([AP])\.?M\.?)?$/i;
+function readDate(value, order) {
+  const match = DATE_FORMS[order].exec(value?.trim() ?? "");
   if (match === null) {
     return null;
   }
-  const [, mo, d, y, h, mi, s, half] = match;
-  const hour = Number(h) % 12 + (half?.toUpperCase() === "PM" ? 12 : 0);
-  return zonedIso(
-    {
-      year: Number(y),
-      month: Number(mo),
-      day: Number(d),
-      hour,
-      minute: Number(mi),
-      second: Number(s ?? 0)
-    },
-    "America/Chicago"
-  );
+  const [a, b, c] = [match[1], match[2], match[3]].map(Number);
+  if (order === "YMD") return { year: a, month: b, day: c };
+  return order === "DMY" ? { year: c, month: b, day: a } : { year: c, month: a, day: b };
+}
+function readClock(value) {
+  const match = CLOCK.exec(value?.trim() ?? "");
+  if (match === null) {
+    return null;
+  }
+  const hour = Number(match[1]);
+  const half = match[4]?.toUpperCase();
+  if (half !== void 0 && (hour < 1 || hour > 12)) {
+    return null;
+  }
+  return {
+    hour: half === void 0 ? hour : hour % 12 + (half === "P" ? 12 : 0),
+    minute: Number(match[2]),
+    second: Number(match[3] ?? 0)
+  };
+}
+function localDateTime(date, time, zone, order) {
+  const day = readDate(date, order);
+  const clock = readClock(time);
+  return day === null || clock === null ? null : zonedIso({ ...day, ...clock }, zone);
+}
+
+// open-parcels-kit:postcode.ts
+import { z } from "zod";
+
+// open-parcels-api:api
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var carrierPattern2 = server.carrierPattern;
+var cleanText3 = server.cleanText;
+var defineCarrier2 = server.defineCarrier;
+var ruleStatus2 = server.ruleStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var trackEach2 = server.trackEach;
+
+// providers/speedee/parse.ts
+var CARRIER_ID = "speedee";
+function classify(value) {
+  const key = cleanText3(value ?? "").toLowerCase();
+  if (key === "") {
+    return null;
+  }
+  return ruleStatus2(CARRIER_ID, key);
+}
+function stem(value) {
+  return cleanText3(value).replace(/\s*[(:][\s\S]*$/, "").trim();
+}
+function centralTime(value) {
+  const [date, ...clock] = cleanText3(value).split(" ");
+  return localDateTime(date, clock.join(" "), "America/Chicago", "MDY");
 }
 function summary(tables) {
   const table = tables.find((candidate) => candidate.classes.has("u-full-width"));
@@ -128,13 +400,13 @@ function pageSnapshot(html, barcode, report) {
     status = history.find((event) => event.status !== null)?.status ?? null;
   }
   const delivered = status === "delivered";
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: barcode,
     status,
     rawStatus: stem(summaryStatus),
     deliveredAt: delivered ? centralTime(facts.get("delivered on") ?? "") : null,
-    url: rulesTrackingUrl(CARRIER_ID, barcode),
+    url: rulesTrackingUrl2(CARRIER_ID, barcode),
     history,
     raw: { summaryStatus, scans }
   });
@@ -142,19 +414,15 @@ function pageSnapshot(html, barcode, report) {
 
 // providers/speedee/index.ts
 var HOST = "packages.speedeedelivery.com";
-var CODE_PATTERN = carrierPattern("speedee");
+var CODE_PATTERN = carrierPattern2("speedee");
 var MAX_PAGE_BYTES = 2e6;
-var configSchema = z.looseObject({});
-var secretSchema = z.null();
-async function track(context, barcodes) {
-  const snapshots = [];
-  const report = (text) => {
-    context.reportUnknown("status_text", text);
+var configSchema = z2.looseObject({});
+var secretSchema = z2.null();
+function track(context, barcodes) {
+  const report = (text3) => {
+    context.reportUnknown("status_text", text3);
   };
-  for (const barcode of barcodes) {
-    if (!CODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return trackEach2(barcodes, CODE_PATTERN, async (barcode) => {
     const url = new URL(`https://${HOST}/package_progress.php`);
     url.searchParams.set("barcode", barcode);
     const response = await context.http.request(url, {
@@ -163,16 +431,15 @@ async function track(context, barcodes) {
       headers: { accept: "text/html" }
     });
     if (response.status === 404) {
-      continue;
+      return null;
     }
     if (response.status !== 200) {
       throw new TransientError(`Spee-Dee answered HTTP ${response.status}.`);
     }
-    snapshots.push(pageSnapshot(response.body, barcode, report));
-  }
-  return { snapshots, complete: true };
+    return pageSnapshot(response.body, barcode, report);
+  });
 }
-var speeDee = defineCarrier({
+var speeDee = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
@@ -188,12 +455,12 @@ var speeDee = defineCarrier({
 
 // speedee.entry.ts
 var values = Object.values(speedee_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/speedee/index.ts must export one provider");
 }
-var speedee_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var speedee_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   speedee_entry_default as default
 };

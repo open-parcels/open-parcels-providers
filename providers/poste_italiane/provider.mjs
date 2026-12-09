@@ -10,24 +10,32 @@ var poste_italiane_exports = {};
 __export(poste_italiane_exports, {
   posteItaliane: () => posteItaliane
 });
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import {
-  echoRef,
-  carrierPattern,
-  defineCarrier,
-  isoTime,
-  objects,
-  readObject,
-  snapshot,
-  text as kitText,
-  TransientError,
-  UnexpectedResponseError,
-  rulesTrackingUrl
-} from "open-parcels/provider";
+
+// open-parcels-api:api
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var carrierPattern2 = server.carrierPattern;
+var cleanText2 = server.cleanText;
+var defineCarrier2 = server.defineCarrier;
+var echoRef2 = server.echoRef;
+var isoTime2 = server.isoTime;
+var objects2 = server.objects;
+var readObject = server.readObject;
+var rulesStatus2 = server.rulesStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
 
 // providers/poste_italiane/status.ts
-import { cleanText, rulesStatus } from "open-parcels/provider";
-var fold = (value) => cleanText(value).toLowerCase();
+var fold = (value) => cleanText2(value).toLowerCase();
 var CARRIER_ID = "poste_italiane";
 function normalise(sentence) {
   return fold(sentence).replace(/\be'(?=\s)/g, "è");
@@ -37,7 +45,7 @@ function sentenceStatus(sentence) {
     return null;
   }
   const folded = normalise(sentence);
-  const mapped = rulesStatus(CARRIER_ID, { code: folded, text: folded, fields: { use: "status" } });
+  const mapped = rulesStatus2(CARRIER_ID, { code: folded, text: folded, fields: { use: "status" } });
   return mapped?.status ?? null;
 }
 function isPickupSentence(sentence) {
@@ -45,7 +53,7 @@ function isPickupSentence(sentence) {
     return false;
   }
   const folded = normalise(sentence);
-  return rulesStatus(CARRIER_ID, { text: folded, fields: { use: "pickup" } }) !== null;
+  return rulesStatus2(CARRIER_ID, { text: folded, fields: { use: "pickup" } }) !== null;
 }
 var MONTHS = [
   "gennaio",
@@ -79,14 +87,14 @@ function estimateDay(value) {
 }
 
 // providers/poste_italiane/index.ts
-var text = (value) => kitText(value, { numbers: false });
+var text3 = (value) => text(value, { numbers: false });
 var CARRIER_ID2 = "poste_italiane";
 var ZONE = "Europe/Rome";
 var HOST = "www.poste.it";
 var API = new URL(`https://${HOST}/online/dovequando/DQ-REST/ricercasemplice`);
-var BARCODE = carrierPattern("poste_italiane");
-var configSchema = z.object({});
-var secretSchema = z.null();
+var BARCODE = carrierPattern2("poste_italiane");
+var configSchema = z2.object({});
+var secretSchema = z2.null();
 async function lookUp(http, barcode) {
   const response = await http.request(API, {
     method: "POST",
@@ -103,7 +111,7 @@ async function lookUp(http, barcode) {
   }
   const payload = readObject(response, "Poste Italiane");
   const outcome = payload["esitoRicerca"];
-  if (outcome === "3" && text(payload["idTracciatura"]) !== null) {
+  if (outcome === "3" && text3(payload["idTracciatura"]) !== null) {
     return payload;
   }
   if (outcome === "1" || outcome === "2") {
@@ -113,15 +121,15 @@ async function lookUp(http, barcode) {
 }
 function pickupPoint(events) {
   for (const event of events) {
-    if (!isPickupSentence(text(event["statoLavorazione"]))) {
+    if (!isPickupSentence(text3(event["statoLavorazione"]))) {
       continue;
     }
-    const name = text(event["denominazioneUfficio"]);
+    const name = text3(event["denominazioneUfficio"]);
     if (name !== null) {
-      const address = text(event["indirizzoUfficio"]);
+      const address = text3(event["indirizzoUfficio"]);
       return address === null ? name : `${name}, ${address}`;
     }
-    const place = text(event["luogo"]);
+    const place = text3(event["luogo"]);
     if (place?.toUpperCase().startsWith("UFFICIO POSTALE") === true) {
       return place;
     }
@@ -129,10 +137,10 @@ function pickupPoint(events) {
   return null;
 }
 function toSnapshot(raw, barcode, report) {
-  const events = objects(raw["listaMovimenti"]).map((event) => ({ event, at: isoTime(event["dataOra"], { naive: "utc", epoch: "ms" }) })).filter((entry) => entry.at !== null).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const events = objects2(raw["listaMovimenti"]).map((event) => ({ event, at: isoTime2(event["dataOra"], { naive: "utc", epoch: "ms" }) })).filter((entry) => entry.at !== null).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const history = [];
   for (const { event, at } of events) {
-    const sentence = text(event["statoLavorazione"]);
+    const sentence = text3(event["statoLavorazione"]);
     if (sentence !== null) {
       history.push({ at, status: sentenceStatus(sentence), rawStatus: sentence, location: null });
     }
@@ -146,43 +154,36 @@ function toSnapshot(raw, barcode, report) {
     status = "delivered";
   }
   const delivered = status === "delivered";
-  const day = delivered ? null : estimateDay(text(raw["dataPrevistaConsegna"]));
-  const code = text(raw["idTracciatura"]) ?? barcode;
-  return snapshot({
+  const day = delivered ? null : estimateDay(text3(raw["dataPrevistaConsegna"]));
+  const code = text3(raw["idTracciatura"]) ?? barcode;
+  return snapshot2({
     carrier: CARRIER_ID2,
     // Filed under the code tracked; the carrier's own number (a re-label) is only a reference.
     trackingNumber: barcode,
-    externalRef: echoRef(code, barcode),
+    externalRef: echoRef2(code, barcode),
     status,
-    rawStatus: latest?.rawStatus ?? text(raw["stato"]),
+    rawStatus: latest?.rawStatus ?? text3(raw["stato"]),
     delivered,
     deliveredAt: delivered ? history.find((entry) => entry.status === "delivered")?.at ?? null : null,
-    expectedFrom: day === null ? null : isoTime(`${day}T00:00:00`, { naive: { zone: ZONE } }),
-    expectedTo: day === null ? null : isoTime(`${day}T23:59:59`, { naive: { zone: ZONE } }),
+    expectedFrom: day === null ? null : isoTime2(`${day}T00:00:00`, { naive: { zone: ZONE } }),
+    expectedTo: day === null ? null : isoTime2(`${day}T23:59:59`, { naive: { zone: ZONE } }),
     pickup: status === "at_pickup_point",
     pickupPoint: pickupPoint(events.map((entry) => entry.event)),
-    url: rulesTrackingUrl(CARRIER_ID2, code),
+    url: rulesTrackingUrl2(CARRIER_ID2, code),
     history,
     raw
   });
 }
-async function track(context, barcodes) {
-  const snapshots = [];
+function track(context, barcodes) {
   const report = (sentence) => {
     context.reportUnknown("status_text", sentence);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE.test(barcode)) {
-      continue;
-    }
+  return trackEach2(barcodes, BARCODE, async (barcode) => {
     const raw = await lookUp(context.http, barcode);
-    if (raw !== null) {
-      snapshots.push(toSnapshot(raw, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : toSnapshot(raw, barcode, report);
+  });
 }
-var posteItaliane = defineCarrier({
+var posteItaliane = defineCarrier2({
   id: CARRIER_ID2,
   configSchema,
   secretSchema,
@@ -198,12 +199,12 @@ var posteItaliane = defineCarrier({
 
 // poste_italiane.entry.ts
 var values = Object.values(poste_italiane_exports);
-var objects2 = values.filter((value) => typeof value === "object" && value !== null);
+var objects3 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
+if (objects3.length > 1 || objects3.length === 0 && functions.length !== 1) {
   throw new Error("providers/poste_italiane/index.ts must export one provider");
 }
-var poste_italiane_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
+var poste_italiane_entry_default = objects3.length === 1 ? objects3[0] : functions[0]();
 export {
   poste_italiane_entry_default as default
 };

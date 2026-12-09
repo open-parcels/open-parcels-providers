@@ -10,50 +10,79 @@ var bpost_exports = {};
 __export(bpost_exports, {
   bpost: () => bpost
 });
-import { z as z2 } from "zod";
-import {
-  asArray,
-  asObject as asObject2,
-  carrierPattern,
-  defineCarrier,
-  isObject as isObject2,
-  newestFirst as newestFirst2,
-  readObject,
-  recipientPostcode,
-  rulesTrackingUrl as rulesTrackingUrl2,
-  SignInRejectedError as SignInRejectedError2,
-  snapshot as snapshot2,
-  text as text2,
-  trackEach,
-  TransientError as TransientError2,
-  UnexpectedResponseError as UnexpectedResponseError2,
-  zonedIso
-} from "open-parcels/provider";
+import { z as z3 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:kit/units.ts
+var KG_PER = {
+  g: 1e-3,
+  kg: 1,
+  lb: 0.45359237,
+  oz: 0.028349523125
+};
+function weightKg(value, unit, options = {}) {
+  if (value === null || value === void 0 || !Number.isFinite(value)) {
+    return null;
+  }
+  if (options.positive !== false && value <= 0) {
+    return null;
+  }
+  const kg = unit === "g" ? value / 1e3 : unit === "kg" ? value : value * KG_PER[unit];
+  if (options.digits === void 0) {
+    return kg;
+  }
+  const scale = 10 ** options.digits;
+  return Math.round(kg * scale) / scale;
+}
+
+// open-parcels-kit:postcode.ts
+import { z } from "zod";
+var GENERIC_POSTCODE = /^[A-Z0-9 -]{3,10}$/i;
+var CLEANERS = {
+  upper: (value) => value.trim().toUpperCase(),
+  compact: (value) => value.replace(/\s+/g, "").toUpperCase(),
+  spaced: (value) => value.trim().toUpperCase().replace(/\s+/g, " ")
+};
+function postcodeSchema(options = {}) {
+  const pattern = options.pattern ?? GENERIC_POSTCODE;
+  const clean = options.clean ?? "trim";
+  if (clean === "none") return z.string().regex(pattern);
+  if (clean === "trim") return z.string().trim().regex(pattern);
+  return z.string().transform(CLEANERS[clean]).pipe(z.string().regex(pattern));
+}
+
+// open-parcels-api:api
+var SignInRejectedError = server.SignInRejectedError;
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var asArray2 = server.asArray;
+var asObject2 = server.asObject;
+var carrierKey2 = server.carrierKey;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var newestFirst2 = server.newestFirst;
+var parseJsonBody2 = server.parseJsonBody;
+var readObject = server.readObject;
+var recipientPostcode2 = server.recipientPostcode;
+var ruleStatus2 = server.ruleStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
+var unknownReporter2 = server.unknownReporter;
+var zonedIso2 = server.zonedIso;
 
 // providers/bpost/account.ts
-import { z } from "zod";
-import {
-  asArray as asList,
-  asObject,
-  carrierKey,
-  isObject,
-  isoTime,
-  newestFirst,
-  parseJsonBody,
-  SignInRejectedError,
-  snapshot,
-  TransientError,
-  UnexpectedResponseError,
-  unknownReporter,
-  text,
-  rulesTrackingUrl
-} from "open-parcels/provider";
+import { z as z2 } from "zod";
 
 // providers/bpost/status.ts
-import { ruleStatus } from "open-parcels/provider";
 var CARRIER_ID = "bpost";
 function stepStatus(knownProcessStep, name, report) {
-  const fromCode = ruleStatus(CARRIER_ID, knownProcessStep);
+  const fromCode = ruleStatus2(CARRIER_ID, knownProcessStep);
   if (fromCode !== null) {
     return fromCode;
   }
@@ -63,14 +92,14 @@ function stepStatus(knownProcessStep, name, report) {
   if (name === null) {
     return null;
   }
-  const exact = ruleStatus(CARRIER_ID, name) ?? ruleStatus(CARRIER_ID, `name:${name.toLowerCase()}`);
+  const exact = ruleStatus2(CARRIER_ID, name) ?? ruleStatus2(CARRIER_ID, `name:${name.toLowerCase()}`);
   if (exact !== null) {
     return exact;
   }
   report(`activeStep:${name}`);
   const segments = name.toLowerCase().split("_");
   for (let length = segments.length; length > 0; length -= 1) {
-    const prefix = ruleStatus(CARRIER_ID, `prefix:${segments.slice(0, length).join("_")}`);
+    const prefix = ruleStatus2(CARRIER_ID, `prefix:${segments.slice(0, length).join("_")}`);
     if (prefix !== null) {
       return prefix;
     }
@@ -83,12 +112,12 @@ var ACCOUNT_HOST = "mybpost.bpost.cloud";
 var API = `https://${ACCOUNT_HOST}/prod_v2`;
 var ZONE = "Europe/Brussels";
 var HISTORY_LIMIT = 20;
-var tokensSchema = z.object({ access: z.string().min(1), refresh: z.string().min(1) });
+var tokensSchema = z2.object({ access: z2.string().min(1), refresh: z2.string().min(1) });
 var Refused = class extends Error {
   name = "Refused";
 };
 function tokensFrom(payload) {
-  const response = asObject(asObject(payload)["response"]);
+  const response = asObject2(asObject2(payload)["response"]);
   const access = text(response["accessToken"]) ?? text(response["token"]);
   const refresh = text(response["refreshToken"]);
   if (access === null || refresh === null) {
@@ -108,13 +137,13 @@ var Account = class {
   #renewed = false;
   async #post(path, body, options) {
     const headers = {
-      "x-api-key": carrierKey("bpost", "app_key"),
+      "x-api-key": carrierKey2("bpost", "app_key"),
       "content-type": "application/json",
-      os: carrierKey("bpost", "app_os"),
-      osVersion: carrierKey("bpost", "app_os_version")
+      os: carrierKey2("bpost", "app_os"),
+      osVersion: carrierKey2("bpost", "app_os_version")
     };
     if (options.app) {
-      headers["appVersion"] = carrierKey("bpost", "app_version");
+      headers["appVersion"] = carrierKey2("bpost", "app_version");
       headers["appLang"] = "en";
     }
     if (options.auth && this.#tokens !== null) {
@@ -125,9 +154,9 @@ var Account = class {
       headers,
       body: JSON.stringify(body)
     });
-    const payload = parseJsonBody(response.body);
+    const payload = parseJsonBody2(response.body);
     if (response.status === 401 || response.status === 403) {
-      if (text(asObject(payload)["code"]) === "APPVERSION_NOT_SUPPORTED" || !isObject(payload)) {
+      if (text(asObject2(payload)["code"]) === "APPVERSION_NOT_SUPPORTED" || !isObject2(payload)) {
         this.context.logger.warn({ path }, "My bpost refused the app's key or version.");
         throw new TransientError("My bpost no longer accepts this app version or key.");
       }
@@ -207,9 +236,9 @@ var Account = class {
   }
 };
 function localTime(value, fallback = "00:00") {
-  const entry = asObject(value);
+  const entry = asObject2(value);
   const day = text(entry["day"]) ?? text(entry["date"]);
-  return day === null ? null : isoTime(`${day}T${text(entry["time"]) ?? fallback}`, { naive: { zone: ZONE } });
+  return day === null ? null : isoTime2(`${day}T${text(entry["time"]) ?? fallback}`, { naive: { zone: ZONE } });
 }
 function currentStatus(raw) {
   for (const key of ["currentStatus", "parcelMainStatus", "status"]) {
@@ -218,7 +247,7 @@ function currentStatus(raw) {
       return value;
     }
   }
-  const active = asList(raw["deliverySteps"]).filter(isObject).find((step) => step["status"] === "active");
+  const active = asArray2(raw["deliverySteps"]).filter(isObject2).find((step) => step["status"] === "active");
   return text(active?.["knownProcessStep"]) ?? text(active?.["name"]) ?? text(raw["parcelActiveStatus"]);
 }
 function accountSnapshot(raw, report) {
@@ -230,12 +259,12 @@ function accountSnapshot(raw, report) {
   const status = stepStatus(rawStatus, null, report);
   const deliveredAt = localTime(raw["actualDeliveryTime"]);
   const delivered = deliveredAt !== null || status === "delivered";
-  const eta = asObject(raw["eta"]);
+  const eta = asObject2(raw["eta"]);
   const point = raw["deliveryPoint"];
-  const details = asObject(raw["viewParcelDetails"]);
+  const details = asObject2(raw["viewParcelDetails"]);
   const grams = raw["weightInGrams"] ?? details["weightInGrams"];
   const day = text(eta["day"]);
-  return snapshot({
+  return snapshot2({
     carrier: "bpost",
     trackingNumber: barcode,
     direction: ["SENDER", "SHIPPER", "OUTGOING"].includes(
@@ -247,16 +276,16 @@ function accountSnapshot(raw, report) {
     deliveredAt,
     expectedFrom: delivered || day === null ? null : localTime({ day, time: text(eta["time1"]) ?? "00:00" }),
     expectedTo: delivered || day === null ? null : localTime({ day, time: text(eta["time2"]) ?? "23:59:59" }),
-    pickup: isObject(point) || status === "at_pickup_point",
-    pickupPoint: isObject(point) ? text(point["name"]) : null,
-    url: rulesTrackingUrl("bpost", barcode),
-    sender: text(asObject(raw["sender"])["name"]),
-    receiver: text(asObject(raw["receiver"])["name"]),
-    weightKg: typeof grams === "number" && grams > 0 ? grams / 1e3 : null,
-    history: newestFirst(
-      asList(raw["events"]).filter(isObject).flatMap((event) => {
+    pickup: isObject2(point) || status === "at_pickup_point",
+    pickupPoint: isObject2(point) ? text(point["name"]) : null,
+    url: rulesTrackingUrl2("bpost", barcode),
+    sender: text(asObject2(raw["sender"])["name"]),
+    receiver: text(asObject2(raw["receiver"])["name"]),
+    weightKg: weightKg(typeof grams === "number" ? grams : null, "g"),
+    history: newestFirst2(
+      asArray2(raw["events"]).filter(isObject2).flatMap((event) => {
         const at = localTime(event);
-        const key = text(event["key"]) ?? text(asObject(asObject(event["key"])["EN"])["description"]);
+        const key = text(event["key"]) ?? text(asObject2(asObject2(event["key"])["EN"])["description"]);
         return at === null || key === null ? [] : [{ at, rawStatus: key, status: null, location: null }];
       })
     ).slice(0, HISTORY_LIMIT),
@@ -265,20 +294,20 @@ function accountSnapshot(raw, report) {
 }
 async function fetchBpostAccount(context) {
   const account = new Account(context);
-  const list = asObject(await account.call("parcel/getparcelslist", { appLang: "en" }));
+  const list = asObject2(await account.call("parcel/getparcelslist", { appLang: "en" }));
   if (list["dbError"] === "Err_1005") {
     return { snapshots: [], complete: true };
   }
-  const items = asObject(list["response"] ?? list)["items"];
+  const items = asObject2(list["response"] ?? list)["items"];
   if (!Array.isArray(items)) {
     throw new UnexpectedResponseError("My bpost's parcel list has an unexpected shape.");
   }
-  const summaries = items.filter(isObject).filter((item) => text(item["itemCode"]) !== null);
+  const summaries = items.filter(isObject2).filter((item) => text(item["itemCode"]) !== null);
   if (summaries.length === 0) {
     return { snapshots: [], complete: items.length === 0 };
   }
-  const detail = asObject(
-    asObject(
+  const detail = asObject2(
+    asObject2(
       await account.call("parcel/getparcelsv3", {
         appLang: "en",
         isFirstPageCall: true,
@@ -291,10 +320,10 @@ async function fetchBpostAccount(context) {
     )["response"]
   );
   const entries = [
-    ...Object.values(asObject(detail["active"])).flatMap((group) => asList(group).filter(isObject)),
-    ...asList(detail["history"]).filter(isObject)
+    ...Object.values(asObject2(detail["active"])).flatMap((group) => asArray2(group).filter(isObject2)),
+    ...asArray2(detail["history"]).filter(isObject2)
   ];
-  const report = unknownReporter(context, "status_code");
+  const report = unknownReporter2(context, "status_code");
   const snapshots = entries.map((raw) => accountSnapshot(raw, report)).filter((parcel) => parcel !== null);
   return { snapshots, complete: false };
 }
@@ -303,7 +332,7 @@ async function fetchBpostAccount(context) {
 var CARRIER_ID2 = "bpost";
 var HOST = "track.bpost.cloud";
 var ZONE2 = "Europe/Brussels";
-var PLAUSIBLE = carrierPattern("bpost");
+var PLAUSIBLE = carrierPattern2("bpost");
 var LANGUAGES = ["en", "nl", "fr"];
 var NOT_FOUND = /^(NO_DATA_FOUND|ITEM_NOT_FOUND|NOT_FOUND)$/i;
 async function lookUp(http, barcode, postalCode) {
@@ -312,28 +341,28 @@ async function lookUp(http, barcode, postalCode) {
   url.searchParams.set("postalCode", postalCode);
   const response = await http.request(url, { headers: { accept: "application/json" } });
   if (response.status !== 200) {
-    throw new TransientError2(`bpost tracking answered HTTP ${response.status}.`);
+    throw new TransientError(`bpost tracking answered HTTP ${response.status}.`);
   }
   const payload = readObject(response, "bpost tracking");
   if ("error" in payload) {
-    if (NOT_FOUND.test(text2(payload["error"]) ?? "")) {
+    if (NOT_FOUND.test(text(payload["error"]) ?? "")) {
       return null;
     }
-    throw new UnexpectedResponseError2("bpost tracking answered with an error it does not explain.");
+    throw new UnexpectedResponseError("bpost tracking answered with an error it does not explain.");
   }
   if (!Array.isArray(payload["items"])) {
-    throw new UnexpectedResponseError2("bpost tracking answered without its item list.");
+    throw new UnexpectedResponseError("bpost tracking answered without its item list.");
   }
-  const item = asArray(payload["items"])[0];
+  const item = asArray2(payload["items"])[0];
   return isObject2(item) ? item : null;
 }
 function localTime2(day, time, fallback = "00:00") {
-  const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text2(day) ?? "");
-  const clock = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(text2(time) ?? fallback);
+  const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text(day) ?? "");
+  const clock = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(text(time) ?? fallback);
   if (date === null || clock === null) {
     return null;
   }
-  return zonedIso(
+  return zonedIso2(
     {
       year: Number(date[1]),
       month: Number(date[2]),
@@ -347,11 +376,11 @@ function localTime2(day, time, fallback = "00:00") {
 }
 function localized(node, language) {
   const texts = asObject2(node);
-  return text2(asObject2(texts[language.toUpperCase()])["description"]) ?? text2(asObject2(texts["EN"])["description"]);
+  return text(asObject2(texts[language.toUpperCase()])["description"]) ?? text(asObject2(texts["EN"])["description"]);
 }
 function history(item, language) {
   const events = [];
-  for (const entry of asArray(item["events"])) {
+  for (const entry of asArray2(item["events"])) {
     const event = asObject2(entry);
     const at = localTime2(event["date"], event["time"]);
     const rawStatus = localized(event["key"], language);
@@ -364,17 +393,17 @@ function history(item, language) {
 function plannedWindow(item) {
   const range = asObject2(item["expectedDeliveryTimeRange"]);
   return {
-    from: localTime2(range["day"], text2(range["time1"]) ?? "00:00"),
-    to: localTime2(range["day"], text2(range["time2"]) ?? "23:59:59")
+    from: localTime2(range["day"], text(range["time1"]) ?? "00:00"),
+    to: localTime2(range["day"], text(range["time2"]) ?? "23:59:59")
   };
 }
 function bpostSnapshot(input, report) {
   const { item, barcode, postalCode, language } = input;
   const step = asObject2(item["activeStep"]);
-  const knownStep = text2(step["knownProcessStep"]);
-  const status = stepStatus(knownStep, text2(step["name"]), report);
+  const knownStep = text(step["knownProcessStep"]);
+  const status = stepStatus(knownStep, text(step["name"]), report);
   const deliveredTime = asObject2(asObject2(item["actualDeliveryInformation"])["actualDeliveryTime"]);
-  const delivered = text2(deliveredTime["day"]) !== null;
+  const delivered = text(deliveredTime["day"]) !== null;
   const window = delivered ? { from: null, to: null } : plannedWindow(item);
   const point = item["deliveryPoint"];
   const grams = item["weightInGrams"];
@@ -382,31 +411,31 @@ function bpostSnapshot(input, report) {
     carrier: CARRIER_ID2,
     trackingNumber: barcode,
     status,
-    rawStatus: knownStep ?? text2(step["name"]),
+    rawStatus: knownStep ?? text(step["name"]),
     delivered,
     deliveredAt: delivered ? localTime2(deliveredTime["day"], deliveredTime["time"]) : null,
     expectedFrom: window.from,
     expectedTo: window.to,
     // bpost names the pickup point as soon as the parcel is routed there.
     pickup: isObject2(point) || status === "at_pickup_point",
-    pickupPoint: isObject2(point) ? text2(point["name"]) : null,
+    pickupPoint: isObject2(point) ? text(point["name"]) : null,
     url: rulesTrackingUrl2(CARRIER_ID2, barcode, language, { postcode: postalCode }),
-    sender: text2(item["senderCommercialName"]) ?? text2(asObject2(item["sender"])["name"]),
-    receiver: text2(asObject2(item["receiver"])["name"]) ?? text2(asObject2(item["announcedReceiver"])["name"]),
-    weightKg: typeof grams === "number" && grams > 0 ? grams / 1e3 : null,
+    sender: text(item["senderCommercialName"]) ?? text(asObject2(item["sender"])["name"]),
+    receiver: text(asObject2(item["receiver"])["name"]) ?? text(asObject2(item["announcedReceiver"])["name"]),
+    weightKg: weightKg(typeof grams === "number" ? grams : null, "g"),
     history: history(item, language),
     raw: item
   });
 }
-var configSchema = z2.looseObject({
-  postalCode: z2.string().regex(/^[A-Z0-9 -]{3,10}$/i).optional().describe("The recipient's postcode; bpost's tracking needs it with every barcode.").meta({ title: "Postcode" }),
-  language: z2.enum(LANGUAGES).default("en").describe("Language of bpost's event texts.").meta({ title: "Language" })
+var configSchema = z3.looseObject({
+  postalCode: postcodeSchema({ clean: "none" }).optional().describe("The recipient's postcode; bpost's tracking needs it with every barcode.").meta({ title: "Postcode" }),
+  language: z3.enum(LANGUAGES).default("en").describe("Language of bpost's event texts.").meta({ title: "Language" })
 });
-var secretSchema = z2.object({
-  username: z2.string().min(1).meta({ title: "Username" }),
-  password: z2.string().min(1).meta({ title: "Password" })
+var secretSchema = z3.object({
+  username: z3.string().min(1).meta({ title: "Username" }),
+  password: z3.string().min(1).meta({ title: "Password" })
 }).nullable();
-var bpost = defineCarrier({
+var bpost = defineCarrier2({
   id: CARRIER_ID2,
   configSchema,
   secretSchema,
@@ -424,12 +453,12 @@ var bpost = defineCarrier({
   fetchAccount: async (context) => {
     const secret = context.secret;
     if (secret === null) {
-      throw new SignInRejectedError2("The My bpost account needs an e-mail address and password.");
+      throw new SignInRejectedError("The My bpost account needs an e-mail address and password.");
     }
     return await fetchBpostAccount({ ...context, secret });
   },
-  track: (context, barcodes) => trackEach(barcodes, PLAUSIBLE, async (barcode) => {
-    const postalCode = recipientPostcode(context, context.config.postalCode, "bpost");
+  track: (context, barcodes) => trackEach2(barcodes, PLAUSIBLE, async (barcode) => {
+    const postalCode = recipientPostcode2(context, context.config.postalCode, "bpost");
     const item = await lookUp(context.http, barcode, postalCode);
     return item === null ? null : bpostSnapshot(
       {
@@ -447,12 +476,12 @@ var bpost = defineCarrier({
 
 // bpost.entry.ts
 var values = Object.values(bpost_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/bpost/index.ts must export one provider");
 }
-var bpost_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var bpost_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   bpost_entry_default as default
 };

@@ -10,33 +10,40 @@ var ukrposhta_exports = {};
 __export(ukrposhta_exports, {
   ukrposhta: () => ukrposhta
 });
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import {
-  carrierPattern,
-  defineCarrier,
-  echoRef,
-  snapshot,
-  TransientError,
-  UnexpectedResponseError,
-  rulesTrackingUrl
-} from "open-parcels/provider";
-import {
-  carrierKey,
-  expectStatus,
-  isObject,
-  isoTime,
-  readJson,
-  ruleStatus,
-  ruleTextStatus,
-  text
-} from "open-parcels/provider";
+
+// open-parcels-api:api
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var carrierKey2 = server.carrierKey;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var echoRef2 = server.echoRef;
+var expectStatus2 = server.expectStatus;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var readJson = server.readJson;
+var ruleStatus2 = server.ruleStatus;
+var ruleTextStatus2 = server.ruleTextStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
+
+// providers/ukrposhta/index.ts
 var CARRIER_ID = "ukrposhta";
 var API_HOST = "www.ukrposhta.ua";
 var ZONE = "Europe/Kyiv";
-var publicBearer = () => carrierKey(CARRIER_ID, "public_bearer");
-var BARCODE_PATTERN = carrierPattern("ukrposhta");
-var configSchema = z.looseObject({});
-var secretSchema = z.null();
+var publicBearer = () => carrierKey2(CARRIER_ID, "public_bearer");
+var BARCODE_PATTERN = carrierPattern2("ukrposhta");
+var configSchema = z2.looseObject({});
+var secretSchema = z2.null();
 async function lookUp(http, barcode) {
   const url = new URL(`https://${API_HOST}/status-tracking/0.0.1/statuses`);
   url.searchParams.set("barcode", barcode);
@@ -52,9 +59,9 @@ async function lookUp(http, barcode) {
   if (response.status === 404) {
     return null;
   }
-  expectStatus(response, "Ukrposhta", 200);
+  expectStatus2(response, "Ukrposhta", 200);
   const payload = readJson(response, "Ukrposhta");
-  if (!Array.isArray(payload) || !payload.every(isObject)) {
+  if (!Array.isArray(payload) || !payload.every(isObject2)) {
     throw new UnexpectedResponseError("Ukrposhta did not answer with a list of events.");
   }
   return payload.length === 0 ? null : payload;
@@ -63,8 +70,8 @@ function classify(events) {
   let returning = false;
   return events.map((event) => {
     const code = text(event["event"]);
-    const byCode = code === null ? null : ruleStatus(CARRIER_ID, code);
-    returning ||= byCode === "returning" || ruleTextStatus(CARRIER_ID, text(event["eventName"])) === "returning";
+    const byCode = code === null ? null : ruleStatus2(CARRIER_ID, code);
+    returning ||= byCode === "returning" || ruleTextStatus2(CARRIER_ID, text(event["eventName"])) === "returning";
     const status = returning ? "returning" : byCode;
     return { event, code, status };
   });
@@ -76,7 +83,7 @@ function rawText(event) {
 function history(classified) {
   const events = [];
   for (const { event, status } of classified) {
-    const at = isoTime(event["date"], { naive: { zone: ZONE }, dateOnly: false });
+    const at = isoTime2(event["date"], { naive: { zone: ZONE }, dateOnly: false });
     const rawStatus = rawText(event);
     if (at !== null && rawStatus !== null) {
       events.push({ at, status, rawStatus, location: null });
@@ -94,38 +101,31 @@ function ukrposhtaSnapshot(events, barcode, report) {
   const delivered = status === "delivered";
   const deliveredEvent = delivered ? [...classified].reverse().find((entry) => entry.status === "delivered") : void 0;
   const code = text(final?.event["barcode"]) ?? barcode;
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     // Filed under the code tracked; the carrier's own number (a re-label) is only a reference.
     trackingNumber: barcode,
-    externalRef: echoRef(code, barcode),
+    externalRef: echoRef2(code, barcode),
     status,
     rawStatus: final === void 0 ? null : rawText(final.event),
     delivered,
-    deliveredAt: deliveredEvent === void 0 ? null : isoTime(deliveredEvent.event["date"], { naive: { zone: ZONE }, dateOnly: false }),
+    deliveredAt: deliveredEvent === void 0 ? null : isoTime2(deliveredEvent.event["date"], { naive: { zone: ZONE }, dateOnly: false }),
     pickup: status === "at_pickup_point",
-    url: rulesTrackingUrl(CARRIER_ID, code),
+    url: rulesTrackingUrl2(CARRIER_ID, code),
     history: history(classified),
     raw: { trackingNumber: barcode, events }
   });
 }
-async function track(context, barcodes) {
-  const snapshots = [];
+function track(context, barcodes) {
   const report = (code) => {
     context.reportUnknown("event_code", code);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return trackEach2(barcodes, BARCODE_PATTERN, async (barcode) => {
     const events = await lookUp(context.http, barcode);
-    if (events !== null) {
-      snapshots.push(ukrposhtaSnapshot(events, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return events === null ? null : ukrposhtaSnapshot(events, barcode, report);
+  });
 }
-var ukrposhta = defineCarrier({
+var ukrposhta = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
@@ -138,12 +138,12 @@ var ukrposhta = defineCarrier({
 
 // ukrposhta.entry.ts
 var values = Object.values(ukrposhta_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/ukrposhta/index.ts must export one provider");
 }
-var ukrposhta_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var ukrposhta_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   ukrposhta_entry_default as default
 };

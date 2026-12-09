@@ -10,25 +10,38 @@ var dpd_exports = {};
 __export(dpd_exports, {
   dpd: () => dpd
 });
-import { z as z3 } from "zod";
-import { carrierKey, defineCarrier } from "open-parcels/provider";
+import { z as z4 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
+import { z } from "zod";
+
+// open-parcels-api:api
+var CaptchaError2 = server.CaptchaError;
+var ConnectionResetError2 = server.ConnectionResetError;
+var SignInRejectedError = server.SignInRejectedError;
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var carrierKey2 = server.carrierKey;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var restoreJar2 = server.restoreJar;
+var rulesStatus2 = server.rulesStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var serializeJar2 = server.serializeJar;
+var snapshot2 = server.snapshot;
+var textOf2 = server.textOf;
+var trackEach2 = server.trackEach;
+var unescapeHtml2 = server.unescapeHtml;
+var wallTimeAt2 = server.wallTimeAt;
+var zonedIso2 = server.zonedIso;
 
 // providers/dpd/account.ts
-import { z } from "zod";
-import {
-  CaptchaError,
-  restoreJar,
-  serializeJar,
-  SignInRejectedError,
-  TransientError,
-  UnexpectedResponseError as UnexpectedResponseError2
-} from "open-parcels/provider";
-
-// providers/dpd/account-page.ts
-import { textOf as textOf2 } from "open-parcels/provider";
+import { z as z2 } from "zod";
 
 // providers/dpd/html.ts
-import { textOf, unescapeHtml } from "open-parcels/provider";
 var ATTRIBUTE = /([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 var OPENING_TAG = /<([A-Za-z][\w:-]*)\b([^>]*)>/g;
 var INPUT = /<input\b([^>]*)>/gi;
@@ -38,7 +51,7 @@ function attributes(raw) {
   for (const match of raw.matchAll(ATTRIBUTE)) {
     const name = match[1]?.toLowerCase();
     if (name !== void 0) {
-      result.set(name, unescapeHtml(match[2] ?? match[3] ?? ""));
+      result.set(name, unescapeHtml2(match[2] ?? match[3] ?? ""));
     }
   }
   return result;
@@ -56,7 +69,7 @@ var Page = class {
       }
       const start = match.index + match[0].length;
       const end = VOID_TAGS.has(tag) ? -1 : lowered.indexOf(`</${tag}`, start);
-      this.#controls.set(id, { attrs, text: end === -1 ? "" : textOf(html.slice(start, end)) });
+      this.#controls.set(id, { attrs, text: end === -1 ? "" : textOf2(html.slice(start, end)) });
     }
   }
   html;
@@ -146,11 +159,11 @@ function icon(control) {
 }
 function tabCounter(page, tab, missing) {
   const id = `${PREFIX}counterGet${tab.charAt(0).toUpperCase()}${tab.slice(1)}Parcel`;
-  const text = page.text(id);
-  if (text === void 0) {
+  const text3 = page.text(id);
+  if (text3 === void 0) {
     missing(id);
   }
-  return text !== void 0 && /^\d+$/.test(text) ? Number(text) : null;
+  return text3 !== void 0 && /^\d+$/.test(text3) ? Number(text3) : null;
 }
 function listRows(page, missing) {
   const rows = [];
@@ -183,12 +196,12 @@ function readDetail(page, missing) {
     return null;
   }
   const slots = SLOTS.map((slot) => {
-    const text = page.text(`${PREFIX}labStatus${slot}`);
+    const text3 = page.text(`${PREFIX}labStatus${slot}`);
     const date = page.text(`${PREFIX}labStatus${slot}Date`);
-    if (text === void 0 || date === void 0) {
+    if (text3 === void 0 || date === void 0) {
       missing(`${PREFIX}labStatus${slot}`);
     }
-    return { slot, text: text ?? "", date: date ?? "" };
+    return { slot, text: text3 ?? "", date: date ?? "" };
   });
   return {
     barcode,
@@ -199,19 +212,12 @@ function readDetail(page, missing) {
   };
 }
 
-// providers/dpd/account-normalize.ts
-import { snapshot } from "open-parcels/provider";
-
 // providers/dpd/status.ts
-import {
-  rulesStatus,
-  rulesTrackingUrl
-} from "open-parcels/provider";
 function mapDpd(raw) {
-  return rulesStatus("dpd", raw);
+  return rulesStatus2("dpd", raw);
 }
-function textStatus(text) {
-  return text.trim() === "" ? null : mapDpd({ text })?.status ?? null;
+function textStatus(text3) {
+  return text3.trim() === "" ? null : mapDpd({ text: text3 })?.status ?? null;
 }
 function trackingStepStatus(code) {
   return mapDpd({ code: `step:${code}` })?.status ?? mapDpd({ code })?.status ?? null;
@@ -230,14 +236,13 @@ var KNOWN_SLOT_TEXTS = new Set(
     "Retoure Paket an DPD übergeben",
     "Retoure unterwegs",
     "Retoure an Versender"
-  ].map((text) => text.toLowerCase())
+  ].map((text3) => text3.toLowerCase())
 );
 function publicUrl(barcode) {
-  return rulesTrackingUrl("dpd", barcode, "de");
+  return rulesTrackingUrl2("dpd", barcode, "de");
 }
 
 // providers/dpd/time.ts
-import { UnexpectedResponseError, wallTimeAt, zonedIso } from "open-parcels/provider";
 var ZONE = "Europe/Berlin";
 var DAY_MS = 24 * 36e5;
 var FUTURE_TOLERANCE_DAYS = 7;
@@ -246,21 +251,21 @@ function isRealDay({ year, month, day }) {
   return probe.getUTCMonth() === month - 1 && probe.getUTCDate() === day;
 }
 function localIso(day, hour = 0, minute = 0, second = 0) {
-  const iso = zonedIso({ ...day, hour, minute, second }, ZONE);
+  const iso = zonedIso2({ ...day, hour, minute, second }, ZONE);
   if (iso === null) {
     throw new UnexpectedResponseError("DPD showed a local time that does not exist.");
   }
   return iso;
 }
 function todayIn(now) {
-  const { year, month, day } = wallTimeAt(now.getTime(), ZONE);
+  const { year, month, day } = wallTimeAt2(now.getTime(), ZONE);
   return { year, month, day };
 }
 var ordinal = (day) => Date.UTC(day.year, day.month - 1, day.day) / DAY_MS;
 function inferYears(raw, today) {
   let previous = null;
-  return raw.map((text) => {
-    const match = /^(\d{1,2})\.(\d{1,2})\.$/.exec(text.trim());
+  return raw.map((text3) => {
+    const match = /^(\d{1,2})\.(\d{1,2})\.$/.exec(text3.trim());
     if (match === null) {
       return null;
     }
@@ -291,8 +296,8 @@ function dayInSentence(sentence, today) {
   const day = { year: Number(match[3]), month: Number(match[2]), day: Number(match[1]) };
   return isRealDay(day) ? day : null;
 }
-function localTimestamp(text) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(text.trim());
+function localTimestamp(text3) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(text3.trim());
   if (match === null) {
     return null;
   }
@@ -346,11 +351,11 @@ function history(slots, days, returning) {
   });
   return events;
 }
-function weightKg(text) {
-  if (!/^\d+(?:[.,]\d+)?$/.test(text)) {
+function weightKg2(text3) {
+  if (!/^\d+(?:[.,]\d+)?$/.test(text3)) {
     return null;
   }
-  const value = Number(text.replace(",", "."));
+  const value = Number(text3.replace(",", "."));
   return value > 0 ? value : null;
 }
 function collectUnknowns(parcel, status, report) {
@@ -385,7 +390,7 @@ function accountSnapshot(parcel, today, report) {
   const delivered = status === "delivered";
   const deliveredDay = delivered ? dayOf("Delivered") ?? dayInSentence(row.sentence, today) : null;
   const loadedDay = status === "out_for_delivery" ? dayOf("CarLoad") : null;
-  return snapshot({
+  return snapshot2({
     carrier: "dpd",
     trackingNumber: row.barcode,
     direction: tab === "incoming" ? "receiving" : "sending",
@@ -397,7 +402,7 @@ function accountSnapshot(parcel, today, report) {
     expectedTo: loadedDay === null ? null : localIso(loadedDay, 23, 59, 59),
     pickup: status === "at_pickup_point",
     url: publicUrl(row.barcode),
-    weightKg: weightKg(detail?.weightText ?? ""),
+    weightKg: weightKg2(detail?.weightText ?? ""),
     history: history(historySlots, days, isReturn(row.sentence, historySlots)),
     raw: {
       tab,
@@ -423,23 +428,23 @@ var TAB_TARGETS = {
 };
 var rowTarget = (index) => `ctl00$ContentPlaceHolder1$repParcelList$ctl${String(index).padStart(2, "0")}$btnSelectParcel`;
 var UNOPENED_BACKOFF_MS = 60 * 6e4;
-var slotSchema = z.object({
-  slot: z.enum(["Start", "OnTheRoad", "DeliveryDepot", "CarLoad", "Delivered"]),
-  text: z.string(),
-  date: z.string()
+var slotSchema = z2.object({
+  slot: z2.enum(["Start", "OnTheRoad", "DeliveryDepot", "CarLoad", "Delivered"]),
+  text: z2.string(),
+  date: z2.string()
 });
-var detailSchema = z.object({
-  barcode: z.string(),
-  slots: z.array(slotSchema).readonly(),
-  icon: z.number().nullable(),
-  weightText: z.string(),
-  flowType: z.string()
+var detailSchema = z2.object({
+  barcode: z2.string(),
+  slots: z2.array(slotSchema).readonly(),
+  icon: z2.number().nullable(),
+  weightText: z2.string(),
+  flowType: z2.string()
 });
-var sessionSchema = z.object({
-  jar: z.unknown(),
-  signInBlockedUntil: z.number().nullable(),
+var sessionSchema = z2.object({
+  jar: z2.unknown(),
+  signInBlockedUntil: z2.number().nullable(),
   /** Detail panels by `tab:tracking number`, reused while the row's sentence and icon are unchanged. */
-  details: z.record(z.string(), z.object({ fingerprint: z.string(), detail: detailSchema }))
+  details: z2.record(z2.string(), z2.object({ fingerprint: z2.string(), detail: detailSchema }))
 });
 function loadState(saved) {
   const parsed = sessionSchema.safeParse(saved);
@@ -458,7 +463,7 @@ var AccountRun = class {
     this.context = context;
     this.credentials = credentials;
     this.#state = loadState(context.session.load());
-    this.#jar = restoreJar(this.#state.jar);
+    this.#jar = restoreJar2(this.#state.jar);
   }
   context;
   credentials;
@@ -480,7 +485,7 @@ var AccountRun = class {
   async #postback(url, html, target) {
     const fields = formFields(html);
     if (fields === null) {
-      throw new UnexpectedResponseError2("A myDPD page did not carry its form state.");
+      throw new UnexpectedResponseError("A myDPD page did not carry its form state.");
     }
     fields.set("__EVENTTARGET", target);
     fields.set("__EVENTARGUMENT", "");
@@ -510,7 +515,7 @@ var AccountRun = class {
     if (!isSignedIn(hopped.body)) {
       this.#state.signInBlockedUntil = now + UNOPENED_BACKOFF_MS;
       await this.#save();
-      throw new UnexpectedResponseError2("Signed in to myDPD, but the parcel list did not open.");
+      throw new UnexpectedResponseError("Signed in to myDPD, but the parcel list did not open.");
     }
     this.#state.signInBlockedUntil = null;
     return hopped.body;
@@ -531,7 +536,7 @@ var AccountRun = class {
     if (response.status >= 300 && response.status < 400 && location !== null) {
       const target = new URL(location, LOGIN_URL);
       if (target.hostname !== "portal.dpd.de" || !target.search.includes("dpd_token=")) {
-        throw new UnexpectedResponseError2("myDPD sign-in redirected somewhere unexpected.");
+        throw new UnexpectedResponseError("myDPD sign-in redirected somewhere unexpected.");
       }
       return this.#page(target.toString());
     }
@@ -539,15 +544,15 @@ var AccountRun = class {
       throw new TransientError(`myDPD sign-in answered HTTP ${response.status}.`);
     }
     if (hasCaptcha(response.body)) {
-      throw new CaptchaError("myDPD asks for a captcha at sign-in; sign in once in a browser.");
+      throw new CaptchaError2("myDPD asks for a captcha at sign-in; sign in once in a browser.");
     }
     if (loginRejected(response.body, this.credentials.username)) {
       throw new SignInRejectedError("myDPD rejected the username or password.");
     }
-    throw new UnexpectedResponseError2("myDPD sign-in returned an unexpected page.");
+    throw new UnexpectedResponseError("myDPD sign-in returned an unexpected page.");
   }
   async #save() {
-    this.#state.jar = serializeJar(this.#jar);
+    this.#state.jar = serializeJar2(this.#jar);
     await this.context.session.save(this.#state);
   }
   #reportMissing = (controlId) => {
@@ -602,7 +607,7 @@ var AccountRun = class {
   async #requireSignedIn(pending) {
     const response = await pending;
     if (!isSignedIn(response.body)) {
-      throw new UnexpectedResponseError2("The myDPD session ended in the middle of a poll.");
+      throw new UnexpectedResponseError("The myDPD session ended in the middle of a poll.");
     }
     return response.body;
   }
@@ -619,7 +624,7 @@ var AccountRun = class {
     try {
       fresh = await this.#requireSignedIn(this.#postback(INBOX_URL, html, rowTarget(row.index)));
     } catch (error) {
-      if (!(error instanceof TransientError) || error instanceof UnexpectedResponseError2) {
+      if (!(error instanceof TransientError) || error instanceof UnexpectedResponseError) {
         throw error;
       }
       this.context.logger.debug({ tab }, "A myDPD parcel detail was unavailable.");
@@ -642,7 +647,7 @@ function checkPage(response) {
     throw new TransientError("myDPD showed its error page.");
   }
   if (!(response.headers.get("content-type") ?? "").includes("html")) {
-    throw new UnexpectedResponseError2("myDPD returned something other than a page.");
+    throw new UnexpectedResponseError("myDPD returned something other than a page.");
   }
   return response;
 }
@@ -745,37 +750,30 @@ var DPD_EMAIL_RULES = [
 ];
 
 // providers/dpd/tracking.ts
-import { z as z2 } from "zod";
-import {
-  carrierPattern,
-  ConnectionResetError,
-  snapshot as snapshot2,
-  TransientError as TransientError2,
-  UnexpectedResponseError as UnexpectedResponseError3
-} from "open-parcels/provider";
+import { z as z3 } from "zod";
 var TRACKING_HOST = "tracking.dpd.de";
 var trackingApiUrl = (barcode) => new URL(`https://${TRACKING_HOST}/rest/plc/de_DE/${encodeURIComponent(barcode)}`);
-var BARCODE = carrierPattern("dpd");
-var contentSchema = z2.object({ content: z2.array(z2.string()).optional() }).loose();
-var statusInfoSchema = z2.object({
-  status: z2.string(),
-  statusHasBeenReached: z2.boolean().optional(),
-  isCurrentStatus: z2.boolean().optional(),
+var BARCODE = carrierPattern2("dpd");
+var contentSchema = z3.object({ content: z3.array(z3.string()).optional() }).loose();
+var statusInfoSchema = z3.object({
+  status: z3.string(),
+  statusHasBeenReached: z3.boolean().optional(),
+  isCurrentStatus: z3.boolean().optional(),
   description: contentSchema.nullish()
 }).loose();
-var scanSchema = z2.object({
-  date: z2.string(),
-  scanData: z2.object({
-    location: z2.string().nullish(),
-    scanType: z2.object({ code: z2.string().nullish() }).loose().nullish()
+var scanSchema = z3.object({
+  date: z3.string(),
+  scanData: z3.object({
+    location: z3.string().nullish(),
+    scanType: z3.object({ code: z3.string().nullish() }).loose().nullish()
   }).loose().nullish(),
   scanDescription: contentSchema.nullish()
 }).loose();
-var responseSchema = z2.object({
-  parcellifecycleResponse: z2.object({
-    parcelLifeCycleData: z2.object({
-      statusInfo: z2.array(statusInfoSchema).nullish(),
-      scanInfo: z2.object({ scan: z2.array(scanSchema).nullish() }).loose().nullish()
+var responseSchema = z3.object({
+  parcellifecycleResponse: z3.object({
+    parcelLifeCycleData: z3.object({
+      statusInfo: z3.array(statusInfoSchema).nullish(),
+      scanInfo: z3.object({ scan: z3.array(scanSchema).nullish() }).loose().nullish()
     }).loose().nullish()
   }).loose()
 }).loose();
@@ -787,15 +785,15 @@ function scanEvent(scan, report) {
     return null;
   }
   const code = scan.scanData?.scanType?.code ?? "";
-  const text = firstLine(scan.scanDescription);
-  const status = (code === "" ? null : mapDpd({ code })?.status) ?? textStatus(text);
+  const text3 = firstLine(scan.scanDescription);
+  const status = (code === "" ? null : mapDpd({ code })?.status) ?? textStatus(text3);
   if (status === null && code !== "") {
     report("scan_code", code);
   }
   return {
     at,
     status,
-    rawStatus: text === "" ? code : text,
+    rawStatus: text3 === "" ? code : text3,
     location: scan.scanData?.location?.trim() ?? null
   };
 }
@@ -843,24 +841,23 @@ async function trackDe(context, barcodes) {
   const report = (kind, key) => {
     context.reportUnknown(kind, key);
   };
-  const snapshots = [];
-  for (const barcode of barcodes.filter((code) => BARCODE.test(code))) {
+  return await trackEach2(barcodes, BARCODE, async (barcode) => {
     const response = await context.http.request(trackingApiUrl(barcode), {
       headers: { accept: "application/json", "accept-language": "de-DE,de;q=0.9" }
     }).catch((error) => {
-      if (error instanceof ConnectionResetError) {
-        throw new TransientError2(
+      if (error instanceof ConnectionResetError2) {
+        throw new TransientError(
           "DPD's public tracking is blocked by DPD's bot protection (the connection was reset). Switch public tracking off for this source, or follow the parcels with a myDPD account."
         );
       }
       throw error;
     });
     if (response.status === 404) {
-      continue;
+      return null;
     }
     const type = (response.headers.get("content-type") ?? "none").split(";")[0]?.trim();
     if (response.status !== 200) {
-      throw new TransientError2(
+      throw new TransientError(
         `DPD tracking answered HTTP ${String(response.status)} (${type ?? "none"}), expected 200 or 404.`
       );
     }
@@ -868,28 +865,27 @@ async function trackDe(context, barcodes) {
     try {
       body = response.json();
     } catch {
-      throw new UnexpectedResponseError3(
+      throw new UnexpectedResponseError(
         `DPD tracking answered HTTP 200 with ${type ?? "none"} that is not JSON (${String(response.body.length)} bytes${/<html/i.test(response.body) ? ", an HTML page" : ""}).`
       );
     }
     const parsed = responseSchema.safeParse(body);
     if (!parsed.success) {
       const where = parsed.error.issues.slice(0, 3).map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.code}`).join("; ");
-      throw new UnexpectedResponseError3(
+      throw new UnexpectedResponseError(
         `DPD tracking returned JSON of an unexpected shape (${where}); top-level keys: ${topKeys(body)}.`
       );
     }
     const data = parsed.data.parcellifecycleResponse.parcelLifeCycleData;
     if (data === null || data === void 0) {
-      continue;
+      return null;
     }
-    snapshots.push(lifeCycleSnapshot(barcode, data, report));
-  }
-  return { snapshots, complete: true };
+    return lifeCycleSnapshot(barcode, data, report);
+  });
 }
 
 // providers/dpd/index.ts
-var configSchema = z3.object({
+var configSchema = z4.object({
   /**
    * Look tracked codes up on the public tracking endpoint. Off by default: since late 2026 DPD's
    * bot protection resets every connection to its lookup endpoint from a non-browser client (a
@@ -897,14 +893,14 @@ var configSchema = z3.object({
    * page but its lookup request is still reset). Its robots.txt also asks crawlers to stay away.
    * Switch it on only if the endpoint answers again; the myDPD account works regardless.
    */
-  publicTracking: z3.boolean().default(false).meta({ title: "Public tracking" })
+  publicTracking: z4.boolean().default(false).meta({ title: "Public tracking" })
 });
-var secretSchema = z3.object({
-  username: z3.string().min(1).meta({ title: "Username" }),
-  password: z3.string().min(1).meta({ title: "Password" })
+var secretSchema = z4.object({
+  username: z4.string().min(1).meta({ title: "Username" }),
+  password: z4.string().min(1).meta({ title: "Password" })
 }).nullable();
 var ACCOUNT_LIMIT = { intervalMs: 4e3, burst: 2 };
-var dpd = defineCarrier({
+var dpd = defineCarrier2({
   id: "dpd",
   emailRules: DPD_EMAIL_RULES,
   configSchema,
@@ -923,7 +919,7 @@ var dpd = defineCarrier({
       "*": ACCOUNT_LIMIT
     },
     userAgent: {
-      value: carrierKey("dpd", "browser_user_agent"),
+      value: carrierKey2("dpd", "browser_user_agent"),
       reason: "The myDPD sign-in and account pages are served to browsers; other clients get a page without the parcel list."
     }
   },
@@ -933,12 +929,12 @@ var dpd = defineCarrier({
 
 // dpd.entry.ts
 var values = Object.values(dpd_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/dpd/index.ts must export one provider");
 }
-var dpd_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var dpd_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   dpd_entry_default as default
 };

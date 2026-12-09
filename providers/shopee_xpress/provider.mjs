@@ -10,29 +10,32 @@ var shopee_xpress_exports = {};
 __export(shopee_xpress_exports, {
   shopeeXpress: () => shopeeXpress
 });
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import {
-  carrierPattern,
-  asObject as asObject2,
-  defineCarrier,
-  isObject,
-  readJson,
-  TransientError,
-  UnexpectedResponseError
-} from "open-parcels/provider";
+
+// open-parcels-api:api
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var asArray2 = server.asArray;
+var asObject2 = server.asObject;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var echoRef2 = server.echoRef;
+var epochIso2 = server.epochIso;
+var isObject2 = server.isObject;
+var newestFirst2 = server.newestFirst;
+var readJson = server.readJson;
+var ruleStatus2 = server.ruleStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
 
 // providers/shopee_xpress/parse.ts
-import {
-  echoRef,
-  ruleStatus,
-  asArray,
-  asObject,
-  epochIso,
-  newestFirst,
-  snapshot,
-  text,
-  rulesTrackingUrl
-} from "open-parcels/provider";
 var CARRIER_ID = "shopee_xpress";
 var MARKETS = {
   BR: { host: "spx.com.br", language: "br", locale: "pt-BR" },
@@ -45,7 +48,7 @@ var MARKETS = {
 var MARKET_IDS = Object.keys(MARKETS);
 var STRINGS = { numbers: false };
 function epochSeconds(value) {
-  return typeof value === "number" && value > 0 ? epochIso(value, "s") : null;
+  return typeof value === "number" && value > 0 ? epochIso2(value, "s") : null;
 }
 function milestone(record) {
   const code = record["milestone_code"];
@@ -53,13 +56,13 @@ function milestone(record) {
 }
 function mapRecord(record) {
   const code = milestone(record);
-  return code === null ? null : ruleStatus(CARRIER_ID, `milestone:${String(code)}`);
+  return code === null ? null : ruleStatus2(CARRIER_ID, `milestone:${String(code)}`);
 }
 function describe(record) {
   return text(record["buyer_description"], STRINGS) ?? text(record["description"], STRINGS) ?? text(record["tracking_name"], STRINGS) ?? text(record["tracking_code"], STRINGS);
 }
 function records(raw) {
-  return asArray(asObject(raw["sls_tracking_info"])["records"]).map((record) => asObject(record));
+  return asArray2(asObject2(raw["sls_tracking_info"])["records"]).map((record) => asObject2(record));
 }
 function orderSnapshot(raw, requested, market, report) {
   const all = records(raw);
@@ -77,34 +80,34 @@ function orderSnapshot(raw, requested, market, report) {
       entries.push({ at, status: mapRecord(record), rawStatus, location: null });
     }
   }
-  const history = newestFirst(entries);
+  const history = newestFirst2(entries);
   const delivered = status === "delivered";
-  const estimate = asObject(raw["edd_info"]);
-  const echoed = text(asObject(raw["order_info"])["spx_tn"], STRINGS);
-  return snapshot({
+  const estimate = asObject2(raw["edd_info"]);
+  const echoed = text(asObject2(raw["order_info"])["spx_tn"], STRINGS);
+  return snapshot2({
     carrier: CARRIER_ID,
     // Filed under the code tracked; the carrier's own number (a re-label) is only a reference.
     trackingNumber: requested,
-    externalRef: echoRef(echoed, requested),
+    externalRef: echoRef2(echoed, requested),
     status,
     rawStatus: describe(newest),
     deliveredAt: delivered ? epochSeconds(newest["actual_time"]) : null,
     expectedFrom: delivered ? null : epochSeconds(estimate["edd_min"]),
     expectedTo: delivered ? null : epochSeconds(estimate["edd_max"]),
-    receiver: text(asObject(raw["sls_tracking_info"])["receiver_name"], STRINGS),
-    url: rulesTrackingUrl(CARRIER_ID, echoed ?? requested, MARKETS[market].locale),
+    receiver: text(asObject2(raw["sls_tracking_info"])["receiver_name"], STRINGS),
+    url: rulesTrackingUrl2(CARRIER_ID, echoed ?? requested, MARKETS[market].locale),
     history,
     raw
   });
 }
 
 // providers/shopee_xpress/index.ts
-var CODE_PATTERN = carrierPattern("shopee_xpress");
-var configSchema = z.looseObject({
+var CODE_PATTERN = carrierPattern2("shopee_xpress");
+var configSchema = z2.looseObject({
   /** The market the parcels were sent in; a code only resolves on its own market's host. */
-  market: z.enum(MARKET_IDS).meta({ title: "Market" })
+  market: z2.enum(MARKET_IDS).meta({ title: "Market" })
 });
-var secretSchema = z.null();
+var secretSchema = z2.null();
 async function lookUp(http, code, market) {
   const { host, language } = MARKETS[market];
   const url = new URL(`https://${host}/shipment/order/open/order/get_order_info`);
@@ -122,7 +125,7 @@ async function lookUp(http, code, market) {
     return null;
   }
   const data = body["data"];
-  if (!isObject(data)) {
+  if (!isObject2(data)) {
     throw new UnexpectedResponseError("Shopee Xpress answered success without data.");
   }
   return data;
@@ -149,7 +152,7 @@ async function track(context, barcodes) {
   return { snapshots, complete: unanswered.size === 0, asked };
 }
 var PUBLIC = { intervalMs: 6e3, burst: 2 };
-var shopeeXpress = defineCarrier({
+var shopeeXpress = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
@@ -165,12 +168,12 @@ var shopeeXpress = defineCarrier({
 
 // shopee_xpress.entry.ts
 var values = Object.values(shopee_xpress_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/shopee_xpress/index.ts must export one provider");
 }
-var shopee_xpress_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var shopee_xpress_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   shopee_xpress_entry_default as default
 };

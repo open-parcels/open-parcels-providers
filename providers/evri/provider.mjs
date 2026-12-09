@@ -10,39 +10,53 @@ var evri_exports = {};
 __export(evri_exports, {
   evri: () => evri
 });
-import { z as z2 } from "zod";
-import {
-  asObject as asObject2,
-  carrierPattern,
-  defineCarrier,
-  isoTime,
-  newestFirst,
-  objects as objects2,
-  recipientPostcode,
-  rulesStatus,
-  rulesTrackingUrl,
-  snapshot,
-  text as text2,
-  trackEach,
-  unknownReporter
-} from "open-parcels/provider";
+import { z as z3 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
+import { z } from "zod";
+var GENERIC_POSTCODE = /^[A-Z0-9 -]{3,10}$/i;
+var CLEANERS = {
+  upper: (value) => value.trim().toUpperCase(),
+  compact: (value) => value.replace(/\s+/g, "").toUpperCase(),
+  spaced: (value) => value.trim().toUpperCase().replace(/\s+/g, " ")
+};
+function postcodeSchema(options = {}) {
+  const pattern = options.pattern ?? GENERIC_POSTCODE;
+  const clean = options.clean ?? "trim";
+  if (clean === "none") return z.string().regex(pattern);
+  if (clean === "trim") return z.string().trim().regex(pattern);
+  return z.string().transform(CLEANERS[clean]).pipe(z.string().regex(pattern));
+}
+
+// open-parcels-api:api
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var asObject2 = server.asObject;
+var carrierKey2 = server.carrierKey;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var newestFirst2 = server.newestFirst;
+var objects2 = server.objects;
+var readJson = server.readJson;
+var recipientPostcode2 = server.recipientPostcode;
+var rulesStatus2 = server.rulesStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
+var unknownReporter2 = server.unknownReporter;
 
 // providers/evri/api.ts
-import { z } from "zod";
-import {
-  TransientError,
-  UnexpectedResponseError,
-  asObject,
-  carrierKey,
-  isObject,
-  objects,
-  readJson,
-  text
-} from "open-parcels/provider";
+import { z as z2 } from "zod";
 var HOST = "tracking.platform-apis.evri.com";
-var websiteKey = () => carrierKey("evri", "website_key");
+var websiteKey = () => carrierKey2("evri", "website_key");
 var MAX_REMEMBERED = 200;
-var rememberedSchema = z.record(z.string(), z.string());
+var rememberedSchema = z2.record(z2.string(), z2.string());
 async function get(http, logger, url) {
   const response = await http.request(url, {
     headers: { accept: "application/json", apikey: websiteKey() }
@@ -63,8 +77,8 @@ async function resolve(http, logger, code) {
     logger,
     new URL(`https://${HOST}/v1/parcels/reference/${encodeURIComponent(code)}`)
   );
-  const payload = asObject(readJson(response, "Evri reference lookup"));
-  if (response.status === 400 && objects(payload["errors"]).some(
+  const payload = asObject2(readJson(response, "Evri reference lookup"));
+  if (response.status === 400 && objects2(payload["errors"]).some(
     (error) => (text(error["message"]) ?? "").startsWith("Invalid reference:")
   )) {
     return null;
@@ -76,7 +90,7 @@ async function resolve(http, logger, code) {
   if (!Array.isArray(identifiers)) {
     throw new UnexpectedResponseError("Evri's reference lookup has no parcel identifiers.");
   }
-  return objects(identifiers).map((entry) => text(entry["urn"])).find((urn) => urn !== null) ?? null;
+  return objects2(identifiers).map((entry) => text(entry["urn"])).find((urn) => urn !== null) ?? null;
 }
 async function detail(http, logger, ids) {
   const url = new URL(`https://${HOST}/v1/parcels`);
@@ -86,16 +100,16 @@ async function detail(http, logger, ids) {
   if (response.status !== 200) {
     throw new TransientError(`Evri parcel lookup answered HTTP ${response.status}.`);
   }
-  const results = asObject(readJson(response, "Evri parcel lookup"))["results"];
+  const results = asObject2(readJson(response, "Evri parcel lookup"))["results"];
   if (!Array.isArray(results)) {
     throw new UnexpectedResponseError("Evri's parcel lookup has no results.");
   }
-  const parcels = results.filter(isObject);
+  const parcels = results.filter(isObject2);
   if (parcels.length === 0) {
     return null;
   }
   const matching = parcels.find(
-    (parcel) => objects(parcel["parcelIdentifiers"]).some((entry) => {
+    (parcel) => objects2(parcel["parcelIdentifiers"]).some((entry) => {
       const value = (text(entry["value"]) ?? text(entry["barcode"]))?.toUpperCase();
       return value === ids.code || text(entry["urn"]) === ids.urn;
     })
@@ -236,31 +250,34 @@ var EVRI_EMAIL_RULES = [
 
 // providers/evri/index.ts
 var CARRIER_ID = "evri";
-var POSTCODE = z2.string().transform((value) => value.trim().toUpperCase().replace(/\s+/g, " ")).pipe(z2.string().regex(/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/));
-var configSchema = z2.object({
+var POSTCODE = postcodeSchema({
+  clean: "spaced",
+  pattern: /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/
+});
+var configSchema = z3.object({
   /** Evri shows a parcel only together with the recipient's postcode. */
   postalCode: POSTCODE.optional().meta({ title: "Postcode" })
 });
-var PLAUSIBLE = carrierPattern("evri");
+var PLAUSIBLE = carrierPattern2("evri");
 function stageStatus(code, returning) {
   if (code === null) {
     return null;
   }
   const leg = returning ? "return" : "forward";
-  return rulesStatus(CARRIER_ID, { code, fields: { stage: code, leg } })?.status ?? null;
+  return rulesStatus2(CARRIER_ID, { code, fields: { stage: code, leg } })?.status ?? null;
 }
-var stageOf = (event) => text2(asObject2(event["trackingStage"])["trackingStageCode"]);
+var stageOf = (event) => text(asObject2(event["trackingStage"])["trackingStageCode"]);
 function history(events, returning) {
   const result = [];
   for (const event of events) {
-    const at = isoTime(event["dateTime"], { naive: "reject", epoch: "auto", epochStrings: true });
+    const at = isoTime2(event["dateTime"], { naive: "reject", epoch: "auto", epochStrings: true });
     const stage = stageOf(event);
-    const rawStatus = text2(asObject2(event["trackingStage"])["description"]) ?? stage;
+    const rawStatus = text(asObject2(event["trackingStage"])["description"]) ?? stage;
     if (at !== null && rawStatus !== null) {
       result.push({ at, rawStatus, status: stageStatus(stage, returning), location: null });
     }
   }
-  return newestFirst(result);
+  return newestFirst2(result);
 }
 function safeRaw(raw, events) {
   const keep = [
@@ -275,7 +292,7 @@ function safeRaw(raw, events) {
     trackingEvents: events.map((event) => ({
       dateTime: event["dateTime"],
       trackingStageCode: stageOf(event),
-      trackingPointCode: text2(asObject2(event["trackingPoint"])["trackingPointCode"])
+      trackingPointCode: text(asObject2(event["trackingPoint"])["trackingPointCode"])
     }))
   };
 }
@@ -283,9 +300,9 @@ function toSnapshot(raw, barcode, report) {
   const events = objects2(raw["trackingEvents"]);
   const returning = raw["returnParcel"] === true;
   const entries = history(events, returning);
-  const byTime = newestFirst(
+  const byTime = newestFirst2(
     events.flatMap((event) => {
-      const at = isoTime(event["dateTime"], { naive: "reject", epoch: "auto", epochStrings: true });
+      const at = isoTime2(event["dateTime"], { naive: "reject", epoch: "auto", epochStrings: true });
       return at === null ? [] : [{ at, stage: stageOf(event) }];
     })
   );
@@ -295,26 +312,26 @@ function toSnapshot(raw, barcode, report) {
     report(stage);
   }
   const delivered = status === "delivered";
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: barcode,
     status,
     rawStatus: entries[0]?.rawStatus ?? stage,
     deliveredAt: delivered ? byTime.find((entry) => stageStatus(entry.stage, returning) === "delivered")?.at ?? null : null,
     // Shop and locker stages carry `pickup` in the shared table.
-    pickup: raw["parcelShopDelivery"] === true || stage !== null && rulesStatus(CARRIER_ID, { code: stage })?.pickup === true,
-    url: rulesTrackingUrl(CARRIER_ID, barcode),
-    sender: text2(asObject2(raw["sender"])["displayName"]),
+    pickup: raw["parcelShopDelivery"] === true || stage !== null && rulesStatus2(CARRIER_ID, { code: stage })?.pickup === true,
+    url: rulesTrackingUrl2(CARRIER_ID, barcode),
+    sender: text(asObject2(raw["sender"])["displayName"]),
     history: entries,
     raw: safeRaw(raw, events)
   });
 }
 async function track(context, barcodes) {
-  const report = unknownReporter(context, "status");
-  const postcode = recipientPostcode(context, context.config.postalCode, "Evri", POSTCODE);
+  const report = unknownReporter2(context, "status");
+  const postcode = recipientPostcode2(context, context.config.postalCode, "Evri", POSTCODE);
   const client = new EvriTracking(context.http, context.logger, context.session);
   try {
-    return await trackEach(barcodes, { plausible: PLAUSIBLE }, async (code, tracked) => {
+    return await trackEach2(barcodes, { plausible: PLAUSIBLE }, async (code, tracked) => {
       const raw = await client.parcel(code, postcode);
       return raw === null ? null : toSnapshot(raw, tracked, report);
     });
@@ -322,11 +339,11 @@ async function track(context, barcodes) {
     await client.save();
   }
 }
-var evri = defineCarrier({
+var evri = defineCarrier2({
   id: CARRIER_ID,
   emailRules: EVRI_EMAIL_RULES,
   configSchema,
-  secretSchema: z2.null(),
+  secretSchema: z3.null(),
   signIn: { type: "none" },
   http: {
     limits: { [HOST]: { intervalMs: 5e3, burst: 2 }, "*": { intervalMs: 1e4, burst: 1 } }

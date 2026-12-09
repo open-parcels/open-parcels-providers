@@ -10,28 +10,32 @@ var sunyou_exports = {};
 __export(sunyou_exports, {
   sunyou: () => sunyou
 });
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import {
-  carrierPattern,
-  asObject as asObject2,
-  defineCarrier,
-  TransientError,
-  UnexpectedResponseError
-} from "open-parcels/provider";
+
+// open-parcels-api:api
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var asObject2 = server.asObject;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var echoRef2 = server.echoRef;
+var isoTime2 = server.isoTime;
+var ruleStatus2 = server.ruleStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
 
 // providers/sunyou/parse.ts
-import {
-  echoRef,
-  ruleStatus,
-  asObject,
-  isoTime,
-  snapshot,
-  text,
-  rulesTrackingUrl
-} from "open-parcels/provider";
 var CARRIER_ID = "sunyou";
 function mapCode(code) {
-  return ruleStatus(CARRIER_ID, code);
+  return ruleStatus2(CARRIER_ID, code);
 }
 function eventTime(event) {
   const wall = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/.exec(text(event["createTime"]) ?? "");
@@ -40,14 +44,14 @@ function eventTime(event) {
   }
   const zone = text(event["timeZone"]);
   const offset = zone !== null && /^[+-]\d{2}:\d{2}$/.test(zone) ? zone : "Z";
-  return isoTime(`${wall[1] ?? ""}T${wall[2] ?? ""}`, { naive: { offset } });
+  return isoTime2(`${wall[1] ?? ""}T${wall[2] ?? ""}`, { naive: { offset } });
 }
 function collect(raw) {
   const events = [];
-  for (const leg of Object.values(asObject(raw["result"]))) {
-    const items = asObject(leg)["items"];
+  for (const leg of Object.values(asObject2(raw["result"]))) {
+    const items = asObject2(leg)["items"];
     if (Array.isArray(items)) {
-      events.push(...items.map(asObject));
+      events.push(...items.map(asObject2));
     }
   }
   return events;
@@ -75,15 +79,15 @@ function orderSnapshot(raw, requested, report) {
   }
   const echoed = text(raw["orderNo"]);
   const kept = Object.fromEntries(Object.entries(raw).filter(([key]) => key !== "displayStatus"));
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     // Filed under the code tracked; the carrier's own number (a re-label) is only a reference.
     trackingNumber: requested,
-    externalRef: echoRef(echoed, requested),
+    externalRef: echoRef2(echoed, requested),
     status,
     rawStatus: newest === void 0 ? null : text(newest.event["eventCode"]) ?? code,
     deliveredAt: status === "delivered" ? newest?.at ?? null : null,
-    url: rulesTrackingUrl(CARRIER_ID, echoed ?? requested),
+    url: rulesTrackingUrl2(CARRIER_ID, echoed ?? requested),
     history,
     raw: kept
   });
@@ -91,9 +95,9 @@ function orderSnapshot(raw, requested, report) {
 
 // providers/sunyou/index.ts
 var HOST = "www.sypost.net";
-var CODE_PATTERN = carrierPattern("sunyou");
-var configSchema = z.looseObject({});
-var secretSchema = z.null();
+var CODE_PATTERN = carrierPattern2("sunyou");
+var configSchema = z2.looseObject({});
+var secretSchema = z2.null();
 function unwrap(body) {
   const open = body.indexOf("(");
   const close = body.lastIndexOf(")");
@@ -122,23 +126,16 @@ async function lookUp(http, code) {
   const parcel = first;
   return parcel["has"] === true ? parcel : null;
 }
-async function track(context, barcodes) {
-  const snapshots = [];
+function track(context, barcodes) {
   const report = (code) => {
     context.reportUnknown("status_code", code);
   };
-  for (const barcode of barcodes) {
-    if (!CODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return trackEach2(barcodes, CODE_PATTERN, async (barcode) => {
     const raw = await lookUp(context.http, barcode);
-    if (raw !== null) {
-      snapshots.push(orderSnapshot(raw, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : orderSnapshot(raw, barcode, report);
+  });
 }
-var sunyou = defineCarrier({
+var sunyou = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
@@ -154,12 +151,12 @@ var sunyou = defineCarrier({
 
 // sunyou.entry.ts
 var values = Object.values(sunyou_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/sunyou/index.ts must export one provider");
 }
-var sunyou_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var sunyou_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   sunyou_entry_default as default
 };

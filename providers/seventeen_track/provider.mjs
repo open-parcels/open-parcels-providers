@@ -10,29 +10,30 @@ var seventeen_track_exports = {};
 __export(seventeen_track_exports, {
   seventeenTrack: () => seventeenTrack
 });
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import {
-  defineCarrier,
-  isObject as isObject2,
-  isoTime,
-  newestFirst,
-  objects as objects2,
-  RecheckLog,
-  sessionObject,
-  snapshot,
-  text as text2
-} from "open-parcels/provider";
+
+// open-parcels-api:api
+var RecheckLog2 = server.RecheckLog;
+var SignInRejectedError = server.SignInRejectedError;
+var TransientError = server.TransientError;
+var defineCarrier2 = server.defineCarrier;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var newestFirst2 = server.newestFirst;
+var num = server.num;
+var objects2 = server.objects;
+var readJson = server.readJson;
+var sessionObject2 = server.sessionObject;
+var snapshot2 = server.snapshot;
+var text = server.text;
 
 // providers/seventeen_track/api.ts
-import {
-  isObject,
-  num,
-  objects,
-  readJson,
-  SignInRejectedError,
-  text,
-  TransientError
-} from "open-parcels/provider";
 var HOST = "api.17track.net";
 var API = `https://${HOST}/track/v2.2`;
 var BATCH = 40;
@@ -46,7 +47,7 @@ function isNotRegistered(rejection) {
   return rejection.code === -18019902;
 }
 function failure(payload) {
-  const errors = objects(isObject(payload["data"]) ? payload["data"]["errors"] : void 0);
+  const errors = objects2(isObject2(payload["data"]) ? payload["data"]["errors"] : void 0);
   const message = errors.map((error) => text(error["message"]) ?? "").join(" ");
   if (/security key|token|unauthori[sz]ed|access denied/iu.test(message)) {
     throw new SignInRejectedError("17TRACK refused the API key. Enter it again.");
@@ -70,15 +71,15 @@ async function call(context, path, body) {
     throw new TransientError(`17TRACK answered HTTP ${response.status}.`);
   }
   const payload = readJson(response, "17TRACK");
-  if (!isObject(payload)) throw new TransientError("17TRACK answered without a JSON object.");
+  if (!isObject2(payload)) throw new TransientError("17TRACK answered without a JSON object.");
   if (payload["code"] !== 0) failure(payload);
-  return isObject(payload["data"]) ? payload["data"] : {};
+  return isObject2(payload["data"]) ? payload["data"] : {};
 }
 function answerOf(data) {
   return {
-    accepted: objects(data["accepted"]),
-    rejected: objects(data["rejected"]).map((entry) => {
-      const error = isObject(entry["error"]) ? entry["error"] : {};
+    accepted: objects2(data["accepted"]),
+    rejected: objects2(data["rejected"]).map((entry) => {
+      const error = isObject2(entry["error"]) ? entry["error"] : {};
       return {
         number: text(entry["number"]) ?? "",
         code: num(error["code"]),
@@ -98,7 +99,7 @@ function registrationsLeft(quota) {
 var CARRIER_ID = "17track";
 var RECHECK_MS = 6 * 60 * 60 * 1e3;
 var QUOTA_MS = 12 * 60 * 60 * 1e3;
-var secretSchema = z.object({ apiKey: z.string().min(1).meta({ title: "API key" }) });
+var secretSchema = z2.object({ apiKey: z2.string().min(1).meta({ title: "API key" }) });
 var STATUSES = {
   NotFound: null,
   InfoReceived: "registered",
@@ -128,49 +129,49 @@ function history(info, report) {
   const events = [];
   for (const provider of objects2(tracking["providers"])) {
     for (const event of objects2(provider["events"])) {
-      const at = isoTime(event["time_utc"], { naive: "utc" }) ?? isoTime(event["time_iso"], { naive: "reject" });
-      const rawStatus = text2(event["description"]);
+      const at = isoTime2(event["time_utc"], { naive: "utc" }) ?? isoTime2(event["time_iso"], { naive: "reject" });
+      const rawStatus = text(event["description"]);
       if (at === null || rawStatus === null) continue;
       events.push({
         at,
         rawStatus,
-        status: statusOf(text2(event["stage"]), report),
-        location: text2(event["location"])
+        status: statusOf(text(event["stage"]), report),
+        location: text(event["location"])
       });
     }
   }
-  return newestFirst(events);
+  return newestFirst2(events);
 }
 function toSnapshot(entry, report) {
-  const code = text2(entry["number"]);
+  const code = text(entry["number"]);
   const info = isObject2(entry["track_info"]) ? entry["track_info"] : null;
   if (code === null || info === null) return null;
   const latest = isObject2(info["latest_status"]) ? info["latest_status"] : {};
-  const main = text2(latest["status"]);
+  const main = text(latest["status"]);
   const events = history(info, report);
   if (main === "NotFound" && events.length === 0) return null;
   const status = statusOf(main, report) ?? events[0]?.status ?? null;
   const metrics = isObject2(info["time_metrics"]) ? info["time_metrics"] : {};
   const estimate = isObject2(metrics["estimated_delivery_date"]) ? metrics["estimated_delivery_date"] : {};
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: code,
     status,
     rawStatus: events[0]?.rawStatus ?? main,
     deliveredAt: status === "delivered" ? events[0]?.at ?? null : null,
-    expectedFrom: isoTime(estimate["from"], { naive: "reject" }),
-    expectedTo: isoTime(estimate["to"], { naive: "reject" }),
+    expectedFrom: isoTime2(estimate["from"], { naive: "reject" }),
+    expectedTo: isoTime2(estimate["to"], { naive: "reject" }),
     history: events
   });
 }
-var stateSchema = z.object({
+var stateSchema = z2.object({
   /** Numbers registered at 17TRACK (registering costs quota, so each is registered once). */
-  registered: z.array(z.string()).default([]),
+  registered: z2.array(z2.string()).default([]),
   /** Until when no number is registered: the quota was used up or nothing was left. */
-  pausedUntil: z.number().nullable().default(null),
+  pausedUntil: z2.number().nullable().default(null),
   /** Registrations still allowed, as of `quotaAt`. */
-  quotaLeft: z.number().nullable().default(null),
-  quotaAt: z.number().nullable().default(null)
+  quotaLeft: z2.number().nullable().default(null),
+  quotaAt: z2.number().nullable().default(null)
 });
 function chunks(list) {
   const out = [];
@@ -199,7 +200,7 @@ async function register(context, state, wanted, now) {
       )
     );
     for (const entry of answer.accepted) {
-      const number = text2(entry["number"]);
+      const number = text(entry["number"]);
       if (number !== null) known.add(number);
     }
     for (const rejection of answer.rejected) {
@@ -213,10 +214,10 @@ async function register(context, state, wanted, now) {
 }
 async function track(context, trackingNumbers) {
   const now = context.clock.now().getTime();
-  const stored = sessionObject(context.session);
+  const stored = sessionObject2(context.session);
   const parsed = stateSchema.safeParse(stored["account"] ?? {});
   const state = parsed.success ? parsed.data : stateSchema.parse({});
-  const log = RecheckLog.from(stored["checked"]);
+  const log = RecheckLog2.from(stored["checked"]);
   const due = log.due(trackingNumbers, now, RECHECK_MS);
   await register(
     context,
@@ -252,9 +253,9 @@ async function track(context, trackingNumbers) {
   await context.session.save({ ...stored, account: state, checked: log.toJSON() });
   return { snapshots, complete: false, asked };
 }
-var seventeenTrack = defineCarrier({
+var seventeenTrack = defineCarrier2({
   id: CARRIER_ID,
-  configSchema: z.looseObject({}),
+  configSchema: z2.looseObject({}),
   secretSchema,
   signIn: { type: "api_key" },
   // 17TRACK allows 3 requests a second; a household needs far less.

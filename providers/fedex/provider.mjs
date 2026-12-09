@@ -10,92 +10,165 @@ var fedex_exports = {};
 __export(fedex_exports, {
   fedex: () => fedex
 });
-import { z as z2 } from "zod";
-import {
-  carrierPattern,
-  defineCarrier,
-  snapshot,
-  asObject as asObject2,
-  num as num2,
-  objects as objects2,
-  text as text2,
-  epoch,
-  isoTime,
-  newestFirst,
-  ruleStatus,
-  trackEach,
-  unknownReporter,
-  rulesTrackingUrl
-} from "open-parcels/provider";
+import { z as z3 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:kit/oauth.ts
+import { createHash } from "node:crypto";
+async function oauthToken(http, url, request) {
+  const response = await http.request(url, {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      ...request.json === true ? { "content-type": "application/json" } : {},
+      ...request.headers
+    },
+    body: request.json === true ? JSON.stringify(request.grant) : new URLSearchParams(request.grant)
+  });
+  if (request.refused?.includes(response.status) === true || isOAuthRefusal(response)) {
+    throw new SignInRejectedError(request.refusedMessage ?? `${request.carrier} refused the sign-in.`);
+  }
+  if (response.status !== 200) {
+    throw new TransientError(`${request.carrier} answered HTTP ${response.status}.`);
+  }
+  const body = readObject(response, request.carrier);
+  const accessToken = text(body["access_token"]);
+  if (accessToken === null) {
+    throw new UnexpectedResponseError(`${request.carrier} answered without an access token.`);
+  }
+  const expiresIn = num(body["expires_in"]);
+  return {
+    accessToken,
+    refreshToken: text(body["refresh_token"]),
+    expiresInMs: expiresIn === null ? null : expiresIn * 1e3,
+    body
+  };
+}
+function bindingOf(value) {
+  return createHash("sha256").update(value).digest("hex").slice(0, 16);
+}
+var BoundSession = class {
+  constructor(store, schema, signedInWith) {
+    this.store = store;
+    this.schema = schema;
+    this.base = bindingOf(signedInWith);
+  }
+  store;
+  schema;
+  base;
+  /** The stored value when it belongs to this sign-in and fits the schema, else null. */
+  load() {
+    const stored = this.store.load();
+    if (typeof stored !== "object" || stored === null || !("base" in stored)) {
+      return null;
+    }
+    if (stored.base !== this.base) {
+      return null;
+    }
+    const parsed = this.schema.safeParse(stored);
+    return parsed.success ? parsed.data : null;
+  }
+  save(value) {
+    return this.store.save({ ...value, base: this.base });
+  }
+};
+
+// open-parcels-kit:kit/units.ts
+var KG_PER = {
+  g: 1e-3,
+  kg: 1,
+  lb: 0.45359237,
+  oz: 0.028349523125
+};
+function weightKg(value, unit, options = {}) {
+  if (value === null || value === void 0 || !Number.isFinite(value)) {
+    return null;
+  }
+  if (options.positive !== false && value <= 0) {
+    return null;
+  }
+  const kg = unit === "g" ? value / 1e3 : unit === "kg" ? value : value * KG_PER[unit];
+  if (options.digits === void 0) {
+    return kg;
+  }
+  const scale = 10 ** options.digits;
+  return Math.round(kg * scale) / scale;
+}
+
+// open-parcels-kit:postcode.ts
+import { z } from "zod";
+
+// open-parcels-api:api
+var SignInRejectedError = server.SignInRejectedError;
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var asObject2 = server.asObject;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var epoch = server.epoch;
+var isOAuthRefusal = server.isOAuthRefusal;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var newestFirst2 = server.newestFirst;
+var num = server.num;
+var objects2 = server.objects;
+var readJson = server.readJson;
+var readObject = server.readObject;
+var ruleStatus2 = server.ruleStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
+var unknownReporter2 = server.unknownReporter;
 
 // providers/fedex/api.ts
-import { createHash } from "node:crypto";
-import { z } from "zod";
-import {
-  SignInRejectedError,
-  TransientError,
-  UnexpectedResponseError,
-  asObject,
-  isObject,
-  num,
-  objects,
-  readJson,
-  text
-} from "open-parcels/provider";
+import { z as z2 } from "zod";
 var HOST = "apis.fedex.com";
 var MARGIN_MS = 6e4;
-var storedSchema = z.object({
-  /** Which credentials the token belongs to; a changed key starts over. */
-  base: z.string(),
-  accessToken: z.string().min(1),
-  expiresAt: z.number()
+var storedSchema = z2.object({
+  accessToken: z2.string().min(1),
+  expiresAt: z2.number()
 });
-var fingerprint = (credentials) => createHash("sha256").update(credentials.clientId).digest("hex").slice(0, 16);
-async function requestToken(deps, credentials) {
-  const response = await deps.http.request(new URL(`https://${HOST}/oauth/token`), {
-    method: "POST",
-    headers: { accept: "application/json" },
-    body: new URLSearchParams({
+async function requestToken(deps, credentials, session) {
+  const tokens = await oauthToken(deps.http, new URL(`https://${HOST}/oauth/token`), {
+    carrier: "FedEx's token endpoint",
+    grant: {
       grant_type: "client_credentials",
       client_id: credentials.clientId,
       client_secret: credentials.clientSecret
-    })
+    },
+    refused: [401, 403],
+    refusedMessage: "FedEx refused the API key."
   });
-  if (response.status === 401 || response.status === 403) {
-    throw new SignInRejectedError("FedEx refused the API key.");
-  }
-  if (response.status !== 200) {
-    throw new TransientError(`FedEx's token endpoint answered HTTP ${response.status}.`);
-  }
-  const body = asObject(readJson(response, "FedEx's token endpoint"));
-  const accessToken = text(body["access_token"]);
-  const expiresIn = num(body["expires_in"]);
-  if (accessToken === null || expiresIn === null) {
+  if (tokens.expiresInMs === null) {
     throw new UnexpectedResponseError("FedEx's token response has no token.");
   }
   const stored = {
-    base: fingerprint(credentials),
-    accessToken,
-    expiresAt: deps.clock.now().getTime() + Math.max(0, expiresIn * 1e3 - MARGIN_MS)
+    accessToken: tokens.accessToken,
+    expiresAt: deps.clock.now().getTime() + Math.max(0, tokens.expiresInMs - MARGIN_MS)
   };
-  await deps.session.save(stored);
+  await session.save(stored);
   return stored;
 }
 var FedExSession = class {
   constructor(deps, credentials) {
     this.deps = deps;
     this.credentials = credentials;
-    const parsed = storedSchema.safeParse(deps.session.load());
-    this.#stored = parsed.success && parsed.data.base === fingerprint(credentials) ? parsed.data : null;
+    this.#session = new BoundSession(deps.session, storedSchema, credentials.clientId);
+    this.#stored = this.#session.load();
   }
   deps;
   credentials;
+  /** Bound to the client id: a changed key starts over. */
+  #session;
   #stored;
   /** One renewal per run (a session lives for one run), never one per tracked code. */
   #renewed = false;
   async #token() {
     if (this.#stored === null || this.deps.clock.now().getTime() >= this.#stored.expiresAt) {
-      this.#stored = await requestToken(this.deps, this.credentials);
+      this.#stored = await requestToken(this.deps, this.credentials, this.#session);
     }
     return this.#stored.accessToken;
   }
@@ -128,16 +201,16 @@ var FedExSession = class {
     if (response.status !== 200) {
       throw new TransientError(`FedEx tracking answered HTTP ${response.status}.`);
     }
-    const output = asObject(asObject(readJson(response, "FedEx tracking"))["output"]);
+    const output = asObject2(asObject2(readJson(response, "FedEx tracking"))["output"]);
     const complete = output["completeTrackResults"];
     if (!Array.isArray(complete)) {
       throw new UnexpectedResponseError("FedEx tracking has no results.");
     }
-    const result = objects(asObject(complete[0])["trackResults"])[0];
+    const result = objects2(asObject2(complete[0])["trackResults"])[0];
     if (result === void 0) {
       return null;
     }
-    return isObject(result["error"]) && !isObject(result["latestStatusDetail"]) ? null : result;
+    return isObject2(result["error"]) && !isObject2(result["latestStatusDetail"]) ? null : result;
   }
 };
 
@@ -201,86 +274,85 @@ var FEDEX_EMAIL_RULES = [
 
 // providers/fedex/index.ts
 var CARRIER_ID = "fedex";
-var POUND_KG = 0.45359237;
-var secretSchema = z2.object({
-  clientId: z2.string().min(1).meta({ title: "Client ID" }),
-  clientSecret: z2.string().min(1).meta({ title: "Client secret" })
+var secretSchema = z3.object({
+  clientId: z3.string().min(1).meta({ title: "Client ID" }),
+  clientSecret: z3.string().min(1).meta({ title: "Client secret" })
 });
-var PLAUSIBLE = carrierPattern("fedex");
+var PLAUSIBLE = carrierPattern2("fedex");
 function place(location) {
   const block = asObject2(location);
-  const parts = [block["city"], block["stateOrProvinceCode"], block["countryCode"]].map((part) => text2(part)).filter((part) => part !== null);
+  const parts = [block["city"], block["stateOrProvinceCode"], block["countryCode"]].map((part) => text(part)).filter((part) => part !== null);
   return parts.length === 0 ? null : parts.join(", ");
 }
 function history(raw) {
   const events = [];
   for (const event of objects2(raw["scanEvents"])) {
-    const at = isoTime(event["date"], { naive: "reject", epoch: "auto", epochStrings: true });
-    const code = text2(event["eventType"]) ?? text2(event["derivedStatusCode"]);
-    const rawStatus = text2(event["eventDescription"]) ?? code;
+    const at = isoTime2(event["date"], { naive: "reject", epoch: "auto", epochStrings: true });
+    const code = text(event["eventType"]) ?? text(event["derivedStatusCode"]);
+    const rawStatus = text(event["eventDescription"]) ?? code;
     if (at !== null && rawStatus !== null) {
       events.push({
         at,
         rawStatus,
-        status: ruleStatus(CARRIER_ID, code),
+        status: ruleStatus2(CARRIER_ID, code),
         location: place(event["scanLocation"])
       });
     }
   }
-  return newestFirst(events);
+  return newestFirst2(events);
 }
-function weightKg(raw) {
+function readWeight(raw) {
   const weights = objects2(
     asObject2(asObject2(raw["packageDetails"])["weightAndDimensions"])["weight"]
   );
-  const kg = num2(weights.find((weight) => weight["unit"] === "KG")?.["value"]);
-  const lb = num2(weights.find((weight) => weight["unit"] === "LB")?.["value"]);
-  return kg ?? (lb === null ? null : Math.round(lb * POUND_KG * 1e3) / 1e3);
+  const kg = num(weights.find((weight) => weight["unit"] === "KG")?.["value"]);
+  const lb = num(weights.find((weight) => weight["unit"] === "LB")?.["value"]);
+  return kg ?? weightKg(lb, "lb", { digits: 3, positive: false });
 }
 function deliveredAt(raw) {
   const actual = asObject2(raw["deliveryDetails"])["actualDeliveryTimestamp"];
   const dated = objects2(raw["dateAndTimes"]).find((entry) => entry["type"] === "ACTUAL_DELIVERY");
-  return isoTime(actual, { naive: "reject", epoch: "auto", epochStrings: true }) ?? isoTime(dated?.["dateTime"], { naive: "reject", epoch: "auto", epochStrings: true });
+  return isoTime2(actual, { naive: "reject", epoch: "auto", epochStrings: true }) ?? isoTime2(dated?.["dateTime"], { naive: "reject", epoch: "auto", epochStrings: true });
 }
 function toSnapshot(raw, barcode, report) {
   const latest = asObject2(raw["latestStatusDetail"]);
-  const code = text2(latest["code"]) ?? text2(latest["derivedCode"]);
-  const status = ruleStatus(CARRIER_ID, code);
+  const code = text(latest["code"]) ?? text(latest["derivedCode"]);
+  const status = ruleStatus2(CARRIER_ID, code);
   if (code !== null && status === null) {
     report(code);
   }
   const delivered = status === "delivered";
   const window = asObject2(asObject2(raw["estimatedDeliveryTimeWindow"])["window"]);
-  const from = isoTime(window["begins"], { naive: "reject", epoch: "auto", epochStrings: true });
-  const to = isoTime(window["ends"], { naive: "reject", epoch: "auto", epochStrings: true });
-  return snapshot({
+  const from = isoTime2(window["begins"], { naive: "reject", epoch: "auto", epochStrings: true });
+  const to = isoTime2(window["ends"], { naive: "reject", epoch: "auto", epochStrings: true });
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: barcode,
     status,
-    rawStatus: text2(latest["statusByLocale"]) ?? text2(latest["description"]) ?? code,
+    rawStatus: text(latest["statusByLocale"]) ?? text(latest["description"]) ?? code,
     deliveredAt: delivered ? deliveredAt(raw) : null,
     expectedFrom: delivered ? null : from,
     expectedTo: delivered || epoch(to) === epoch(from) ? null : to,
     pickup: status === "at_pickup_point",
     pickupPoint: status === "at_pickup_point" ? place(latest["scanLocation"]) : null,
-    url: rulesTrackingUrl(CARRIER_ID, barcode),
-    weightKg: weightKg(raw),
+    url: rulesTrackingUrl2(CARRIER_ID, barcode),
+    weightKg: readWeight(raw),
     history: history(raw),
     raw
   });
 }
 async function track(context, barcodes) {
   const session = new FedExSession(context, context.secret);
-  const report = unknownReporter(context, "status_code");
-  return trackEach(barcodes, { plausible: PLAUSIBLE }, async (code, tracked) => {
+  const report = unknownReporter2(context, "status_code");
+  return trackEach2(barcodes, { plausible: PLAUSIBLE }, async (code, tracked) => {
     const raw = await session.track(code);
     return raw === null ? null : toSnapshot(raw, tracked, report);
   });
 }
-var fedex = defineCarrier({
+var fedex = defineCarrier2({
   id: CARRIER_ID,
   emailRules: FEDEX_EMAIL_RULES,
-  configSchema: z2.looseObject({}),
+  configSchema: z3.looseObject({}),
   secretSchema,
   signIn: { type: "api_key" },
   // The free API tier allows far more; a household never needs it.

@@ -10,53 +10,45 @@ var cargus_exports = {};
 __export(cargus_exports, {
   cargus: () => cargus
 });
-import { z as z2 } from "zod";
-import {
-  InvalidConfigError,
-  carrierPattern,
-  defineCarrier,
-  isoTime as isoTime2,
-  SignInRejectedError as SignInRejectedError2,
-  trackEach,
-  unknownReporter,
-  text as text3
-} from "open-parcels/provider";
+import { z as z3 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
+import { z } from "zod";
+
+// open-parcels-api:api
+var CookieJar2 = server.CookieJar;
+var InvalidConfigError = server.InvalidConfigError;
+var SignInRejectedError = server.SignInRejectedError;
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var asArray2 = server.asArray;
+var asObject2 = server.asObject;
+var carrierKey2 = server.carrierKey;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var isOAuthRefusal = server.isOAuthRefusal;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var mayHaveMorePages2 = server.mayHaveMorePages;
+var newestFirst2 = server.newestFirst;
+var parseJsonBody2 = server.parseJsonBody;
+var ruleTextStatus2 = server.ruleTextStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
+var unescapeHtml2 = server.unescapeHtml;
+var unknownReporter2 = server.unknownReporter;
 
 // providers/cargus/account.ts
 import { createHash, randomBytes as randomBytes2, randomUUID as randomUUID2 } from "node:crypto";
-import { z } from "zod";
-import {
-  asArray as asList2,
-  asObject,
-  carrierKey as carrierKey2,
-  CookieJar,
-  isObject as isObject2,
-  isOAuthRefusal,
-  mayHaveMorePages,
-  parseJsonBody as parseJsonBody2,
-  SignInRejectedError,
-  TransientError as TransientError2,
-  UnexpectedResponseError as UnexpectedResponseError2,
-  unescapeHtml,
-  text as text2
-} from "open-parcels/provider";
+import { z as z2 } from "zod";
 
 // providers/cargus/shared.ts
 import { createCipheriv, randomBytes, randomInt, randomUUID } from "node:crypto";
-import {
-  asArray as asList,
-  carrierKey,
-  isObject,
-  isoTime,
-  newestFirst,
-  parseJsonBody,
-  ruleTextStatus,
-  snapshot,
-  TransientError,
-  UnexpectedResponseError,
-  text,
-  rulesTrackingUrl
-} from "open-parcels/provider";
 var CARRIER_ID = "cargus";
 var API_HOST = "cmacwabackend.azurewebsites.net";
 var API_BASE = `https://${API_HOST}/api`;
@@ -65,7 +57,7 @@ var ZONE = "Europe/Bucharest";
 var HISTORY_LIMIT = 20;
 var MAX_BYTES = 1024 * 1024;
 function appHeaders(message) {
-  const key = Buffer.from(carrierKey(CARRIER_ID, "header_key"), "hex");
+  const key = Buffer.from(carrierKey2(CARRIER_ID, "header_key"), "hex");
   const iv = randomBytes(16);
   const cipher = createCipheriv(`aes-${String(key.length * 8)}-cbc`, key, iv);
   const sealed = Buffer.concat([cipher.update(message, "utf8"), cipher.final()]);
@@ -91,7 +83,7 @@ function readBody(response, what) {
   if (body.startsWith("<")) {
     throw new UnexpectedResponseError(`${what} answered with a web page.`);
   }
-  const parsed = parseJsonBody(body);
+  const parsed = parseJsonBody2(body);
   if (parsed === null) {
     throw new UnexpectedResponseError(`${what} did not answer with JSON.`);
   }
@@ -112,17 +104,17 @@ async function shortTrace(http, code) {
   if (payload === null) {
     return null;
   }
-  if (!isObject(payload) || text(payload["awbBarcode"]) !== code) {
+  if (!isObject2(payload) || text(payload["awbBarcode"]) !== code) {
     throw new UnexpectedResponseError("Cargus answered about another parcel.");
   }
   return payload;
 }
-var wordingStatus = (value) => value === null ? null : ruleTextStatus(CARRIER_ID, value.replace(/\s+/g, " ").trim());
+var wordingStatus = (value) => value === null ? null : ruleTextStatus2(CARRIER_ID, value.replace(/\s+/g, " ").trim());
 function events(trace) {
   const seen = /* @__PURE__ */ new Set();
   const result = [];
-  for (const event of asList(trace["events"]).filter(isObject)) {
-    const at = isoTime(event["date"], { naive: { zone: ZONE } });
+  for (const event of asArray2(trace["events"]).filter(isObject2)) {
+    const at = isoTime2(event["date"], { naive: { zone: ZONE } });
     const rawStatus = text(event["event"]);
     const key = JSON.stringify([
       event["date"],
@@ -141,10 +133,10 @@ function events(trace) {
       location: text(event["localityName"])
     });
   }
-  return newestFirst(result);
+  return newestFirst2(result);
 }
 function publicUrl(code) {
-  return rulesTrackingUrl(CARRIER_ID, code);
+  return rulesTrackingUrl2(CARRIER_ID, code);
 }
 function traceSnapshot(trace, report, extra = {}) {
   const history = events(trace);
@@ -163,7 +155,7 @@ function traceSnapshot(trace, report, extra = {}) {
   }
   const delivered = status === "delivered";
   const code = text(trace["awbBarcode"]) ?? "";
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: code,
     status,
@@ -184,11 +176,11 @@ var b2c = () => `https://${B2C_HOST}/myCargus.onmicrosoft.com/${policy()}`;
 var REDIRECT_URI = `${PORTAL}/authentication/login-callback`;
 var REFRESH_MARGIN_MS = 3e5;
 var SHIPMENT_TYPES = [0, 1, 2, 3, 4];
-var tokensSchema = z.object({
-  access: z.string().min(1),
-  refresh: z.string().min(1),
-  expiresAt: z.number(),
-  variant: z.enum(["web", "app"]).optional()
+var tokensSchema = z2.object({
+  access: z2.string().min(1),
+  refresh: z2.string().min(1),
+  expiresAt: z2.number(),
+  variant: z2.enum(["web", "app"]).optional()
 });
 var scope = () => `${carrierKey2(CARRIER_ID, "api_scope")} offline_access openid profile`;
 var browserAgent = () => carrierKey2(CARRIER_ID, "browser_user_agent");
@@ -199,10 +191,10 @@ var RefreshRefused = class extends Error {
 };
 function tokensFrom(response, now, previousRefresh) {
   const payload = parseJsonBody2(response.body);
-  const access = isObject2(payload) ? text2(payload["access_token"]) : null;
-  const refresh2 = isObject2(payload) ? text2(payload["refresh_token"]) ?? previousRefresh : null;
+  const access = isObject2(payload) ? text(payload["access_token"]) : null;
+  const refresh2 = isObject2(payload) ? text(payload["refresh_token"]) ?? previousRefresh : null;
   if (access === null || refresh2 === null || refresh2 === void 0) {
-    throw new UnexpectedResponseError2("MyCargus answered a token request without tokens.");
+    throw new UnexpectedResponseError("MyCargus answered a token request without tokens.");
   }
   const lifetime = isObject2(payload) ? Number(payload["expires_in"]) : Number.NaN;
   return {
@@ -212,13 +204,13 @@ function tokensFrom(response, now, previousRefresh) {
   };
 }
 function setting(page, name) {
-  const decoded = unescapeHtml(page).replaceAll("\\u0026", "&").replaceAll("\\/", "/");
+  const decoded = unescapeHtml2(page).replaceAll("\\u0026", "&").replaceAll("\\/", "/");
   return new RegExp(`["']${name}["']\\s*:\\s*["']([^"']+)["']`).exec(decoded)?.[1] ?? null;
 }
 async function signIn(http, credentials, now) {
   const verifier = b64url(randomBytes2(32));
   const state = b64url(randomBytes2(24));
-  const jar = new CookieJar();
+  const jar = new CookieJar2();
   const browser = { "user-agent": browserAgent(), "accept-language": "ro-RO,ro;q=0.9,en;q=0.7" };
   const authorize = new URL(`${b2c()}/oauth2/v2.0/authorize`);
   authorize.search = new URLSearchParams({
@@ -242,7 +234,7 @@ async function signIn(http, credentials, now) {
   const tx = setting(page.body, "transId");
   const csrf = setting(page.body, "csrf") ?? (await jar.getCookies(`https://${B2C_HOST}/`)).find((c) => c.key === "x-ms-cpim-csrf")?.value ?? null;
   if (page.status !== 200 || tx === null || csrf === null) {
-    throw new UnexpectedResponseError2("The MyCargus sign-in page has no form state.");
+    throw new UnexpectedResponseError("The MyCargus sign-in page has no form state.");
   }
   const asserted = await http.request(
     new URL(`${b2c()}/SelfAsserted?tx=${quoted(tx)}&p=${policy()}`),
@@ -265,12 +257,12 @@ async function signIn(http, credentials, now) {
       redirect: "manual"
     }
   );
-  const assertedStatus = text2(asObject(parseJsonBody2(asserted.body))["status"]);
+  const assertedStatus = text(asObject2(parseJsonBody2(asserted.body))["status"]);
   if ([400, 401, 403].includes(asserted.status) || (assertedStatus ?? "200") !== "200") {
     throw new SignInRejectedError("MyCargus rejected the e-mail address or password.");
   }
   if (asserted.status !== 200) {
-    throw new TransientError2(`MyCargus sign-in answered HTTP ${asserted.status}.`);
+    throw new TransientError(`MyCargus sign-in answered HTTP ${asserted.status}.`);
   }
   const confirmed = await http.request(
     new URL(
@@ -282,7 +274,7 @@ async function signIn(http, credentials, now) {
   const back = URL.canParse(location) ? new URL(location) : null;
   const code = back?.searchParams.get("code") ?? null;
   if (code === null || back?.searchParams.get("state") !== state) {
-    throw new UnexpectedResponseError2("MyCargus asked for a sign-in step this service cannot do.");
+    throw new UnexpectedResponseError("MyCargus asked for a sign-in step this service cannot do.");
   }
   const token = await http.request(new URL(`${b2c()}/oauth2/v2.0/token`), {
     method: "POST",
@@ -297,7 +289,7 @@ async function signIn(http, credentials, now) {
     })
   });
   if (token.status !== 200) {
-    throw new TransientError2(`MyCargus token exchange answered HTTP ${token.status}.`);
+    throw new TransientError(`MyCargus token exchange answered HTTP ${token.status}.`);
   }
   return tokensFrom(token, now);
 }
@@ -316,14 +308,14 @@ async function refresh(http, tokens, now) {
     throw new RefreshRefused("refresh refused");
   }
   if (response.status !== 200) {
-    throw new TransientError2(`MyCargus token refresh answered HTTP ${response.status}.`);
+    throw new TransientError(`MyCargus token refresh answered HTTP ${response.status}.`);
   }
   return { ...tokensFrom(response, now, tokens.refresh), variant: tokens.variant };
 }
 var AWB_KEYS = ["awbBarCode", "awbBarcode", "barCode", "barcode", "awb"];
 function awbOf(row) {
   for (const key of AWB_KEYS) {
-    const value = text2(row[key]);
+    const value = text(row[key]);
     if (value !== null) {
       return value;
     }
@@ -337,11 +329,11 @@ function rowsOf(payload) {
   if (Array.isArray(payload)) {
     return payload.filter(isObject2);
   }
-  const holder = asObject(payload);
+  const holder = asObject2(payload);
   const key = ["data", "items", "awbs", "result", "results"].find(
     (name) => Array.isArray(holder[name])
   );
-  return key === void 0 ? null : asList2(holder[key]).filter(isObject2);
+  return key === void 0 ? null : asArray2(holder[key]).filter(isObject2);
 }
 var CargusAccount = class {
   constructor(http, credentials, phone, now, stored) {
@@ -423,14 +415,14 @@ var CargusAccount = class {
         continue;
       }
       if (response.status !== 200 && response.status !== 204) {
-        throw new TransientError2(`MyCargus ${path} answered HTTP ${response.status}.`);
+        throw new TransientError(`MyCargus ${path} answered HTTP ${response.status}.`);
       }
       if (this.#tokens !== null && this.#tokens.variant !== variant) {
         this.#store({ ...this.#tokens, variant });
       }
       return readBody(response, `MyCargus ${path}`);
     }
-    throw new TransientError2(
+    throw new TransientError(
       `MyCargus refused ${path} with both header variants; check the phone number.`
     );
   }
@@ -442,9 +434,9 @@ var CargusAccount = class {
       const envelope = await this.get("Awbs/AwbList", { shipmentType: String(type), lang: "EN" });
       const found = rowsOf(envelope);
       if (found === null) {
-        throw new UnexpectedResponseError2("The MyCargus inbox has an unexpected shape.");
+        throw new UnexpectedResponseError("The MyCargus inbox has an unexpected shape.");
       }
-      complete &&= !mayHaveMorePages(envelope, found.length);
+      complete &&= !mayHaveMorePages2(envelope, found.length);
       for (const row of found) {
         const awb = awbOf(row);
         if (awb === null) {
@@ -459,20 +451,20 @@ var CargusAccount = class {
 };
 
 // providers/cargus/index.ts
-var PLAUSIBLE = carrierPattern(CARRIER_ID);
+var PLAUSIBLE = carrierPattern2(CARRIER_ID);
 var ZONE2 = "Europe/Bucharest";
 var SUMMARY_KEYS = ["statusMessage", "status", "statusName", "lastStatus"];
-var configSchema = z2.looseObject({
+var configSchema = z3.looseObject({
   /** The account's phone number; the signed-in backend wants it on every request. */
-  phone: z2.string().trim().transform((value) => (value.startsWith("+") ? "+" : "") + value.replace(/\D/g, "")).pipe(z2.string().regex(/^\+?\d{9,15}$/)).optional().meta({ title: "Phone number" })
+  phone: z3.string().trim().transform((value) => (value.startsWith("+") ? "+" : "") + value.replace(/\D/g, "")).pipe(z3.string().regex(/^\+?\d{9,15}$/)).optional().meta({ title: "Phone number" })
 });
-var secretSchema = z2.object({
-  username: z2.string().min(1).meta({ title: "Username" }),
-  password: z2.string().min(1).meta({ title: "Password" })
+var secretSchema = z3.object({
+  username: z3.string().min(1).meta({ title: "Username" }),
+  password: z3.string().min(1).meta({ title: "Password" })
 }).nullable();
 async function track(context, barcodes) {
-  const report = unknownReporter(context, "status_text");
-  return trackEach(barcodes, { plausible: PLAUSIBLE }, async (code) => {
+  const report = unknownReporter2(context, "status_text");
+  return trackEach2(barcodes, { plausible: PLAUSIBLE }, async (code) => {
     const trace = await shortTrace(context.http, code);
     return trace === null ? null : traceSnapshot(trace, report);
   });
@@ -483,12 +475,12 @@ function outgoing(row) {
 }
 function window(row, parcel) {
   const none = { expectedFrom: null, expectedTo: null };
-  const day = text3(row["date1"])?.slice(0, 10) ?? (parcel.status === "out_for_delivery" ? parcel.history[0]?.at.slice(0, 10) : void 0);
+  const day = text(row["date1"])?.slice(0, 10) ?? (parcel.status === "out_for_delivery" ? parcel.history[0]?.at.slice(0, 10) : void 0);
   if (parcel.delivered || day === void 0) {
     return none;
   }
   const at = (value) => {
-    const clock = text3(value);
+    const clock = text(value);
     return clock === null || /^00:00(:00)?$/.test(clock) ? null : isoTime2(`${day}T${clock}`, { naive: { zone: ZONE2 } });
   };
   const expectedFrom = at(row["arrivingTimeFrom"]);
@@ -501,13 +493,13 @@ function window(row, parcel) {
 var DETAIL_LIMIT = 25;
 async function fetchAccount(context) {
   if (context.secret === null) {
-    throw new SignInRejectedError2("The MyCargus account needs an e-mail address and password.");
+    throw new SignInRejectedError("The MyCargus account needs an e-mail address and password.");
   }
   const phone = context.config.phone;
   if (phone === void 0) {
     throw new InvalidConfigError("The MyCargus account needs the account's phone number.");
   }
-  const report = unknownReporter(context, "status_text");
+  const report = unknownReporter2(context, "status_text");
   const account = new CargusAccount(
     context.http,
     context.secret,
@@ -522,7 +514,7 @@ async function fetchAccount(context) {
     complete = inbox.complete;
     for (const [index, row] of inbox.rows.entries()) {
       const awb = awbOf(row) ?? "";
-      const summary = SUMMARY_KEYS.map((key) => text3(row[key])).find((value) => value !== null);
+      const summary = SUMMARY_KEYS.map((key) => text(row[key])).find((value) => value !== null);
       const found = index < DETAIL_LIMIT ? await shortTrace(context.http, awb) : null;
       const trace = found ?? {
         awbBarcode: awb,
@@ -539,7 +531,7 @@ async function fetchAccount(context) {
   }
   return { snapshots, complete };
 }
-var cargus = defineCarrier({
+var cargus = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
@@ -560,12 +552,12 @@ var cargus = defineCarrier({
 
 // cargus.entry.ts
 var values = Object.values(cargus_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/cargus/index.ts must export one provider");
 }
-var cargus_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var cargus_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   cargus_entry_default as default
 };

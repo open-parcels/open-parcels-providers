@@ -11,25 +11,55 @@ __export(posta_srbije_exports, {
   postaSrbije: () => postaSrbije
 });
 import { randomUUID } from "node:crypto";
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:kit/units.ts
+var KG_PER = {
+  g: 1e-3,
+  kg: 1,
+  lb: 0.45359237,
+  oz: 0.028349523125
+};
+function weightKg(value, unit, options = {}) {
+  if (value === null || value === void 0 || !Number.isFinite(value)) {
+    return null;
+  }
+  if (options.positive !== false && value <= 0) {
+    return null;
+  }
+  const kg = unit === "g" ? value / 1e3 : unit === "kg" ? value : value * KG_PER[unit];
+  if (options.digits === void 0) {
+    return kg;
+  }
+  const scale = 10 ** options.digits;
+  return Math.round(kg * scale) / scale;
+}
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import {
-  carrierKey,
-  carrierPattern,
-  defineCarrier,
-  isObject,
-  isoTime,
-  parseJsonBody,
-  ruleStatus,
-  snapshot,
-  trackEach,
-  TransientError,
-  UnexpectedResponseError,
-  unknownReporter,
-  text
-} from "open-parcels/provider";
+
+// open-parcels-api:api
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var carrierKey2 = server.carrierKey;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var parseJsonBody2 = server.parseJsonBody;
+var ruleStatus2 = server.ruleStatus;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
+var unknownReporter2 = server.unknownReporter;
+
+// providers/posta_srbije/index.ts
 var CARRIER_ID = "posta_srbije";
 var HOST = "api.posta.rs";
-var PLAUSIBLE = carrierPattern(CARRIER_ID);
+var PLAUSIBLE = carrierPattern2(CARRIER_ID);
 var HISTORY_LIMIT = 20;
 var RESULT_FOUND = 0;
 var RESULT_NOT_FOUND = 1;
@@ -37,11 +67,11 @@ var NOT_FOUND_NOTICES = /* @__PURE__ */ new Set([
   "postal item not found. please check the accuracy of the number you entered.",
   "pošiljka nije pronađena. proverite ispravnost unetog broja."
 ]);
-var configSchema = z.looseObject({});
+var configSchema = z2.looseObject({});
 function requestBody(code) {
   const client = {
-    Username: carrierKey(CARRIER_ID, "app_client_id"),
-    ["Password"]: carrierKey(CARRIER_ID, "app_client_key"),
+    Username: carrierKey2(CARRIER_ID, "app_client_id"),
+    ["Password"]: carrierKey2(CARRIER_ID, "app_client_key"),
     Jezik: "ENG",
     IdTipUredjaja: 3
   };
@@ -55,11 +85,11 @@ function requestBody(code) {
   });
 }
 function notice(value) {
-  const parsed = typeof value === "string" ? parseJsonBody(value) ?? value : value;
+  const parsed = typeof value === "string" ? parseJsonBody2(value) ?? value : value;
   if (typeof parsed === "string") {
     return parsed;
   }
-  const entry = isObject(parsed) ? parsed : {};
+  const entry = isObject2(parsed) ? parsed : {};
   return text(entry["PorukaKorisnik"]) ?? text(entry["Poruka"]) ?? "";
 }
 async function lookUp(http, code) {
@@ -72,8 +102,8 @@ async function lookUp(http, code) {
   if (response.status !== 200) {
     throw new TransientError(`Pošta Srbije answered HTTP ${response.status}.`);
   }
-  const payload = parseJsonBody(response.body);
-  if (!isObject(payload)) {
+  const payload = parseJsonBody2(response.body);
+  if (!isObject2(payload)) {
     throw new UnexpectedResponseError("Pošta Srbije answered without a JSON object.");
   }
   const result = payload["Rezultat"];
@@ -87,12 +117,12 @@ async function lookUp(http, code) {
     throw new UnexpectedResponseError(`Pošta Srbije answered result ${String(result)}.`);
   }
   const outRaw = payload["StrOut"];
-  const out = typeof outRaw === "string" ? parseJsonBody(outRaw) : outRaw;
-  const events = isObject(out) ? out["Kretanja"] : void 0;
+  const out = typeof outRaw === "string" ? parseJsonBody2(outRaw) : outRaw;
+  const events = isObject2(out) ? out["Kretanja"] : void 0;
   if (!Array.isArray(events)) {
     throw new UnexpectedResponseError("Pošta Srbije answered without an event list.");
   }
-  const scans = events.filter(isObject);
+  const scans = events.filter(isObject2);
   if (scans.some((event) => text(event["PrijemniBroj"])?.toUpperCase() !== code)) {
     throw new UnexpectedResponseError("Pošta Srbije answered about another number.");
   }
@@ -135,11 +165,11 @@ function scanTime(event) {
   const place = text(event["Mesto"]) ?? "";
   const foreign = /^([A-Z]{2})-/.exec(place)?.[1];
   const zone = foreign === void 0 ? BELGRADE : COUNTRY_ZONES[foreign] ?? BELGRADE;
-  return isoTime(event["DatumKretanja"], { naive: { zone } });
+  return isoTime2(event["DatumKretanja"], { naive: { zone } });
 }
 function effectiveCode(event) {
   const parts = (text(event["ApiStatusSifra"]) ?? text(event["StatusSifra"]) ?? "").split(";").map((part) => part.trim()).filter((part) => part !== "");
-  const code = parts.find((part) => ruleStatus(CARRIER_ID, part) !== null) ?? parts[0] ?? null;
+  const code = parts.find((part) => ruleStatus2(CARRIER_ID, part) !== null) ?? parts[0] ?? null;
   return code === "UR" && event["Retur"] === "D" ? "UO" : code;
 }
 function toSnapshot(scans, code, report) {
@@ -150,13 +180,13 @@ function toSnapshot(scans, code, report) {
     const at = scanTime(event);
     const scanCode = effectiveCode(event);
     const rawStatus = text(event["Status"]) ?? scanCode;
-    return at === null || rawStatus === null ? [] : [{ at, rawStatus, status: ruleStatus(CARRIER_ID, scanCode, report), location: null }];
+    return at === null || rawStatus === null ? [] : [{ at, rawStatus, status: ruleStatus2(CARRIER_ID, scanCode, report), location: null }];
   });
   const status = history.find((event) => event.status !== null)?.status ?? null;
   const delivered = status === "delivered";
   const accepted = unique.find((event) => effectiveCode(event) === "PR");
   const grams = typeof accepted?.["Masa"] === "number" ? accepted["Masa"] : null;
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: code,
     status,
@@ -164,7 +194,7 @@ function toSnapshot(scans, code, report) {
     delivered,
     deliveredAt: delivered ? unique.filter((event) => effectiveCode(event) === "UR").map(scanTime).find((at) => at !== null) ?? null : null,
     pickup: status === "at_pickup_point",
-    weightKg: grams !== null && grams > 0 ? grams / 1e3 : null,
+    weightKg: weightKg(grams, "g"),
     history: history.slice(0, HISTORY_LIMIT),
     // The signer's name stays out of what is stored.
     raw: {
@@ -175,16 +205,16 @@ function toSnapshot(scans, code, report) {
   });
 }
 async function track(context, barcodes) {
-  const report = unknownReporter(context, "status_code");
-  return trackEach(barcodes, { plausible: PLAUSIBLE }, async (code) => {
+  const report = unknownReporter2(context, "status_code");
+  return trackEach2(barcodes, { plausible: PLAUSIBLE }, async (code) => {
     const scans = await lookUp(context.http, code);
     return scans === null ? null : toSnapshot(scans, code, report);
   });
 }
-var postaSrbije = defineCarrier({
+var postaSrbije = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
-  secretSchema: z.null(),
+  secretSchema: z2.null(),
   signIn: { type: "none" },
   http: {
     limits: { [HOST]: { intervalMs: 6e3, burst: 2 }, "*": { intervalMs: 1e4, burst: 1 } }
@@ -194,12 +224,12 @@ var postaSrbije = defineCarrier({
 
 // posta_srbije.entry.ts
 var values = Object.values(posta_srbije_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/posta_srbije/index.ts must export one provider");
 }
-var posta_srbije_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var posta_srbije_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   posta_srbije_entry_default as default
 };

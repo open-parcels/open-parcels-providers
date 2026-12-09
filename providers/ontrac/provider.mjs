@@ -10,63 +10,82 @@ var ontrac_exports = {};
 __export(ontrac_exports, {
   ontrac: () => ontrac
 });
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:kit/units.ts
+var KG_PER = {
+  g: 1e-3,
+  kg: 1,
+  lb: 0.45359237,
+  oz: 0.028349523125
+};
+function weightKg(value, unit, options = {}) {
+  if (value === null || value === void 0 || !Number.isFinite(value)) {
+    return null;
+  }
+  if (options.positive !== false && value <= 0) {
+    return null;
+  }
+  const kg = unit === "g" ? value / 1e3 : unit === "kg" ? value : value * KG_PER[unit];
+  if (options.digits === void 0) {
+    return kg;
+  }
+  const scale = 10 ** options.digits;
+  return Math.round(kg * scale) / scale;
+}
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import { defineCarrier } from "open-parcels/provider";
+
+// open-parcels-api:api
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var asObject2 = server.asObject;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var echoRef2 = server.echoRef;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var num = server.num;
+var readJson = server.readJson;
+var readObject = server.readObject;
+var ruleStatus2 = server.ruleStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
 
 // providers/ontrac/shared.ts
-import {
-  isoTime as kitIsoTime,
-  num as kitNum,
-  ruleStatus,
-  rulesTrackingUrl,
-  text as kitText
-} from "open-parcels/provider";
-import { asObject, isObject } from "open-parcels/provider";
 var CARRIER_ID = "ontrac";
 var TRACKING_HOST = "webtrack.ontrac.com";
-var text = (value) => kitText(value, { numbers: false });
-var num = (value) => kitNum(value, { strings: false });
-var isoTime = (value) => kitIsoTime(value, { naive: "utc", keepFraction: true });
+var text3 = (value) => text(value, { numbers: false });
+var num3 = (value) => num(value, { strings: false });
+var isoTime3 = (value) => isoTime2(value, { naive: "utc", keepFraction: true });
 function mapCode(code) {
-  return ruleStatus(CARRIER_ID, code);
+  return ruleStatus2(CARRIER_ID, code);
 }
 function publicUrl(barcode) {
-  return rulesTrackingUrl(CARRIER_ID, barcode, "en");
+  return rulesTrackingUrl2(CARRIER_ID, barcode, "en");
 }
 
 // providers/ontrac/tracking.ts
-import {
-  carrierPattern,
-  snapshot,
-  TransientError,
-  UnexpectedResponseError,
-  echoRef
-} from "open-parcels/provider";
-var BARCODE_PATTERN = carrierPattern("ontrac");
-var LB_IN_KG = 0.45359237;
+var BARCODE_PATTERN = carrierPattern2("ontrac");
 var PERSONAL_KEYS = /* @__PURE__ */ new Set([
   "Consignee",
   "SignatureImageString",
   "SignatureImageFormat",
   "PodText"
 ]);
-function isPlausibleBarcode(barcode) {
-  return BARCODE_PATTERN.test(barcode);
-}
-function parseJson(body) {
-  try {
-    return JSON.parse(body);
-  } catch {
-    throw new UnexpectedResponseError("OnTrac tracking did not answer with JSON.");
-  }
-}
 async function lookUp(http, barcode) {
   const url = new URL(
     `https://${TRACKING_HOST}/PackageServices/tracking/${encodeURIComponent(barcode)}`
   );
   const response = await http.request(url, { headers: { accept: "application/json" } });
   if (response.status === 404) {
-    const problem = asObject(parseJson(response.body));
+    const problem = asObject2(readJson(response, "OnTrac tracking"));
     if (problem["Title"] === "Not Found" || problem["Status"] === 404) {
       return null;
     }
@@ -75,16 +94,13 @@ async function lookUp(http, barcode) {
   if (response.status !== 200) {
     throw new TransientError(`OnTrac tracking answered HTTP ${response.status}.`);
   }
-  const payload = parseJson(response.body);
-  if (!isObject(payload)) {
-    throw new UnexpectedResponseError("OnTrac tracking did not answer with an object.");
-  }
+  const payload = readObject(response, "OnTrac tracking");
   const packages = payload["Packages"];
   if (!Array.isArray(packages) || packages.length === 0) {
     return null;
   }
   const first = packages[0];
-  if (!isObject(first)) {
+  if (!isObject2(first)) {
     throw new UnexpectedResponseError("OnTrac listed something that is not a package.");
   }
   return first;
@@ -93,9 +109,9 @@ function readEvents(raw, report) {
   const list = Array.isArray(raw["Events"]) ? raw["Events"] : [];
   const events = [];
   for (const entry of list) {
-    const event = asObject(entry);
-    const at = isoTime(event["UtcEventDateTime"]);
-    const code = text(event["EventCode"]);
+    const event = asObject2(entry);
+    const at = isoTime3(event["UtcEventDateTime"]);
+    const code = text3(event["EventCode"]);
     if (at === null || code === null) {
       continue;
     }
@@ -103,20 +119,20 @@ function readEvents(raw, report) {
     if (status === null) {
       report(code);
     }
-    events.push({ at, rawStatus: code, status, location: text(event["City"]) });
+    events.push({ at, rawStatus: code, status, location: text3(event["City"]) });
   }
   return events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
-function weightKg(raw) {
-  const weight = num(raw["Weight"]);
+function readWeight(raw) {
+  const weight = num3(raw["Weight"]);
   if (weight === null) {
     return null;
   }
-  const unit = text(raw["WeightUnits"]);
+  const unit = text3(raw["WeightUnits"]);
   if (unit === "lbs") {
-    return Math.round(weight * LB_IN_KG * 100) / 100;
+    return weightKg(weight, "lb", { digits: 2, positive: false });
   }
-  return unit === "kg" ? Math.round(weight * 100) / 100 : null;
+  return unit === "kg" ? weightKg(weight, "kg", { digits: 2, positive: false }) : null;
 }
 function trackingSnapshot(raw, barcode, report) {
   const seen = /* @__PURE__ */ new Set();
@@ -130,17 +146,17 @@ function trackingSnapshot(raw, barcode, report) {
   const latest = history[0];
   const status = latest?.status ?? null;
   const delivered = status === "delivered";
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: barcode,
-    externalRef: echoRef(text(raw["Tracking"]), barcode),
+    externalRef: echoRef2(text3(raw["Tracking"]), barcode),
     status,
     rawStatus: latest?.rawStatus ?? null,
     delivered,
-    deliveredAt: delivered ? isoTime(raw["UtcDeliveryDateTime"]) : null,
-    expectedTo: delivered ? null : isoTime(raw["UtcExpectedDeliveryDateTime"]),
+    deliveredAt: delivered ? isoTime3(raw["UtcDeliveryDateTime"]) : null,
+    expectedTo: delivered ? null : isoTime3(raw["UtcExpectedDeliveryDateTime"]),
     url: publicUrl(barcode),
-    weightKg: weightKg(raw),
+    weightKg: readWeight(raw),
     history,
     raw: withoutPersonalData(raw)
   });
@@ -150,25 +166,18 @@ function withoutPersonalData(raw) {
 }
 
 // providers/ontrac/index.ts
-var configSchema = z.looseObject({});
-var secretSchema = z.null();
-async function track(context, barcodes) {
-  const snapshots = [];
+var configSchema = z2.looseObject({});
+var secretSchema = z2.null();
+function track(context, barcodes) {
   const report = (code) => {
     context.reportUnknown("status_code", code);
   };
-  for (const barcode of barcodes) {
-    if (!isPlausibleBarcode(barcode)) {
-      continue;
-    }
+  return trackEach2(barcodes, BARCODE_PATTERN, async (barcode) => {
     const raw = await lookUp(context.http, barcode);
-    if (raw !== null) {
-      snapshots.push(trackingSnapshot(raw, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : trackingSnapshot(raw, barcode, report);
+  });
 }
-var ontrac = defineCarrier({
+var ontrac = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
@@ -184,12 +193,12 @@ var ontrac = defineCarrier({
 
 // ontrac.entry.ts
 var values = Object.values(ontrac_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/ontrac/index.ts must export one provider");
 }
-var ontrac_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var ontrac_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   ontrac_entry_default as default
 };

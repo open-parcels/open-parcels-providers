@@ -10,29 +10,32 @@ var slovak_parcel_service_exports = {};
 __export(slovak_parcel_service_exports, {
   slovakParcelService: () => slovakParcelService
 });
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import {
-  carrierPattern,
-  asObject as asObject2,
-  carrierKey,
-  defineCarrier,
-  isObject,
-  readJson,
-  trackEach,
-  TransientError,
-  UnexpectedResponseError
-} from "open-parcels/provider";
+
+// open-parcels-api:api
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var asObject2 = server.asObject;
+var carrierKey2 = server.carrierKey;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var newestFirst2 = server.newestFirst;
+var readJson = server.readJson;
+var ruleStatus2 = server.ruleStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
 
 // providers/slovak_parcel_service/parse.ts
-import {
-  asObject,
-  isoTime,
-  newestFirst,
-  ruleStatus,
-  snapshot,
-  text,
-  rulesTrackingUrl
-} from "open-parcels/provider";
 var CARRIER_ID = "slovak_parcel_service";
 var LOCAL_TIME = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
 function slovakTime(value) {
@@ -40,15 +43,15 @@ function slovakTime(value) {
     return null;
   }
   if (LOCAL_TIME.test(value.trim())) {
-    return isoTime(value, { naive: { zone: "Europe/Bratislava" } });
+    return isoTime2(value, { naive: { zone: "Europe/Bratislava" } });
   }
-  return isoTime(value, { naive: "reject" });
+  return isoTime2(value, { naive: "reject" });
 }
 function codeStatus(code) {
-  const status = ruleStatus(CARRIER_ID, code);
+  const status = ruleStatus2(CARRIER_ID, code);
   return status === "unknown" ? null : status;
 }
-var noMovement = (code) => ruleStatus(CARRIER_ID, code) === "unknown";
+var noMovement = (code) => ruleStatus2(CARRIER_ID, code) === "unknown";
 function eventKey(event) {
   return text(event["statusCode"]) ?? text(event["status"]);
 }
@@ -57,7 +60,7 @@ function mapEvent(event) {
 }
 function shipmentSnapshot(raw, report) {
   const barcode = text(raw["shipmentNr"]) ?? "";
-  const states = Array.isArray(raw["states"]) ? raw["states"].map(asObject) : [];
+  const states = Array.isArray(raw["states"]) ? raw["states"].map(asObject2) : [];
   const lastScan = text(raw["lastStatusScan"]);
   const current = states.find((state) => text(state["statusCode"]) === lastScan) ?? states[0];
   const eventStatus = current === void 0 ? null : mapEvent(current);
@@ -74,16 +77,16 @@ function shipmentSnapshot(raw, report) {
       entries.push({ at, status: mapEvent(state), rawStatus, location: null });
     }
   }
-  const history = newestFirst(entries);
+  const history = newestFirst2(entries);
   const deliveredAt = status === "delivered" ? history.find((e) => e.status === "delivered")?.at ?? null : null;
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: barcode,
     status,
     rawStatus: (current === void 0 ? null : text(current["statusDescr"]) ?? eventKey(current)) ?? text(raw["shipmentStatus"]),
     delivered: status === "delivered",
     deliveredAt,
-    url: rulesTrackingUrl(CARRIER_ID, barcode),
+    url: rulesTrackingUrl2(CARRIER_ID, barcode),
     history,
     raw: {
       shipmentStatus: raw["shipmentStatus"],
@@ -95,10 +98,10 @@ function shipmentSnapshot(raw, report) {
 
 // providers/slovak_parcel_service/index.ts
 var HOST = "rest.mysps.sk";
-var CODE_PATTERN = carrierPattern("slovak_parcel_service");
-var webKey = () => carrierKey(CARRIER_ID, "web_key");
-var configSchema = z.looseObject({});
-var secretSchema = z.null();
+var CODE_PATTERN = carrierPattern2("slovak_parcel_service");
+var webKey = () => carrierKey2(CARRIER_ID, "web_key");
+var configSchema = z2.looseObject({});
+var secretSchema = z2.null();
 async function lookUp(http, code) {
   const response = await http.request(
     new URL(`https://${HOST}/tracking/getShipmentTrackAndTrace`),
@@ -122,7 +125,7 @@ async function lookUp(http, code) {
   }
   const body = asObject2(readJson(response, "SPS"));
   const data = body["data"];
-  if (isObject(data) && typeof data["shipmentNr"] === "string") {
+  if (isObject2(data) && typeof data["shipmentNr"] === "string") {
     return data;
   }
   if (body["code"] === 401) {
@@ -139,12 +142,12 @@ async function track(context, barcodes) {
   const report = (code) => {
     context.reportUnknown("status_code", code);
   };
-  return trackEach(barcodes, CODE_PATTERN, async (barcode) => {
+  return trackEach2(barcodes, CODE_PATTERN, async (barcode) => {
     const raw = await lookUp(context.http, barcode);
     return raw === null ? null : shipmentSnapshot(raw, report);
   });
 }
-var slovakParcelService = defineCarrier({
+var slovakParcelService = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
@@ -160,12 +163,12 @@ var slovakParcelService = defineCarrier({
 
 // slovak_parcel_service.entry.ts
 var values = Object.values(slovak_parcel_service_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/slovak_parcel_service/index.ts must export one provider");
 }
-var slovak_parcel_service_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var slovak_parcel_service_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   slovak_parcel_service_entry_default as default
 };

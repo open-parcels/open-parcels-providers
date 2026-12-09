@@ -11,20 +11,34 @@ __export(speedx_exports, {
   speedx: () => speedx
 });
 import { randomUUID } from "node:crypto";
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import {
-  carrierPattern,
-  defineCarrier,
-  TransientError,
-  UnexpectedResponseError
-} from "open-parcels/provider";
+
+// open-parcels-api:api
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var isTimeZone2 = server.isTimeZone;
+var readJson = server.readJson;
+var ruleStatus2 = server.ruleStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
+var zonedIso2 = server.zonedIso;
 
 // providers/speedx/flight.ts
-function valueEnd(text2, start) {
+function valueEnd(text3, start) {
   let depth = 0;
   let inString = false;
-  for (let index = start; index < text2.length; index += 1) {
-    const char = text2[index];
+  for (let index = start; index < text3.length; index += 1) {
+    const char = text3[index];
     if (inString) {
       if (char === "\\") {
         index += 1;
@@ -46,22 +60,22 @@ function valueEnd(text2, start) {
   }
   return -1;
 }
-function eventsIn(text2) {
+function eventsIn(text3) {
   const marker = '"events":';
-  const at = text2.indexOf(marker);
+  const at = text3.indexOf(marker);
   if (at < 0) {
     return null;
   }
-  const start = text2.indexOf("[", at + marker.length);
-  if (start < 0 || text2.slice(at + marker.length, start).trim() !== "") {
+  const start = text3.indexOf("[", at + marker.length);
+  if (start < 0 || text3.slice(at + marker.length, start).trim() !== "") {
     return null;
   }
-  const end = valueEnd(text2, start);
+  const end = valueEnd(text3, start);
   if (end < 0) {
     return null;
   }
   try {
-    const value = JSON.parse(text2.slice(start, end));
+    const value = JSON.parse(text3.slice(start, end));
     return Array.isArray(value) && value.every((item) => typeof item === "object" && item !== null && !Array.isArray(item)) ? value : null;
   } catch {
     return null;
@@ -83,8 +97,8 @@ function flightEvents(html) {
     return void 0;
   }
   for (const script of scripts) {
-    for (const text2 of chunkStrings(script)) {
-      const events = eventsIn(text2);
+    for (const text3 of chunkStrings(script)) {
+      const events = eventsIn(text3);
       if (events !== null) {
         return events;
       }
@@ -94,14 +108,6 @@ function flightEvents(html) {
 }
 
 // providers/speedx/parse.ts
-import {
-  ruleStatus,
-  isTimeZone,
-  snapshot,
-  text,
-  zonedIso,
-  rulesTrackingUrl
-} from "open-parcels/provider";
 var CARRIER_ID = "speedx";
 function eventKey(event) {
   return text(event["category"]) ?? text(event["eventCode"]);
@@ -115,7 +121,7 @@ function mapEvent(event) {
   if (key === "LAST_MILE_ENROUTE" && description.includes("out for delivery")) {
     return "out_for_delivery";
   }
-  return ruleStatus(CARRIER_ID, key);
+  return ruleStatus2(CARRIER_ID, key);
 }
 var WALL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?$/;
 function eventTime(event) {
@@ -129,11 +135,11 @@ function eventTime(event) {
     return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
   }
   const zone = text(event["timeZone"]);
-  if (zone === null || !isTimeZone(zone)) {
+  if (zone === null || !isTimeZone2(zone)) {
     return null;
   }
   const [, y, mo, d, h, mi, s] = wall;
-  return zonedIso(
+  return zonedIso2(
     {
       year: Number(y),
       month: Number(mo),
@@ -170,13 +176,13 @@ function eventsSnapshot(events, barcode, report) {
   if (key !== null && status === null) {
     report(key);
   }
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: barcode,
     status,
     rawStatus: text(newest["eventCode"]) ?? key,
     deliveredAt: status === "delivered" ? eventTime(newest) : null,
-    url: rulesTrackingUrl(CARRIER_ID, barcode),
+    url: rulesTrackingUrl2(CARRIER_ID, barcode),
     history,
     raw: { eventCode: newest["eventCode"], category: newest["category"] }
   });
@@ -184,9 +190,9 @@ function eventsSnapshot(events, barcode, report) {
 
 // providers/speedx/index.ts
 var HOST = "tracking.speedx.io";
-var CODE_PATTERN = carrierPattern("speedx");
-var configSchema = z.looseObject({});
-var secretSchema = z.null();
+var CODE_PATTERN = carrierPattern2("speedx");
+var configSchema = z2.looseObject({});
+var secretSchema = z2.null();
 async function pageEvents(http, code) {
   const response = await http.request(new URL(`https://${HOST}/${encodeURIComponent(code)}`), {
     headers: { accept: "text/html" }
@@ -205,12 +211,7 @@ async function currentScan(http, code) {
   if (response.status !== 200) {
     throw new TransientError(`SpeedX answered HTTP ${response.status}.`);
   }
-  let payload;
-  try {
-    payload = response.json();
-  } catch {
-    throw new UnexpectedResponseError("SpeedX did not answer with JSON.");
-  }
+  const payload = readJson(response, "SpeedX");
   if (!Array.isArray(payload)) {
     throw new UnexpectedResponseError("SpeedX answered without a list.");
   }
@@ -231,23 +232,16 @@ async function lookUp(http, code) {
   }
   return null;
 }
-async function track(context, barcodes) {
-  const snapshots = [];
+function track(context, barcodes) {
   const report = (code) => {
     context.reportUnknown("status_code", code);
   };
-  for (const barcode of barcodes) {
-    if (!CODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return trackEach2(barcodes, CODE_PATTERN, async (barcode) => {
     const events = await lookUp(context.http, barcode);
-    if (events !== null) {
-      snapshots.push(eventsSnapshot(events, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return events === null ? null : eventsSnapshot(events, barcode, report);
+  });
 }
-var speedx = defineCarrier({
+var speedx = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
@@ -263,12 +257,12 @@ var speedx = defineCarrier({
 
 // speedx.entry.ts
 var values = Object.values(speedx_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/speedx/index.ts must export one provider");
 }
-var speedx_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var speedx_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   speedx_entry_default as default
 };

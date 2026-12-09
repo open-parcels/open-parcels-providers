@@ -10,41 +10,35 @@ var vinted_go_exports = {};
 __export(vinted_go_exports, {
   vintedGo: () => vintedGo
 });
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import {
-  carrierPattern,
-  ruleStatus as ruleStatus2,
-  defineCarrier,
-  SignInRejectedError as SignInRejectedError2,
-  snapshot as snapshot2,
-  UnexpectedResponseError as UnexpectedResponseError2,
-  rulesTrackingUrl as rulesTrackingUrl2
-} from "open-parcels/provider";
-import {
-  expectStatus,
-  isObject as isObject2,
-  isoTime,
-  objects as objects2,
-  readJson as readJson2,
-  text as text2
-} from "open-parcels/provider";
+
+// open-parcels-api:api
+var SignInRejectedError = server.SignInRejectedError;
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var asObject2 = server.asObject;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var expectStatus2 = server.expectStatus;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var objects2 = server.objects;
+var own2 = server.own;
+var readJson = server.readJson;
+var ruleStatus2 = server.ruleStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
 
 // providers/vinted_go/account.ts
 import { createHash } from "node:crypto";
-import {
-  own,
-  SignInRejectedError,
-  TransientError,
-  UnexpectedResponseError,
-  asObject,
-  isObject,
-  objects,
-  readJson,
-  ruleStatus,
-  snapshot,
-  text,
-  rulesTrackingUrl
-} from "open-parcels/provider";
 var MEMBERS = "https://carrier.vintedgo.com/members";
 function verificationToken(pasted) {
   const value = pasted.trim();
@@ -70,8 +64,8 @@ async function post(http, path, body) {
   });
 }
 function tokenPair(payload) {
-  const session = isObject(payload) ? text(payload["session_token"]) : null;
-  const refresh = isObject(payload) ? text(payload["refresh_token"]) : null;
+  const session = isObject2(payload) ? text(payload["session_token"]) : null;
+  const refresh = isObject2(payload) ? text(payload["refresh_token"]) : null;
   if (session === null || refresh === null) {
     throw new UnexpectedResponseError("Vinted Go answered without a token pair.");
   }
@@ -120,7 +114,7 @@ var fingerprint = (value) => createHash("sha256").update(value).digest("hex").sl
 var Session = class {
   constructor(deps, signedInWith) {
     this.deps = deps;
-    const saved = asObject(deps.session.load());
+    const saved = asObject2(deps.session.load());
     const base = fingerprint(signedInWith);
     const refresh = text(saved["refresh"]);
     this.#stored = saved["base"] === base && refresh !== null ? { base, refresh, session: text(saved["session"]) } : { base, refresh: signedInWith, session: null };
@@ -169,7 +163,7 @@ async function shipments(deps, session) {
     if (!Array.isArray(payload)) {
       throw new UnexpectedResponseError("Vinted Go's shipments are not a list.");
     }
-    return objects(payload);
+    return objects2(payload);
   }
   return [];
 }
@@ -189,7 +183,7 @@ async function fetchVintedAccount(deps, refreshToken, timeline) {
   for (const shipment of await shipments(deps, session)) {
     const code = text(shipment["tracking_code"]);
     const contact = text(shipment["contact_type"]) ?? "";
-    const direction = own(DIRECTION, contact);
+    const direction = own2(DIRECTION, contact);
     if (code === null || direction === void 0) {
       if (code !== null) {
         deps.reportUnknown("contact_type", contact);
@@ -201,18 +195,18 @@ async function fetchVintedAccount(deps, refreshToken, timeline) {
     const wantEvents = !finished && details < DETAIL_LIMIT;
     details += wantEvents ? 1 : 0;
     const events = wantEvents ? await timeline.lookUp(deps.http, code) : null;
-    const base = events === null ? snapshot({
+    const base = events === null ? snapshot2({
       carrier: "vinted_go",
       trackingNumber: code,
       // The finished shipment's resolution, in the shared table as `resolution:<value>`.
-      status: ruleStatus("vinted_go", `resolution:${text(shipment["resolution"]) ?? ""}`),
+      status: ruleStatus2("vinted_go", `resolution:${text(shipment["resolution"]) ?? ""}`),
       rawStatus: text(shipment["shipment_state"]),
-      url: rulesTrackingUrl("vinted_go", code)
+      url: rulesTrackingUrl2("vinted_go", code)
     }) : timeline.toSnapshot(events, code, report);
     snapshots.push({
       ...base,
       direction,
-      pickupPoint: text(asObject(shipment["point"])["name"]),
+      pickupPoint: text(asObject2(shipment["point"])["name"]),
       // The locker's pick-up code opens a locker: it never goes into the stored payload.
       raw: { ...shipment, resolved_pick_up_code: void 0, tracking_events: events ?? [] }
     });
@@ -224,9 +218,9 @@ async function fetchVintedAccount(deps, refreshToken, timeline) {
 var LOCAL_TIME = { naive: { zone: "Europe/Paris" }, epoch: "ms" };
 var CARRIER_ID = "vinted_go";
 var API_HOST = "carrier.vintedgo.com";
-var BARCODE_PATTERN = carrierPattern("vinted_go");
-var configSchema = z.looseObject({});
-var secretSchema = z.object({ refreshToken: z.string().min(1).meta({ title: "Refresh token" }) }).nullable();
+var BARCODE_PATTERN = carrierPattern2("vinted_go");
+var configSchema = z2.looseObject({});
+var secretSchema = z2.object({ refreshToken: z2.string().min(1).meta({ title: "Refresh token" }) }).nullable();
 async function lookUp(http, barcode) {
   const url = new URL(
     `https://${API_HOST}/members/public/v1/tracking_events/${encodeURIComponent(barcode)}`
@@ -235,10 +229,10 @@ async function lookUp(http, barcode) {
   if (response.status === 404) {
     return null;
   }
-  expectStatus(response, "Vinted Go", 200);
-  const payload = readJson2(response, "Vinted Go");
+  expectStatus2(response, "Vinted Go", 200);
+  const payload = readJson(response, "Vinted Go");
   if (!isObject2(payload) || !Array.isArray(payload["tracking_events"])) {
-    throw new UnexpectedResponseError2("Vinted Go answered without a timeline.");
+    throw new UnexpectedResponseError("Vinted Go answered without a timeline.");
   }
   const events = objects2(payload["tracking_events"]);
   return events.length === 0 ? null : events;
@@ -249,9 +243,9 @@ function mapGroup(group) {
 function history(events) {
   const entries = [];
   for (const event of events) {
-    const at = isoTime(event["timestamp"], LOCAL_TIME);
-    const group = text2(event["group"]);
-    const rawStatus = text2(event["message"]) ?? group;
+    const at = isoTime2(event["timestamp"], LOCAL_TIME);
+    const group = text(event["group"]);
+    const rawStatus = text(event["message"]) ?? group;
     if (at !== null && rawStatus !== null) {
       entries.push({ at, status: mapGroup(group), rawStatus, location: null });
     }
@@ -259,7 +253,7 @@ function history(events) {
   return entries.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 function latest(events) {
-  const time = (event) => Date.parse(isoTime(event["timestamp"], LOCAL_TIME) ?? "") || 0;
+  const time = (event) => Date.parse(isoTime2(event["timestamp"], LOCAL_TIME) ?? "") || 0;
   return events.reduce(
     (best, event) => best === void 0 || time(event) >= time(best) ? event : best,
     void 0
@@ -267,7 +261,7 @@ function latest(events) {
 }
 function vintedSnapshot(events, barcode, report) {
   const current = latest(events);
-  const group = current === void 0 ? null : text2(current["group"]);
+  const group = current === void 0 ? null : text(current["group"]);
   const status = mapGroup(group);
   if (group !== null && status === null) {
     report(group);
@@ -277,32 +271,25 @@ function vintedSnapshot(events, barcode, report) {
     carrier: CARRIER_ID,
     trackingNumber: barcode,
     status,
-    rawStatus: current === void 0 ? null : text2(current["message"]) ?? group,
+    rawStatus: current === void 0 ? null : text(current["message"]) ?? group,
     delivered,
-    deliveredAt: delivered && current !== void 0 ? isoTime(current["timestamp"], LOCAL_TIME) : null,
+    deliveredAt: delivered && current !== void 0 ? isoTime2(current["timestamp"], LOCAL_TIME) : null,
     pickup: status === "at_pickup_point",
     url: rulesTrackingUrl2(CARRIER_ID, barcode),
     history: history(events),
     raw: { tracking_events: events }
   });
 }
-async function track(context, barcodes) {
-  const snapshots = [];
+function track(context, barcodes) {
   const report = (group) => {
     context.reportUnknown("group", group);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return trackEach2(barcodes, BARCODE_PATTERN, async (barcode) => {
     const events = await lookUp(context.http, barcode);
-    if (events !== null) {
-      snapshots.push(vintedSnapshot(events, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return events === null ? null : vintedSnapshot(events, barcode, report);
+  });
 }
-var vintedGo = defineCarrier({
+var vintedGo = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
@@ -313,7 +300,7 @@ var vintedGo = defineCarrier({
   track,
   async fetchAccount(context) {
     if (context.secret === null) {
-      throw new SignInRejectedError2("Sign in to your Vinted Go account first.");
+      throw new SignInRejectedError("Sign in to your Vinted Go account first.");
     }
     return fetchVintedAccount(context, context.secret.refreshToken, {
       lookUp,

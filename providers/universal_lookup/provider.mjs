@@ -10,27 +10,35 @@ var universal_lookup_exports = {};
 __export(universal_lookup_exports, {
   universalLookup: () => universalLookup
 });
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import {
-  defineCarrier,
-  isObject,
-  isoTime,
-  newestFirst,
-  objects,
-  readJson,
-  RecheckLog,
-  sessionObject,
-  snapshot,
-  text,
-  TransientError,
-  unknownReporter
-} from "open-parcels/provider";
+
+// open-parcels-api:api
+var RecheckLog2 = server.RecheckLog;
+var TransientError = server.TransientError;
+var defineCarrier2 = server.defineCarrier;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var newestFirst2 = server.newestFirst;
+var objects2 = server.objects;
+var readJson = server.readJson;
+var sessionObject2 = server.sessionObject;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var unknownReporter2 = server.unknownReporter;
+
+// providers/universal_lookup/index.ts
 var CARRIER_ID = "universal_lookup";
 var RECHECK_MS = 3 * 60 * 60 * 1e3;
 var PER_RUN = 20;
-var configSchema = z.object({
-  url: z.url({ protocol: /^https?$/ }).describe("Address of the universal-lookup service, for example https://lookup.example.com").meta({ title: "Address" }),
-  allow_private_network: z.boolean().default(false).describe(
+var configSchema = z2.object({
+  url: z2.url({ protocol: /^https?$/ }).describe("Address of the universal-lookup service, for example https://lookup.example.com").meta({ title: "Address" }),
+  allow_private_network: z2.boolean().default(false).describe(
     "On: the address may be on your own network (a LAN address). Off, such an address is refused."
   ).meta({ title: "Allow an address on your own network" })
 });
@@ -66,8 +74,8 @@ function statusOf(raw, report) {
 }
 function history(response, report) {
   const events = [];
-  for (const event of objects(response["events"])) {
-    const at = isoTime(event["date"], { naive: "utc" });
+  for (const event of objects2(response["events"])) {
+    const at = isoTime2(event["date"], { naive: "utc" });
     const rawStatus = text(event["description"]) ?? text(event["status"]);
     if (at === null || rawStatus === null) continue;
     events.push({
@@ -77,17 +85,17 @@ function history(response, report) {
       location: text(event["location"])
     });
   }
-  return newestFirst(events);
+  return newestFirst2(events);
 }
 function toSnapshot(payload, code, report) {
-  if (!isObject(payload) || payload["success"] !== true || !isObject(payload["response"])) {
+  if (!isObject2(payload) || payload["success"] !== true || !isObject2(payload["response"])) {
     return null;
   }
   const response = payload["response"];
   const events = history(response, report);
   if (events.length === 0 && text(response["status"]) === null) return null;
   const status = statusOf(text(response["status"]), report) ?? events[0]?.status ?? null;
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: code,
     status,
@@ -102,10 +110,10 @@ function lookupUrl(base, code) {
 }
 async function track(context, trackingNumbers) {
   const now = context.clock.now().getTime();
-  const state = sessionObject(context.session);
-  const log = RecheckLog.from(state["checked"]);
+  const state = sessionObject2(context.session);
+  const log = RecheckLog2.from(state["checked"]);
   const asked = log.due(trackingNumbers, now, RECHECK_MS).slice(0, PER_RUN);
-  const report = unknownReporter(context, "status");
+  const report = unknownReporter2(context, "status");
   const snapshots = [];
   for (const code of asked) {
     const response = await context.http.request(lookupUrl(context.config.url, code), {
@@ -123,10 +131,10 @@ async function track(context, trackingNumbers) {
   await context.session.save({ ...state, checked: log.toJSON() });
   return { snapshots, complete: false, asked };
 }
-var universalLookup = defineCarrier({
+var universalLookup = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
-  secretSchema: z.null(),
+  secretSchema: z2.null(),
   signIn: { type: "none" },
   // The service asks several sites per code and takes seconds: one code at a time, unhurried.
   http: { limits: { "*": { intervalMs: 5e3, burst: 1 } } },
@@ -135,12 +143,12 @@ var universalLookup = defineCarrier({
 
 // universal_lookup.entry.ts
 var values = Object.values(universal_lookup_exports);
-var objects2 = values.filter((value) => typeof value === "object" && value !== null);
+var objects3 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
+if (objects3.length > 1 || objects3.length === 0 && functions.length !== 1) {
   throw new Error("providers/universal_lookup/index.ts must export one provider");
 }
-var universal_lookup_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
+var universal_lookup_entry_default = objects3.length === 1 ? objects3[0] : functions[0]();
 export {
   universal_lookup_entry_default as default
 };

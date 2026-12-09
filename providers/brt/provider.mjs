@@ -10,27 +10,35 @@ var brt_exports = {};
 __export(brt_exports, {
   brt: () => brt
 });
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import {
-  asArray as asList,
-  asObject,
-  carrierKey,
-  defineCarrier,
-  isObject,
-  isOAuthRefusal,
-  isoTime,
-  newestFirst,
-  num,
-  parseJsonBody,
-  ruleStatus,
-  SignInRejectedError,
-  snapshot,
-  TransientError,
-  UnexpectedResponseError,
-  unknownReporter,
-  text,
-  rulesTrackingUrl
-} from "open-parcels/provider";
+
+// open-parcels-api:api
+var SignInRejectedError = server.SignInRejectedError;
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var asArray2 = server.asArray;
+var asObject2 = server.asObject;
+var carrierKey2 = server.carrierKey;
+var defineCarrier2 = server.defineCarrier;
+var isOAuthRefusal = server.isOAuthRefusal;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var newestFirst2 = server.newestFirst;
+var num = server.num;
+var parseJsonBody2 = server.parseJsonBody;
+var ruleStatus2 = server.ruleStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var unknownReporter2 = server.unknownReporter;
+
+// providers/brt/index.ts
 var CARRIER_ID = "brt";
 var BUSINESS_UNIT = "BRT";
 var LOGIN_HOST = "login.dpdgroup.com";
@@ -38,16 +46,16 @@ var API_HOST = "www.dpdgroup.com";
 var API = `https://${API_HOST}/concept/webservice`;
 var HISTORY_LIMIT = 20;
 var DETAIL_LIMIT = 30;
-var configSchema = z.looseObject({});
-var secretSchema = z.object({
-  username: z.string().min(1).meta({ title: "Username" }),
-  password: z.string().min(1).meta({ title: "Password" })
+var configSchema = z2.looseObject({});
+var secretSchema = z2.object({
+  username: z2.string().min(1).meta({ title: "Username" }),
+  password: z2.string().min(1).meta({ title: "Password" })
 });
-var sessionSchema = z.object({ token: z.string().min(1) });
-var appAgent = () => carrierKey("dpd", "group_app_user_agent");
+var sessionSchema = z2.object({ token: z2.string().min(1) });
+var appAgent = () => carrierKey2("dpd", "group_app_user_agent");
 function tokenFrom(response, what) {
-  const payload = parseJsonBody(response.body);
-  const token = isObject(payload) ? text(payload["access_token"]) : null;
+  const payload = parseJsonBody2(response.body);
+  const token = isObject2(payload) ? text(payload["access_token"]) : null;
   if (response.status >= 500 || response.status === 429) {
     throw new TransientError(`dpdgroup ${what} answered HTTP ${response.status}.`);
   }
@@ -63,7 +71,7 @@ async function signIn(http, secret) {
       method: "POST",
       headers: { "user-agent": appAgent(), accept: "application/json" },
       body: new URLSearchParams({
-        client_id: carrierKey("dpd", "group_login_client_id"),
+        client_id: carrierKey2("dpd", "group_login_client_id"),
         grant_type: "password",
         scope: "openid",
         username: secret.username,
@@ -78,7 +86,7 @@ async function signIn(http, secret) {
   const guest = await http.request(new URL(`${API}/oauth/token?grant_type=client_credentials`), {
     method: "POST",
     headers: {
-      authorization: `Basic ${carrierKey("dpd", "group_app_credentials")}`,
+      authorization: `Basic ${carrierKey2("dpd", "group_app_credentials")}`,
       "content-type": "application/json",
       "user-agent": appAgent()
     }
@@ -96,11 +104,11 @@ async function signIn(http, secret) {
   return tokenFrom(sso, "consumer sign-in");
 }
 function zoned(value, zone) {
-  return isoTime(value, { naive: zone === null ? "utc" : { zone } });
+  return isoTime2(value, { naive: zone === null ? "utc" : { zone } });
 }
 function history(detail) {
-  return newestFirst(
-    asList(detail["parcelEvents"]).filter(isObject).flatMap((event) => {
+  return newestFirst2(
+    asArray2(detail["parcelEvents"]).filter(isObject2).flatMap((event) => {
       const date = text(event["date"]);
       const time = text(event["time"]);
       const at = date === null || time === null ? null : zoned(`${date}T${time}`, null);
@@ -109,7 +117,7 @@ function history(detail) {
         {
           at,
           rawStatus,
-          status: ruleStatus(CARRIER_ID, text(event["eventType"])),
+          status: ruleStatus2(CARRIER_ID, text(event["eventType"])),
           location: null
         }
       ];
@@ -117,8 +125,8 @@ function history(detail) {
   ).slice(0, HISTORY_LIMIT);
 }
 function plannedWindow(shipment, zone) {
-  const fmp = asObject(shipment["fmpDeliveryDateAndTime"]);
-  const range = asObject(fmp["timeRange"]);
+  const fmp = asObject2(shipment["fmpDeliveryDateAndTime"]);
+  const range = asObject2(fmp["timeRange"]);
   const day = text(fmp["deliveryDate"]) ?? text(shipment["deliveryDate"]);
   const from = text(range["from"]) ?? text(shipment["deliveryTimeFrom"]);
   const to = text(range["to"]) ?? text(shipment["deliveryTimeTo"]);
@@ -131,18 +139,18 @@ function plannedWindow(shipment, zone) {
   return { expectedFrom: zoned(`${day}T${from}`, zone), expectedTo: zoned(`${day}T${to}`, zone) };
 }
 function shipmentSnapshot(shipment, detail, direction, report) {
-  const state = asObject(shipment["status"]);
+  const state = asObject2(shipment["status"]);
   const description = text(state["description"]);
   const zone = text(state["eventDateAndTimeZoneId"]);
   const delivered = description === "DELIVERED";
   const pickup = text(state["deliveryType"]) === "PARCELSHOP";
-  const receiver = text(asObject(detail?.["receiver"])["name"]);
+  const receiver = text(asObject2(detail?.["receiver"])["name"]);
   const number = text(shipment["parcelNumber"]) ?? "";
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: number,
     direction,
-    status: ruleStatus(CARRIER_ID, description, report),
+    status: ruleStatus2(CARRIER_ID, description, report),
     rawStatus: description,
     delivered,
     deliveredAt: delivered ? zoned(state["eventDateAndTime"], zone) ?? zoned(shipment["deliveryDate"], null) : null,
@@ -152,7 +160,7 @@ function shipmentSnapshot(shipment, detail, direction, report) {
     pickupPoint: pickup ? receiver : null,
     receiver: pickup ? null : receiver,
     sender: text(shipment["senderName"]),
-    url: rulesTrackingUrl(CARRIER_ID, number),
+    url: rulesTrackingUrl2(CARRIER_ID, number),
     weightKg: num(detail?.["weight"]),
     history: detail === null ? [] : history(detail),
     raw: shipment
@@ -201,7 +209,7 @@ async function fetchAccount(context) {
     context.secret,
     stored.success ? stored.data.token : null
   );
-  const report = unknownReporter(context, "status_code");
+  const report = unknownReporter2(context, "status_code");
   try {
     const list = await account.call(
       new URL(`${API}/v7/parcels?bu=${BUSINESS_UNIT}&lang=en`),
@@ -216,16 +224,16 @@ async function fetchAccount(context) {
     if (list.status !== 200) {
       throw new TransientError(`BRT parcels answered HTTP ${list.status}.`);
     }
-    const payload = parseJsonBody(list.body);
-    if (!isObject(payload)) {
+    const payload = parseJsonBody2(list.body);
+    if (!isObject2(payload)) {
       throw new UnexpectedResponseError("BRT parcels answered without a JSON object.");
     }
     if (!Array.isArray(payload["incomingShipments"]) && !Array.isArray(payload["sendingShipments"])) {
       throw new UnexpectedResponseError("BRT parcels answered without its shipment lists.");
     }
     const groups = [
-      ["receiving", asList(payload["incomingShipments"]).filter(isObject)],
-      ["sending", asList(payload["sendingShipments"]).filter(isObject)]
+      ["receiving", asArray2(payload["incomingShipments"]).filter(isObject2)],
+      ["sending", asArray2(payload["sendingShipments"]).filter(isObject2)]
     ];
     const snapshots = [];
     let details = 0;
@@ -240,7 +248,7 @@ async function fetchAccount(context) {
       if (number === null) {
         continue;
       }
-      const wantDetail = text(asObject(shipment["status"])["description"]) !== "DELIVERED" && details < DETAIL_LIMIT;
+      const wantDetail = text(asObject2(shipment["status"])["description"]) !== "DELIVERED" && details < DETAIL_LIMIT;
       details += wantDetail ? 1 : 0;
       const detail = wantDetail ? await readDetail(account, number, shipment, direction) : null;
       snapshots.push(shipmentSnapshot(shipment, detail, direction, report));
@@ -263,10 +271,10 @@ async function readDetail(account, number, shipment, direction) {
     ...text(shipment["shipmentBUCode"]) === null ? {} : { shipmentBUCode: text(shipment["shipmentBUCode"]) ?? "" }
   }).toString();
   const response = await account.call(url);
-  const payload = response.status === 200 ? parseJsonBody(response.body) : null;
-  return isObject(payload) ? payload : null;
+  const payload = response.status === 200 ? parseJsonBody2(response.body) : null;
+  return isObject2(payload) ? payload : null;
 }
-var brt = defineCarrier({
+var brt = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
@@ -283,12 +291,12 @@ var brt = defineCarrier({
 
 // brt.entry.ts
 var values = Object.values(brt_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/brt/index.ts must export one provider");
 }
-var brt_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var brt_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   brt_entry_default as default
 };

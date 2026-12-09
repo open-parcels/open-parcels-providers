@@ -10,28 +10,107 @@ var usps_exports = {};
 __export(usps_exports, {
   usps: () => usps
 });
-import { z as z2 } from "zod";
-import {
-  asTracked,
-  carrierPattern,
-  ruleStatus,
-  defineCarrier,
-  isTimeZone,
-  SignInRejectedError as SignInRejectedError4,
-  snapshot as snapshot2
-} from "open-parcels/provider";
-import { isoTime as isoTime2, objects as objects3, rulesTrackingUrl as rulesTrackingUrl2, text as text4 } from "open-parcels/provider";
+import { z as z4 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:kit/oauth.ts
+import { createHash } from "node:crypto";
+async function oauthToken(http, url, request) {
+  const response = await http.request(url, {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      ...request.json === true ? { "content-type": "application/json" } : {},
+      ...request.headers
+    },
+    body: request.json === true ? JSON.stringify(request.grant) : new URLSearchParams(request.grant)
+  });
+  if (request.refused?.includes(response.status) === true || isOAuthRefusal(response)) {
+    throw new SignInRejectedError(request.refusedMessage ?? `${request.carrier} refused the sign-in.`);
+  }
+  if (response.status !== 200) {
+    throw new TransientError(`${request.carrier} answered HTTP ${response.status}.`);
+  }
+  const body = readObject(response, request.carrier);
+  const accessToken = text(body["access_token"]);
+  if (accessToken === null) {
+    throw new UnexpectedResponseError(`${request.carrier} answered without an access token.`);
+  }
+  const expiresIn = num(body["expires_in"]);
+  return {
+    accessToken,
+    refreshToken: text(body["refresh_token"]),
+    expiresInMs: expiresIn === null ? null : expiresIn * 1e3,
+    body
+  };
+}
+function bindingOf(value) {
+  return createHash("sha256").update(value).digest("hex").slice(0, 16);
+}
+var BoundSession = class {
+  constructor(store, schema, signedInWith) {
+    this.store = store;
+    this.schema = schema;
+    this.base = bindingOf(signedInWith);
+  }
+  store;
+  schema;
+  base;
+  /** The stored value when it belongs to this sign-in and fits the schema, else null. */
+  load() {
+    const stored = this.store.load();
+    if (typeof stored !== "object" || stored === null || !("base" in stored)) {
+      return null;
+    }
+    if (stored.base !== this.base) {
+      return null;
+    }
+    const parsed = this.schema.safeParse(stored);
+    return parsed.success ? parsed.data : null;
+  }
+  save(value) {
+    return this.store.save({ ...value, base: this.base });
+  }
+};
+
+// open-parcels-kit:postcode.ts
+import { z } from "zod";
+
+// open-parcels-api:api
+var SignInRejectedError = server.SignInRejectedError;
+var TransientError = server.TransientError;
+var UnexpectedResponseError = server.UnexpectedResponseError;
+var asArray2 = server.asArray;
+var asObject2 = server.asObject;
+var carrierKey2 = server.carrierKey;
+var carrierPattern2 = server.carrierPattern;
+var cleanText2 = server.cleanText;
+var defineCarrier2 = server.defineCarrier;
+var expectStatus2 = server.expectStatus;
+var isOAuthRefusal = server.isOAuthRefusal;
+var isObject2 = server.isObject;
+var isTimeZone2 = server.isTimeZone;
+var isoTime2 = server.isoTime;
+var num = server.num;
+var objects2 = server.objects;
+var parseJsonBody2 = server.parseJsonBody;
+var readJson = server.readJson;
+var readObject = server.readObject;
+var ruleStatus2 = server.ruleStatus;
+var rulesStatus2 = server.rulesStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
+var wallTimeAt2 = server.wallTimeAt;
+var zonedIso2 = server.zonedIso;
 
 // providers/usps/client.ts
-import {
-  isOAuthRefusal,
-  SignInRejectedError,
-  UnexpectedResponseError
-} from "open-parcels/provider";
-import { expectStatus, isObject, readJson, text } from "open-parcels/provider";
 var API_HOST = "apis.usps.com";
 function storedToken(value) {
-  if (!isObject(value)) {
+  if (!isObject2(value)) {
     return null;
   }
   const accessToken = text(value["accessToken"]);
@@ -61,32 +140,25 @@ var UspsClient = class {
     if (!force && cached !== null && this.now() < cached.expiresAt) {
       return cached.accessToken;
     }
-    const response = await this.http.request(new URL(`https://${API_HOST}/oauth2/v3/token`), {
-      method: "POST",
-      headers: { accept: "application/json", "content-type": "application/json" },
-      body: JSON.stringify({
+    const tokens = await oauthToken(this.http, new URL(`https://${API_HOST}/oauth2/v3/token`), {
+      carrier: "USPS",
+      grant: {
         client_id: this.credentials.consumerKey,
         client_secret: this.credentials.consumerSecret,
         grant_type: "client_credentials"
-      })
+      },
+      json: true,
+      refusedMessage: "USPS refused the consumer key."
     });
-    if (isOAuthRefusal(response)) {
-      throw new SignInRejectedError(`USPS refused the consumer key (HTTP ${response.status}).`);
-    }
-    expectStatus(response, "USPS", 200);
-    const payload = readJson(response, "USPS");
-    const accessToken = isObject(payload) ? text(payload["access_token"]) : null;
-    if (!isObject(payload) || accessToken === null) {
-      throw new UnexpectedResponseError("USPS answered the token request without a token.");
-    }
-    const scope = text(payload["scope"]);
+    const { accessToken } = tokens;
+    const scope = text(asObject2(tokens.body)["scope"]);
     if (scope !== null && !scope.toLowerCase().split(/\s+/).includes("tracking")) {
       throw new SignInRejectedError(
         "This USPS consumer key does not have the Tracking API enabled."
       );
     }
-    const lifetime = typeof payload["expires_in"] === "number" ? payload["expires_in"] : 0;
-    const token = { accessToken, expiresAt: this.now() + Math.max(0, lifetime - 60) * 1e3 };
+    const lifetime = tokens.expiresInMs ?? 0;
+    const token = { accessToken, expiresAt: this.now() + Math.max(0, lifetime - 6e4) };
     this.#token = token;
     await this.session.save(token);
     this.logger.debug({}, "USPS issued a new access token.");
@@ -113,9 +185,9 @@ var UspsClient = class {
       if (response.status === 404) {
         return null;
       }
-      expectStatus(response, "USPS", 200);
+      expectStatus2(response, "USPS", 200);
       const payload = readJson(response, "USPS");
-      if (!isObject(payload)) {
+      if (!isObject2(payload)) {
         throw new UnexpectedResponseError("USPS did not answer with a tracking object.");
       }
       return payload;
@@ -191,30 +263,12 @@ var USPS_EMAIL_RULES = [
 ];
 
 // providers/usps/informed.ts
-import { createHash } from "node:crypto";
-import {
-  SignInRejectedError as SignInRejectedError2,
-  TransientError,
-  UnexpectedResponseError as UnexpectedResponseError2,
-  asObject,
-  isObject as isObject2,
-  isOAuthRefusal as isOAuthRefusal2,
-  isoTime,
-  objects,
-  parseJsonBody,
-  rulesStatus,
-  rulesTrackingUrl,
-  snapshot,
-  text as text2,
-  wallTimeAt,
-  zonedIso
-} from "open-parcels/provider";
+import { z as z2 } from "zod";
 
 // providers/usps/keys.ts
-import { carrierKey } from "open-parcels/provider";
 var INFORMED = {
   am: "https://verified.usps.com/am",
-  clientId: carrierKey("usps", "informed_client_id"),
+  clientId: carrierKey2("usps", "informed_client_id"),
   redirectUri: "https://informeddelivery.usps.com/portal/callback"
 };
 
@@ -227,48 +281,37 @@ function mapCategory(value) {
   if (folded === "") {
     return null;
   }
-  const mapped = rulesStatus("usps", { code: `informed:${folded}` })?.status ?? null;
+  const mapped = rulesStatus2("usps", { code: `informed:${folded}` })?.status ?? null;
   return mapped === "unknown" ? null : mapped;
 }
-var fingerprint = (value) => createHash("sha256").update(value).digest("hex").slice(0, 16);
+var chainSchema = z2.object({ refresh: z2.string() });
 var Chain = class {
   constructor(deps, signedIn) {
     this.deps = deps;
-    this.#base = fingerprint(signedIn);
-    const saved = asObject(deps.session.load());
-    const refresh = text2(saved["refresh"]);
-    this.#refresh = saved["base"] === this.#base && refresh !== null ? refresh : signedIn;
+    this.#session = new BoundSession(deps.session, chainSchema, signedIn);
+    this.#refresh = this.#session.load()?.refresh ?? signedIn;
   }
   deps;
   #refresh;
-  #base;
-  /** A fresh access token. Only HTTP 400 (a dead chain) means "sign in again". */
+  #session;
+  /** A fresh access token. Only an OAuth refusal (a dead chain) means "sign in again". */
   async access() {
-    const response = await this.deps.http.request(new URL(`${INFORMED.am}/oauth2/access_token`), {
-      method: "POST",
-      headers: { accept: "application/json" },
-      body: new URLSearchParams({
+    const tokens = await oauthToken(this.deps.http, new URL(`${INFORMED.am}/oauth2/access_token`), {
+      carrier: "USPS's token renewal",
+      grant: {
         grant_type: "refresh_token",
         client_id: INFORMED.clientId,
         refresh_token: this.#refresh,
         redirect_uri: INFORMED.redirectUri
-      })
+      },
+      refusedMessage: "USPS's sign-in chain expired. Sign in again."
     });
-    if (isOAuthRefusal2(response)) {
-      throw new SignInRejectedError2("USPS's sign-in chain expired. Sign in again.");
+    if (tokens.refreshToken === null) {
+      throw new UnexpectedResponseError("USPS renewed the sign-in without tokens.");
     }
-    if (response.status !== 200) {
-      throw new TransientError(`USPS's token renewal answered HTTP ${response.status}.`);
-    }
-    const body = asObject(parseJsonBody(response.body));
-    const access = text2(body["access_token"]);
-    const refresh = text2(body["refresh_token"]);
-    if (access === null || refresh === null) {
-      throw new UnexpectedResponseError2("USPS renewed the sign-in without tokens.");
-    }
-    this.#refresh = refresh;
-    await this.deps.session.save({ base: this.#base, refresh });
-    return access;
+    this.#refresh = tokens.refreshToken;
+    await this.#session.save({ refresh: tokens.refreshToken });
+    return tokens.accessToken;
   }
 };
 async function search(deps, access, zip11) {
@@ -291,11 +334,11 @@ async function search(deps, access, zip11) {
     })
   });
   if (response.status === 401) {
-    const code = text2(asObject(parseJsonBody(response.body))["code"]) ?? "";
+    const code = text(asObject2(parseJsonBody2(response.body))["code"]) ?? "";
     if (["", "401", "TOKEN_EXPIRED", "EXPIRED_TOKEN"].includes(code)) {
       return "expired";
     }
-    throw new SignInRejectedError2("USPS revoked the Informed Delivery session.");
+    throw new SignInRejectedError("USPS revoked the Informed Delivery session.");
   }
   if (response.status === 204) {
     return "no-content";
@@ -303,9 +346,9 @@ async function search(deps, access, zip11) {
   if (response.status !== 200) {
     throw new TransientError(`USPS's inbox answered HTTP ${response.status}.`);
   }
-  const payload = parseJsonBody(response.body);
+  const payload = parseJsonBody2(response.body);
   if (!isObject2(payload)) {
-    throw new UnexpectedResponseError2("USPS's inbox did not answer with a JSON object.");
+    throw new UnexpectedResponseError("USPS's inbox did not answer with a JSON object.");
   }
   return payload;
 }
@@ -315,12 +358,12 @@ function packageList(inbox, key) {
     return [];
   }
   if (!Array.isArray(value)) {
-    throw new UnexpectedResponseError2(`USPS's inbox sent "${key}" as something other than a list.`);
+    throw new UnexpectedResponseError(`USPS's inbox sent "${key}" as something other than a list.`);
   }
-  return objects(value);
+  return objects2(value);
 }
 function usDate(epochMs) {
-  const wall = wallTimeAt(epochMs, "America/New_York");
+  const wall = wallTimeAt2(epochMs, "America/New_York");
   return `${wall.year}-${String(wall.month).padStart(2, "0")}-${String(wall.day).padStart(2, "0")}`;
 }
 var CLOCK = /(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?/i;
@@ -339,7 +382,7 @@ function window(day, hint, zone) {
     return { from: null, to: null };
   }
   const [year, month, dayOfMonth] = [Number(date[1]), Number(date[2]), Number(date[3])];
-  const at = (time, second = 0) => zonedIso({ year, month, day: dayOfMonth, ...time, second }, zone);
+  const at = (time, second = 0) => zonedIso2({ year, month, day: dayOfMonth, ...time, second }, zone);
   const value = hint?.trim() ?? "";
   const between = /^between\s+(.+?)\s+and\s+(.+)$/i.exec(value);
   let start = null;
@@ -358,33 +401,33 @@ function window(day, hint, zone) {
   };
 }
 function informedSnapshot(raw, zone, report) {
-  const barcode = text2(raw["trackingNumber"]);
+  const barcode = text(raw["trackingNumber"]);
   if (barcode === null) {
     return null;
   }
-  const info = asObject(raw["deliveryInfo"]);
-  const category = text2(info["statusCategory"]) ?? text2(info["status"]);
+  const info = asObject2(raw["deliveryInfo"]);
+  const category = text(info["statusCategory"]) ?? text(info["status"]);
   const status = mapCategory(category);
   if (category !== null && status === null) {
     report(category);
   }
   const delivered = status === "delivered";
   const planned = delivered ? { from: null, to: null } : window(
-    text2(info["deliveryDate"]) ?? text2(raw["expectedDeliveryDate"]),
-    text2(info["text2"]),
+    text(info["deliveryDate"]) ?? text(raw["expectedDeliveryDate"]),
+    text(info["text2"]),
     zone
   );
-  return snapshot({
+  return snapshot2({
     carrier: "usps",
     trackingNumber: barcode,
     status,
-    rawStatus: text2(info["status"]) ?? category,
+    rawStatus: text(info["status"]) ?? category,
     delivered,
-    deliveredAt: delivered ? isoTime(raw["eventTimestamp"], { naive: { zone } }) : null,
+    deliveredAt: delivered ? isoTime2(raw["eventTimestamp"], { naive: { zone } }) : null,
     expectedFrom: planned.from,
     expectedTo: planned.to,
-    sender: text2(raw["shipperName"]),
-    url: rulesTrackingUrl("usps", barcode),
+    sender: text(raw["shipperName"]),
+    url: rulesTrackingUrl2("usps", barcode),
     raw
   });
 }
@@ -399,7 +442,7 @@ async function fetchInformed(deps, secret, zone) {
       access = await chain.access();
       inbox = await search(deps, access, zip11);
       if (inbox === "expired") {
-        throw new SignInRejectedError2("USPS refused a freshly renewed session.");
+        throw new SignInRejectedError("USPS refused a freshly renewed session.");
       }
     }
     if (inbox === "no-content") {
@@ -424,19 +467,7 @@ async function fetchInformed(deps, secret, zone) {
 
 // providers/usps/journey.ts
 import { createHash as createHash2, randomBytes } from "node:crypto";
-import { z } from "zod";
-import {
-  SignInRejectedError as SignInRejectedError3,
-  TransientError as TransientError2,
-  UnexpectedResponseError as UnexpectedResponseError3,
-  asArray,
-  asObject as asObject2,
-  cleanText,
-  isObject as isObject3,
-  objects as objects2,
-  parseJsonBody as parseJsonBody2,
-  text as text3
-} from "open-parcels/provider";
+import { z as z3 } from "zod";
 var AUTH_HEADERS = {
   "accept-api-version": "resource=2.0, protocol=1.0",
   "content-type": "application/json",
@@ -471,13 +502,13 @@ function callbacksOf(payload) {
 function messages(callbacks) {
   return callbacks.filter(
     (cb) => cb["type"] === "TextOutputCallback" && String(output(cb, "messageType")) !== "4"
-  ).map((cb) => cleanText((text3(output(cb, "message")) ?? "").replace(/<[^>]+>/g, " "))).map((message) => message.replace(new RegExp("\\p{Cc}|\\p{Cf}", "gu"), "")).filter((message) => message !== "");
+  ).map((cb) => cleanText2((text(output(cb, "message")) ?? "").replace(/<[^>]+>/g, " "))).map((message) => message.replace(new RegExp("\\p{Cc}|\\p{Cf}", "gu"), "")).filter((message) => message !== "");
 }
 function choices(callback) {
   const list = objects2(callback["output"]).find(
     (item) => item["name"] === "choices" || item["name"] === "options"
   )?.["value"];
-  return asArray(list).map(String);
+  return asArray2(list).map(String);
 }
 function deviceProfile(deviceId) {
   return JSON.stringify({
@@ -493,7 +524,7 @@ function fill(payload, answered, deviceId, credentials) {
   const callbacks = callbacksOf(payload);
   const credentialsRound = callbacks.some((cb) => PASSWORD_CALLBACKS.has(String(cb["type"])));
   if (credentialsRound && credentials === null) {
-    throw new SignInRejectedError3("USPS asked for the username and password again.");
+    throw new SignInRejectedError("USPS asked for the username and password again.");
   }
   let challenge = null;
   callbacks.forEach((callback, index) => {
@@ -512,7 +543,7 @@ function fill(payload, answered, deviceId, credentials) {
     } else if (NAME_CALLBACKS.has(type) || CODE_CALLBACKS.has(type) || CHOICE_CALLBACKS.has(type)) {
       challenge = open ? index : challenge;
     } else if (!PASSIVE_CALLBACKS.has(type) && type !== "PollingWaitCallback") {
-      throw new UnexpectedResponseError3(`USPS's sign-in asked something unknown (${type}).`);
+      throw new UnexpectedResponseError(`USPS's sign-in asked something unknown (${type}).`);
     }
   });
   return challenge;
@@ -520,8 +551,8 @@ function fill(payload, answered, deviceId, credentials) {
 function stepFor(payload, index) {
   const callbacks = callbacksOf(payload);
   const callback = callbacks[index] ?? {};
-  const own = cleanText(text3(output(callback, "prompt")) ?? "");
-  const message = [...messages(callbacks), own].filter((part) => part !== "").join(" ");
+  const own2 = cleanText2(text(output(callback, "prompt")) ?? "");
+  const message = [...messages(callbacks), own2].filter((part) => part !== "").join(" ");
   const type = String(callback["type"]);
   if (CHOICE_CALLBACKS.has(type)) {
     return {
@@ -573,14 +604,14 @@ async function postRound(http, state, payload) {
     body: JSON.stringify(payload)
   });
   if (response.status === 401) {
-    throw new SignInRejectedError3("USPS did not accept the sign-in.");
+    throw new SignInRejectedError("USPS did not accept the sign-in.");
   }
   if (response.status !== 200) {
-    throw new TransientError2(`USPS's sign-in answered HTTP ${response.status}.`);
+    throw new TransientError(`USPS's sign-in answered HTTP ${response.status}.`);
   }
   const body = parseJsonBody2(response.body);
-  if (!isObject3(body)) {
-    throw new TransientError2("USPS's sign-in did not answer with JSON.");
+  if (!isObject2(body)) {
+    throw new TransientError("USPS's sign-in did not answer with JSON.");
   }
   return body;
 }
@@ -588,7 +619,7 @@ async function advance(http, state, credentials) {
   let payload = state.payload;
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
     const journey = await postRound(http, state, payload);
-    const tokenId = text3(journey["tokenId"]);
+    const tokenId = text(journey["tokenId"]);
     if (tokenId !== null) {
       return { tokenId };
     }
@@ -606,7 +637,7 @@ async function advance(http, state, credentials) {
     }
     if (callbacks.some((cb) => cb["type"] === "ConfirmationCallback")) {
       if (messages(callbacks).some((message) => REJECTION.test(message))) {
-        throw new SignInRejectedError3("USPS did not accept that. Check it and try again.");
+        throw new SignInRejectedError("USPS did not accept that. Check it and try again.");
       }
     }
     const pending = fill(journey, [], state.deviceId, round === 0 ? credentials : null);
@@ -615,7 +646,7 @@ async function advance(http, state, credentials) {
     }
     payload = journey;
   }
-  throw new TransientError2("USPS's sign-in did not finish.");
+  throw new TransientError("USPS's sign-in did not finish.");
 }
 async function finish(http, state, tokenId) {
   const verifier = randomBytes(48).toString("base64url");
@@ -638,7 +669,7 @@ async function finish(http, state, tokenId) {
   const location = redirect.headers.get("location");
   const code = location === null ? null : new URL(location, authorize).searchParams.get("code");
   if (code === null) {
-    throw new SignInRejectedError3("USPS did not hand out an authorisation code.");
+    throw new SignInRejectedError("USPS did not hand out an authorisation code.");
   }
   const tokens = await http.request(new URL(`${INFORMED.am}/oauth2/access_token`), {
     method: "POST",
@@ -652,20 +683,20 @@ async function finish(http, state, tokenId) {
     })
   });
   const body = asObject2(parseJsonBody2(tokens.body));
-  const access = text3(body["access_token"]);
-  const refresh = text3(body["refresh_token"]);
+  const access = text(body["access_token"]);
+  const refresh = text(body["refresh_token"]);
   if (tokens.status !== 200 || access === null || refresh === null) {
-    throw new TransientError2(`USPS's token exchange answered HTTP ${tokens.status}.`);
+    throw new TransientError(`USPS's token exchange answered HTTP ${tokens.status}.`);
   }
   const profile = await http.request(new URL(`${INFORMED.am}/oauth2/userinfo`), {
     headers: { authorization: `Bearer ${access}`, accept: "application/json" }
   });
   if (profile.status !== 200) {
-    throw new TransientError2(`USPS's profile answered HTTP ${profile.status}.`);
+    throw new TransientError(`USPS's profile answered HTTP ${profile.status}.`);
   }
   const addresses = enrolledAddresses(parseJsonBody2(profile.body));
   if (addresses.length === 0) {
-    throw new SignInRejectedError3(
+    throw new SignInRejectedError(
       "This USPS account has no address enrolled in Informed Delivery."
     );
   }
@@ -674,7 +705,7 @@ async function finish(http, state, tokenId) {
 function enrolledAddresses(profile) {
   const result = [];
   for (const address of objects2(asObject2(profile)["addresses"])) {
-    if (!asArray(address["granted_services"]).includes("RMIN")) {
+    if (!asArray2(address["granted_services"]).includes("RMIN")) {
       continue;
     }
     const parts = [
@@ -682,7 +713,7 @@ function enrolledAddresses(profile) {
       ["ZIPPlus4", 4],
       ["deliveryPoint", 2]
     ].map(([key, width]) => {
-      const value = text3(address[key])?.trim() ?? "";
+      const value = text(address[key])?.trim() ?? "";
       return value === "" ? null : value.padStart(width, "0");
     });
     const zip11 = parts.every((part) => part !== null) ? parts.join("") : "";
@@ -692,19 +723,19 @@ function enrolledAddresses(profile) {
   }
   return result;
 }
-var journeyStateSchema = z.object({
-  endpoint: z.string(),
-  cookieName: z.string(),
-  deviceId: z.string(),
-  payload: z.record(z.string(), z.unknown()),
-  pending: z.number(),
-  answered: z.array(z.number()),
-  challenges: z.number()
+var journeyStateSchema = z3.object({
+  endpoint: z3.string(),
+  cookieName: z3.string(),
+  deviceId: z3.string(),
+  payload: z3.record(z3.string(), z3.unknown()),
+  pending: z3.number(),
+  answered: z3.array(z3.number()),
+  challenges: z3.number()
 });
 function journeyState(raw) {
   const parsed = journeyStateSchema.safeParse(raw);
   if (!parsed.success) {
-    throw new UnexpectedResponseError3("The stored USPS sign-in is incomplete.");
+    throw new UnexpectedResponseError("The stored USPS sign-in is incomplete.");
   }
   return parsed.data;
 }
@@ -734,17 +765,17 @@ function informedSignIn() {
     async continue(context, rawState, input) {
       if (rawState === null) {
         const username = (input["username"] ?? "").trim();
-        const server = await context.http.request(new URL(`${INFORMED.am}/json/serverinfo/*`), {
+        const server2 = await context.http.request(new URL(`${INFORMED.am}/json/serverinfo/*`), {
           headers: { accept: "application/json" }
         });
-        if (server.status !== 200) {
-          throw new TransientError2(`USPS's sign-in answered HTTP ${server.status}.`);
+        if (server2.status !== 200) {
+          throw new TransientError(`USPS's sign-in answered HTTP ${server2.status}.`);
         }
-        const info = asObject2(parseJsonBody2(server.body));
-        const realm = (text3(info["realm"]) ?? "/alpha").replace(/^\/+|\/+$/g, "");
+        const info = asObject2(parseJsonBody2(server2.body));
+        const realm = (text(info["realm"]) ?? "/alpha").replace(/^\/+|\/+$/g, "");
         const state2 = {
           endpoint: `${INFORMED.am}/json/realms/root/realms/${realm}/authenticate`,
-          cookieName: text3(info["cookieName"]) ?? "iPlanetDirectoryPro",
+          cookieName: text(info["cookieName"]) ?? "iPlanetDirectoryPro",
           // Stable per account: a new device on every sign-in invites extra verification.
           deviceId: createHash2("sha256").update(`open-parcels:usps:${username}`).digest("hex").slice(0, 32),
           payload: {},
@@ -756,12 +787,12 @@ function informedSignIn() {
       }
       const state = journeyState(rawState);
       if (state.challenges >= MAX_CHALLENGES) {
-        throw new SignInRejectedError3("USPS keeps asking; start the sign-in again.");
+        throw new SignInRejectedError("USPS keeps asking; start the sign-in again.");
       }
       const payload = structuredClone(state.payload);
       const callback = callbacksOf(payload)[state.pending];
       if (callback === void 0) {
-        throw new UnexpectedResponseError3("The stored USPS question is gone.");
+        throw new UnexpectedResponseError("The stored USPS question is gone.");
       }
       answer(callback, input);
       const answered = [...state.answered, state.pending];
@@ -786,27 +817,27 @@ function mapUsps(value) {
     return null;
   }
   const folded = value.trim().toLowerCase();
-  return ruleStatus(CARRIER_ID, folded);
+  return ruleStatus2(CARRIER_ID, folded);
 }
-var BARCODE_PATTERN = carrierPattern("usps");
-var configSchema = z2.looseObject({
+var BARCODE_PATTERN = carrierPattern2("usps");
+var configSchema = z4.looseObject({
   /** Where the Informed Delivery addresses are; their package times carry no zone. */
-  timeZone: z2.string().refine(isTimeZone, "Not a known time zone.").optional().meta({ title: "Time zone" })
+  timeZone: z4.string().refine(isTimeZone2, "Not a known time zone.").optional().meta({ title: "Time zone" })
 });
-var secretSchema = z2.object({
-  consumerKey: z2.string().min(1).optional().meta({ title: "Consumer key" }),
-  consumerSecret: z2.string().min(1).optional().meta({ title: "Consumer secret" }),
-  informed: z2.object({
-    refreshToken: z2.string().min(1).meta({ title: "Refresh token" }),
-    addresses: z2.array(z2.string().regex(/^\d{11}$/)).meta({ title: "Addresses" })
+var secretSchema = z4.object({
+  consumerKey: z4.string().min(1).optional().meta({ title: "Consumer key" }),
+  consumerSecret: z4.string().min(1).optional().meta({ title: "Consumer secret" }),
+  informed: z4.object({
+    refreshToken: z4.string().min(1).meta({ title: "Refresh token" }),
+    addresses: z4.array(z4.string().regex(/^\d{11}$/)).meta({ title: "Addresses" })
   }).optional().meta({ title: "Informed Delivery" })
 });
 function history(raw) {
   const events = [];
-  for (const event of objects3(raw["trackingEvents"])) {
+  for (const event of objects2(raw["trackingEvents"])) {
     const at = isoTime2(event["eventTimestamp"], LOCAL_TIME);
-    const kind = text4(event["eventType"]) ?? text4(event["statusCategory"]);
-    const rawStatus = text4(event["eventCode"]) ?? kind;
+    const kind = text(event["eventType"]) ?? text(event["statusCategory"]);
+    const rawStatus = text(event["eventCode"]) ?? kind;
     if (at !== null && rawStatus !== null) {
       events.push({ at, status: mapUsps(kind), rawStatus, location: null });
     }
@@ -814,19 +845,19 @@ function history(raw) {
   return events.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 function uspsSnapshot(raw, barcode, report) {
-  const category = text4(raw["statusCategory"]) ?? text4(raw["status"]);
+  const category = text(raw["statusCategory"]) ?? text(raw["status"]);
   const status = mapUsps(category);
   if (category !== null && status === null) {
     report(category);
   }
   const events = history(raw);
   const delivered = status === "delivered";
-  const code = text4(raw["trackingNumber"]) ?? barcode;
+  const code = text(raw["trackingNumber"]) ?? barcode;
   return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: code,
     status,
-    rawStatus: text4(raw["status"]) ?? category,
+    rawStatus: text(raw["status"]) ?? category,
     delivered,
     deliveredAt: delivered ? events.find((event) => event.status === "delivered")?.at ?? null : null,
     pickup: status === "at_pickup_point",
@@ -838,7 +869,7 @@ function uspsSnapshot(raw, barcode, report) {
 async function track(context, barcodes) {
   const { consumerKey, consumerSecret } = context.secret;
   if (consumerKey === void 0 || consumerSecret === void 0) {
-    throw new SignInRejectedError4("Enter a USPS consumer key pair for tracking.");
+    throw new SignInRejectedError("Enter a USPS consumer key pair for tracking.");
   }
   const client = new UspsClient(
     context.http,
@@ -847,22 +878,15 @@ async function track(context, barcodes) {
     () => context.clock.now().getTime(),
     context.logger
   );
-  const snapshots = [];
   const report = (value) => {
     context.reportUnknown("status_category", value);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return await trackEach2(barcodes, BARCODE_PATTERN, async (barcode) => {
     const raw = await client.parcel(barcode);
-    if (raw !== null) {
-      snapshots.push(asTracked(uspsSnapshot(raw, barcode, report), barcode));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : uspsSnapshot(raw, barcode, report);
+  });
 }
-var usps = defineCarrier({
+var usps = defineCarrier2({
   id: CARRIER_ID,
   emailRules: USPS_EMAIL_RULES,
   configSchema,
@@ -880,7 +904,7 @@ var usps = defineCarrier({
   async fetchAccount(context) {
     const informed = context.secret.informed;
     if (informed === void 0) {
-      throw new SignInRejectedError4("Sign in to USPS Informed Delivery first.");
+      throw new SignInRejectedError("Sign in to USPS Informed Delivery first.");
     }
     return fetchInformed(context, { informed }, context.config.timeZone ?? "America/New_York");
   }
@@ -888,12 +912,12 @@ var usps = defineCarrier({
 
 // usps.entry.ts
 var values = Object.values(usps_exports);
-var objects4 = values.filter((value) => typeof value === "object" && value !== null);
+var objects3 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects4.length > 1 || objects4.length === 0 && functions.length !== 1) {
+if (objects3.length > 1 || objects3.length === 0 && functions.length !== 1) {
   throw new Error("providers/usps/index.ts must export one provider");
 }
-var usps_entry_default = objects4.length === 1 ? objects4[0] : functions[0]();
+var usps_entry_default = objects3.length === 1 ? objects3[0] : functions[0]();
 export {
   usps_entry_default as default
 };

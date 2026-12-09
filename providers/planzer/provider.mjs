@@ -10,25 +10,59 @@ var planzer_exports = {};
 __export(planzer_exports, {
   planzer: () => planzer
 });
+import { z as z2 } from "zod";
+
+// open-parcels-api:api
+import * as server from "open-parcels/provider";
+
+// open-parcels-kit:kit/units.ts
+var KG_PER = {
+  g: 1e-3,
+  kg: 1,
+  lb: 0.45359237,
+  oz: 0.028349523125
+};
+function weightKg(value, unit, options = {}) {
+  if (value === null || value === void 0 || !Number.isFinite(value)) {
+    return null;
+  }
+  if (options.positive !== false && value <= 0) {
+    return null;
+  }
+  const kg = unit === "g" ? value / 1e3 : unit === "kg" ? value : value * KG_PER[unit];
+  if (options.digits === void 0) {
+    return kg;
+  }
+  const scale = 10 ** options.digits;
+  return Math.round(kg * scale) / scale;
+}
+
+// open-parcels-kit:postcode.ts
 import { z } from "zod";
-import { defineCarrier } from "open-parcels/provider";
+
+// open-parcels-api:api
+var TransientError = server.TransientError;
+var asObject2 = server.asObject;
+var carrierPattern2 = server.carrierPattern;
+var defineCarrier2 = server.defineCarrier;
+var echoRef2 = server.echoRef;
+var isObject2 = server.isObject;
+var isoTime2 = server.isoTime;
+var readObject = server.readObject;
+var ruleStatus2 = server.ruleStatus;
+var rulesTrackingUrl2 = server.rulesTrackingUrl;
+var snapshot2 = server.snapshot;
+var text = server.text;
+var trackEach2 = server.trackEach;
 
 // providers/planzer/shared.ts
-import {
-  asObject,
-  isoTime,
-  ruleStatus,
-  text as kitText,
-  rulesTrackingUrl
-} from "open-parcels/provider";
-import { asObject as asObject2, isObject } from "open-parcels/provider";
 var CARRIER_ID = "planzer";
 var TRACKING_HOST = "api.tracking.app.planzer.ch";
 var CARRIER_TIME_ZONE = "Europe/Zurich";
-var text = (value) => kitText(value, { numbers: false });
+var text3 = (value) => text(value, { numbers: false });
 function localized(value, language) {
-  const object = asObject(value);
-  return text(object[language]) ?? text(object["german"]);
+  const object = asObject2(value);
+  return text3(object[language]) ?? text3(object["german"]);
 }
 function textKey(value) {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
@@ -37,14 +71,14 @@ function mapText(german, report) {
   if (german === null) {
     return null;
   }
-  return ruleStatus(CARRIER_ID, textKey(german), report);
+  return ruleStatus2(CARRIER_ID, textKey(german), report);
 }
 function zurichTime(local) {
-  return isoTime(local, { naive: { zone: CARRIER_TIME_ZONE }, keepFraction: true });
+  return isoTime2(local, { naive: { zone: CARRIER_TIME_ZONE }, keepFraction: true });
 }
 var OFFSET_SUFFIX = /(Z|[+-]\d{2}:?\d{2})$/i;
 function carrierTime(value) {
-  const raw = text(value);
+  const raw = text3(value);
   if (raw === null) {
     return null;
   }
@@ -56,22 +90,12 @@ function carrierTime(value) {
   return zurichTime(trimmed);
 }
 function publicUrl(barcode) {
-  return rulesTrackingUrl(CARRIER_ID, barcode);
+  return rulesTrackingUrl2(CARRIER_ID, barcode);
 }
 
 // providers/planzer/tracking.ts
-import {
-  carrierPattern,
-  snapshot,
-  TransientError,
-  UnexpectedResponseError,
-  echoRef
-} from "open-parcels/provider";
-var BARCODE_PATTERN = carrierPattern("planzer");
+var BARCODE_PATTERN = carrierPattern2("planzer");
 var DANGER_COLOR = 3;
-function isPlausibleBarcode(barcode) {
-  return BARCODE_PATTERN.test(barcode);
-}
 async function lookUp(http, barcode) {
   const url = new URL(
     `https://${TRACKING_HOST}/api/v1/shipments/${encodeURIComponent(barcode)}/Pak`
@@ -83,20 +107,12 @@ async function lookUp(http, barcode) {
   if (response.status !== 200) {
     throw new TransientError(`Planzer tracking answered HTTP ${response.status}.`);
   }
-  let payload;
-  try {
-    payload = response.json();
-  } catch {
-    throw new UnexpectedResponseError("Planzer tracking did not answer with JSON.");
-  }
-  if (!isObject(payload)) {
-    throw new UnexpectedResponseError("Planzer tracking did not answer with an object.");
-  }
+  const payload = readObject(response, "Planzer tracking");
   return payload;
 }
 function positions(raw) {
   const list = raw["transportPositions"];
-  return Array.isArray(list) ? list.filter(isObject) : [];
+  return Array.isArray(list) ? list.filter(isObject2) : [];
 }
 function sequence(event) {
   const value = event["sequenceOrder"];
@@ -105,16 +121,16 @@ function sequence(event) {
 function positionEvents(list) {
   return list.flatMap(
     (position) => Array.isArray(position["positionEvents"]) ? position["positionEvents"] : []
-  ).filter(isObject).sort((a, b) => sequence(a) - sequence(b));
+  ).filter(isObject2).sort((a, b) => sequence(a) - sequence(b));
 }
 var CLOCK_PATTERN = /^\d{2}:\d{2}(:\d{2})?$/;
 function clock(value) {
-  const raw = text(value);
+  const raw = text3(value);
   return raw !== null && CLOCK_PATTERN.test(raw) ? raw.padEnd(8, ":00") : null;
 }
 function plannedWindow(raw) {
   const day = asObject2(raw["deliveryDay"]);
-  const date = /^(\d{4}-\d{2}-\d{2})/.exec(text(day["date"]) ?? "")?.[1];
+  const date = /^(\d{4}-\d{2}-\d{2})/.exec(text3(day["date"]) ?? "")?.[1];
   if (date === void 0) {
     return { from: null, to: null };
   }
@@ -127,9 +143,9 @@ function plannedWindow(raw) {
 }
 function totalWeightKg(list) {
   const grams = list.map((p) => p["weightGs"]).filter((g) => typeof g === "number");
-  return grams.length === 0 ? null : Math.round(grams.reduce((a, b) => a + b, 0)) / 1e3;
+  return grams.length === 0 ? null : weightKg(Math.round(grams.reduce((a, b) => a + b, 0)), "g", { positive: false });
 }
-function resolveStatus(raw, events, report) {
+function resolveStatus2(raw, events, report) {
   const overall = asObject2(raw["overallStatus"]);
   const overallText = localized(overall["text"], "german");
   const mapped = mapText(overallText, report);
@@ -171,14 +187,14 @@ function trackingSnapshot(raw, barcode, report) {
       report(key);
     }
   };
-  const status = resolveStatus(raw, events, once);
+  const status = resolveStatus2(raw, events, once);
   const delivered = status === "delivered";
   const window = delivered ? { from: null, to: null } : plannedWindow(raw);
   const newest = events.at(-1);
-  return snapshot({
+  return snapshot2({
     carrier: CARRIER_ID,
     trackingNumber: barcode,
-    externalRef: echoRef(text(raw["shipmentNumber"]), barcode),
+    externalRef: echoRef2(text3(raw["shipmentNumber"]), barcode),
     status,
     rawStatus: localized(asObject2(raw["overallStatus"])["text"], "english") ?? localized(newest?.["text"], "english"),
     delivered,
@@ -193,25 +209,18 @@ function trackingSnapshot(raw, barcode, report) {
 }
 
 // providers/planzer/index.ts
-var configSchema = z.looseObject({});
-var secretSchema = z.null();
-async function track(context, barcodes) {
-  const snapshots = [];
+var configSchema = z2.looseObject({});
+var secretSchema = z2.null();
+function track(context, barcodes) {
   const report = (key) => {
     context.reportUnknown("status_text", key);
   };
-  for (const barcode of barcodes) {
-    if (!isPlausibleBarcode(barcode)) {
-      continue;
-    }
+  return trackEach2(barcodes, BARCODE_PATTERN, async (barcode) => {
     const raw = await lookUp(context.http, barcode);
-    if (raw !== null) {
-      snapshots.push(trackingSnapshot(raw, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : trackingSnapshot(raw, barcode, report);
+  });
 }
-var planzer = defineCarrier({
+var planzer = defineCarrier2({
   id: CARRIER_ID,
   configSchema,
   secretSchema,
@@ -227,12 +236,12 @@ var planzer = defineCarrier({
 
 // planzer.entry.ts
 var values = Object.values(planzer_exports);
-var objects = values.filter((value) => typeof value === "object" && value !== null);
+var objects2 = values.filter((value) => typeof value === "object" && value !== null);
 var functions = values.filter((value) => typeof value === "function");
-if (objects.length > 1 || objects.length === 0 && functions.length !== 1) {
+if (objects2.length > 1 || objects2.length === 0 && functions.length !== 1) {
   throw new Error("providers/planzer/index.ts must export one provider");
 }
-var planzer_entry_default = objects.length === 1 ? objects[0] : functions[0]();
+var planzer_entry_default = objects2.length === 1 ? objects2[0] : functions[0]();
 export {
   planzer_entry_default as default
 };
