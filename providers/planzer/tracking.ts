@@ -2,7 +2,8 @@ import {
   carrierPattern,
   snapshot,
   TransientError,
-  UnexpectedResponseError,
+  readObject,
+  weightKg,
   type ParcelSnapshot,
   type ProviderHttp,
   type SnapshotEvent,
@@ -22,13 +23,9 @@ import {
   type Json,
 } from "./shared.js";
 
-const BARCODE_PATTERN = carrierPattern("planzer");
+export const BARCODE_PATTERN = carrierPattern("planzer");
 /** `overallStatus.color` 3 is the app's "danger" severity. */
 const DANGER_COLOR = 3;
-
-export function isPlausibleBarcode(barcode: string): boolean {
-  return BARCODE_PATTERN.test(barcode);
-}
 
 /**
  * Looks one shipment up. `Pak` selects the parcel system, the only public one. An unknown code is
@@ -45,15 +42,7 @@ export async function lookUp(http: ProviderHttp, barcode: string): Promise<Json 
   if (response.status !== 200) {
     throw new TransientError(`Planzer tracking answered HTTP ${response.status}.`);
   }
-  let payload: unknown;
-  try {
-    payload = response.json();
-  } catch {
-    throw new UnexpectedResponseError("Planzer tracking did not answer with JSON.");
-  }
-  if (!isObject(payload)) {
-    throw new UnexpectedResponseError("Planzer tracking did not answer with an object.");
-  }
+  const payload = readObject(response, "Planzer tracking");
   return payload;
 }
 
@@ -105,7 +94,9 @@ function plannedWindow(raw: Json): { from: string | null; to: string | null } {
 
 function totalWeightKg(list: readonly Json[]): number | null {
   const grams = list.map((p) => p["weightGs"]).filter((g) => typeof g === "number");
-  return grams.length === 0 ? null : Math.round(grams.reduce((a, b) => a + b, 0)) / 1000;
+  return grams.length === 0
+    ? null
+    : weightKg(Math.round(grams.reduce((a, b) => a + b, 0)), "g", { positive: false });
 }
 
 /**
