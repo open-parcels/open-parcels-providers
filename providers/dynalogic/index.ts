@@ -17,6 +17,7 @@ import {
   trackEach,
   unknownReporter,
   zonedIso,
+  postcodeSchema,
   type Json,
   type ParcelSnapshot,
   type ParcelStatus,
@@ -30,10 +31,7 @@ const HOST = "api.dynagroup.nl";
 const ZONE = "Europe/Amsterdam";
 
 /** A Dutch or Belgian postcode, cleaned: `1234AB` or `1234`. */
-const POSTCODE = z
-  .string()
-  .transform((value) => value.replace(/\s+/g, "").toUpperCase())
-  .pipe(z.string().regex(/^[1-9]\d{3}([A-Z]{2})?$/));
+const POSTCODE = postcodeSchema({ clean: "compact", pattern: /^[1-9]\d{3}([A-Z]{2})?$/ });
 
 const configSchema = z.object({
   /** Orders are looked up by order number and the recipient's postcode, e.g. `1234AB`. */

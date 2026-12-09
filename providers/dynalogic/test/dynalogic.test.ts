@@ -116,3 +116,11 @@ describe("Dynalogic tracking", () => {
     );
   });
 });
+
+describe("Dynalogic postcode setting", () => {
+  it("cleans the postcode to compact upper case and checks it", () => {
+    expect(dynalogic.configSchema.parse({ postalCode: " 9999 zz " }).postalCode).toBe("9999ZZ");
+    expect(dynalogic.configSchema.parse({ postalCode: "9999" }).postalCode).toBe("9999");
+    expect(dynalogic.configSchema.safeParse({ postalCode: "0999" }).success).toBe(false);
+  });
+});
