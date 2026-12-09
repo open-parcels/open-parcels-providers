@@ -9,6 +9,7 @@ import {
   type ParcelSnapshot,
   type ProviderContext,
   type SnapshotEvent,
+  trackEach,
 } from "../../provider/api.js";
 import { mapDpd, publicUrl, textStatus, trackingStepStatus, type ParcelStatus } from "./status.js";
 import { localTimestamp } from "./time.js";
@@ -152,8 +153,7 @@ export async function trackDe(
   const report: Report = (kind, key) => {
     context.reportUnknown(kind, key);
   };
-  const snapshots: ParcelSnapshot[] = [];
-  for (const barcode of barcodes.filter((code) => BARCODE.test(code))) {
+  return await trackEach(barcodes, BARCODE, async (barcode) => {
     const response = await context.http
       .request(trackingApiUrl(barcode), {
         headers: { accept: "application/json", "accept-language": "de-DE,de;q=0.9" },
@@ -169,7 +169,7 @@ export async function trackDe(
         throw error;
       });
     if (response.status === 404) {
-      continue;
+      return null;
     }
     // Messages name the status, the content type and the schema path that broke, never the
     // code or any value from the body; they end up in the connection's detail and the log.
@@ -200,9 +200,8 @@ export async function trackDe(
     }
     const data = parsed.data.parcellifecycleResponse.parcelLifeCycleData;
     if (data === null || data === undefined) {
-      continue;
+      return null;
     }
-    snapshots.push(lifeCycleSnapshot(barcode, data, report));
-  }
-  return { snapshots, complete: true };
+    return lifeCycleSnapshot(barcode, data, report);
+  });
 }

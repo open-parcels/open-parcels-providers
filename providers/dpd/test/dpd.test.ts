@@ -339,7 +339,7 @@ describe("DPD Germany public tracking", () => {
     const result = await track(ctx, [BARCODE_IN, BARCODE_IN2, "not-a-dpd-code"]);
 
     expect(fake.requests).toEqual([TRACK(BARCODE_IN), TRACK(BARCODE_IN2)]);
-    expect(result.complete).toBe(true);
+    expect(result.complete).toBe(false);
     expect(result.snapshots).toHaveLength(1);
     expect(result.snapshots[0]).toMatchObject({
       trackingNumber: BARCODE_IN,
