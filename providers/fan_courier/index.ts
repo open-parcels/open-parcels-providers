@@ -4,6 +4,7 @@ import {
   defineCarrier,
   snapshot,
   UnexpectedResponseError,
+  weightKg,
   type ParcelSnapshot,
   type ProviderContext,
   type SnapshotEvent,
@@ -126,7 +127,7 @@ function toSnapshot(raw: Json, barcode: string, report: (key: string) => void): 
     pickupPoint: status === "at_pickup_point" ? text(newestRaw["location"]) : null,
     url: rulesTrackingUrl(CARRIER_ID, barcode),
     receiver: text(asObject(raw["confirmation"])["name"]),
-    weightKg: weight !== null && weight > 0 ? weight : null,
+    weightKg: weightKg(weight, "kg"),
     history: entries,
     raw,
   });
