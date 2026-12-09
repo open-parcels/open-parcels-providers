@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "eneba",
+  "name": "Eneba",
+  "countries": ["*"],
+  "provides": {
+    "connections": [],
+    "live": false,
+    "fallback": false
+  },
+  "permissions": {
+    "network": [],
+    "image_hosts": [],
+    "secrets": [],
+    "session": false,
+    "user_agent": false
+  },
+  "email": {
+    "from_domains": [".eneba.com"]
+  }
+}

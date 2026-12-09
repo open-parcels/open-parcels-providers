@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "steam",
+  "name": "Steam",
+  "countries": ["*"],
+  "provides": {
+    "connections": [],
+    "live": false,
+    "fallback": false
+  },
+  "permissions": {
+    "network": [],
+    "image_hosts": [],
+    "secrets": [],
+    "session": false,
+    "user_agent": false
+  },
+  "email": {
+    "from_domains": [".steampowered.com"]
+  }
+}

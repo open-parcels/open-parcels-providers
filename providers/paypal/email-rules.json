@@ -1,0 +1,177 @@
+[
+  {
+    "id": "order-paypal",
+    "name": "PayPal payment receipts that name the shop's order",
+    "kind": "order",
+    "senders": {
+      "domains": ["paypal.com", "paypal.de", "paypal.co.uk", "paypal.pl", "paypal.it", "paypal.fr"],
+      "local_parts": ["service"]
+    },
+    "subject": [
+      "receipt for your payment to|zahlungsbeleg|ihre zahlung an|you sent a payment|you paid"
+    ],
+    "extract": {
+      "total": [
+        {
+          "pattern": "(?:\\btotal|you paid)\\s*:?\\s*(?<total>(?:[€$£]|EUR|USD|GBP)?[ \\t]?\\d[\\d.,]*(?:[ \\t]?(?:[€$£]|EUR|USD|GBP)){0,2})"
+        }
+      ],
+      "order_number": [
+        {
+          "pattern": "(?:invoice id|order id|rechnungsnummer|rechnungs-id)\\s*:?\\s*(?<order_number>[A-Za-z_-]{0,10}\\d[A-Za-z0-9_-]{1,28})\\b"
+        },
+        {
+          "pattern": "order #(?<order_number>\\d{6,20})\\b"
+        },
+        {
+          "pattern": "\\(transaction id:\\s*(?<order_number>[A-Z0-9]{8,20})\\)"
+        }
+      ]
+    },
+    "event_keywords": [
+      {
+        "event": "order_placed",
+        "patterns": ["."],
+        "in": ["subject"]
+      }
+    ],
+    "require": ["order_number"],
+    "tests": [
+      {
+        "fixture": "paypal-receipt-steam.eml",
+        "expect": [
+          {
+            "ruleId": "order-paypal",
+            "total": {
+              "amount": 13.99,
+              "currency": "EUR"
+            },
+            "kind": "order",
+            "event": "order_placed",
+            "orderNumbers": ["712345678901234567"]
+          }
+        ]
+      },
+      {
+        "fixture": "paypal-receipt-humble.eml",
+        "expect": [
+          {
+            "ruleId": "order-paypal",
+            "total": {
+              "amount": 13.99,
+              "currency": "EUR"
+            },
+            "event": "order_placed",
+            "orderNumbers": ["QWERTY2345ABC"]
+          }
+        ]
+      },
+      {
+        "fixture": "paypal-receipt-aliexpress.eml",
+        "expect": []
+      }
+    ]
+  },
+  {
+    "id": "return-paypal",
+    "name": "PayPal refund notifications",
+    "kind": "return",
+    "senders": {
+      "domains": ["paypal.com", "paypal.de", "paypal.co.uk", "paypal.pl", "paypal.it", "paypal.fr"],
+      "local_parts": ["service"]
+    },
+    "subject": [
+      "refund from|rückzahlung von|erstattung von|zwrot pieniędzy od|zwrot od|remboursement de|rimborso da"
+    ],
+    "extract": {
+      "order_number": [
+        {
+          "pattern": "(?:invoice id|rechnungsnummer|rechnungs-id)\\s*:?\\s*(?<order_number>[A-Za-z_-]{0,10}\\d[A-Za-z0-9_-]{1,28})\\b"
+        }
+      ],
+      "total": [
+        {
+          "pattern": "(?:total purchase amount|gesamtbetrag des kaufs)\\s*:?\\s*(?<total>\\d[\\d.,]*[ \\t]?(?:[€$£]|EUR|USD|GBP)(?:[ \\t]?(?:EUR|USD|GBP))?)"
+        },
+        {
+          "pattern": "(?:you originally paid|sie haben ursprünglich)[^\\n]{1,80}?[ \\t](?<total>\\d[\\d.,]*[ \\t]?(?:[€$£]|EUR|USD|GBP)(?:[ \\t]?(?:EUR|USD|GBP))?)"
+        }
+      ],
+      "shop": [
+        {
+          "pattern": "(?:refund from|rückzahlung von|erstattung von)\\s+(?<shop>[^\\n]{2,80}?)(?:\\s+is on the way|\\s+ist unterwegs)?$",
+          "in": ["subject"]
+        }
+      ]
+    },
+    "event_keywords": [
+      {
+        "event": "refund_issued",
+        "patterns": ["."],
+        "in": ["subject"]
+      }
+    ],
+    "tests": [
+      {
+        "fixture": "paypal-refund.eml",
+        "expect": [
+          {
+            "ruleId": "return-paypal",
+            "kind": "return",
+            "event": "refund_issued",
+            "trackingNumbers": [],
+            "orderNumbers": [],
+            "shop": "Beispiel-Shop",
+            "return": {
+              "status": "refunded"
+            }
+          }
+        ]
+      },
+      {
+        "fixture": "paypal-refund-invoice.eml",
+        "expect": [
+          {
+            "ruleId": "return-paypal",
+            "event": "refund_issued",
+            "orderNumbers": ["712345678901234567"],
+            "total": {
+              "amount": 13.99,
+              "currency": "EUR"
+            },
+            "shop": "www.example-games.com",
+            "return": {
+              "status": "refunded",
+              "refund": {
+                "amount": 13.99,
+                "currency": "EUR"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "fixture": "paypal-refund-on-the-way.eml",
+        "expect": [
+          {
+            "ruleId": "return-paypal",
+            "event": "refund_issued",
+            "orderNumbers": [],
+            "total": {
+              "amount": 18.2,
+              "currency": "EUR"
+            },
+            "shop": "Example Market",
+            "return": {
+              "status": "refunded",
+              "refund": {
+                "amount": 4.62,
+                "currency": "EUR"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

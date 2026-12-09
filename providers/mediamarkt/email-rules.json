@@ -1,0 +1,151 @@
+[
+  {
+    "id": "order-mediamarkt",
+    "name": "MediaMarkt online orders (delivery and store pickup)",
+    "kind": "order",
+    "senders": {
+      "addresses": [
+        "no_reply@mediamarkt.de",
+        "onlineshop@mediamarkt.de",
+        "info@lieferung.mediamarkt.de"
+      ]
+    },
+    "subject": ["bestellung|rechnung|abhol|stornierung"],
+    "exclude": ["ihre anfrage|meinung"],
+    "extract": {
+      "total": [
+        {
+          "pattern": "rechnungssumme:?\\s*(?<total>(?:[€$£]|EUR|USD|GBP)?[ \\t]?\\d[\\d.,]*(?:[ \\t]?(?:[€$£]|EUR|USD|GBP)){0,2})"
+        }
+      ],
+      "order_number": [
+        {
+          "pattern": "(?:bestellung(?:snummer)?|bestellnr\\.?)\\s*:?\\s*\\(?(?<order_number>\\d{8,9})\\b"
+        }
+      ],
+      "item": [
+        {
+          "pattern": "^\\d+ \\d{6,8} (?:[^\\n]*?(?:werktagen|abholbestätigung) )?(?<item>[^\\s\\d][^\\n]{2,119}?)(?: [\\d.,]+ EUR)*[ \\t]*$",
+          "flags": ["i", "m"],
+          "in": ["text"]
+        },
+        {
+          "pattern": "^\\d+ \\d{6,8}[ \\t]*\\n(?<item>[^\\s\\d][^\\n]{2,119}?)[ \\t]*$",
+          "flags": ["i", "m"],
+          "in": ["text"]
+        }
+      ]
+    },
+    "event_keywords": [
+      {
+        "event": "order_cancelled",
+        "patterns": ["stornierung|storniert"],
+        "in": ["subject"]
+      },
+      {
+        "event": "order_shipped",
+        "patterns": ["versandbestätigung|bald bei dir|unterwegs"],
+        "in": ["subject"]
+      },
+      {
+        "event": "order_confirmed",
+        "patterns": ["eingegangen|^bestätigung|bestätigung deiner bestellung"],
+        "in": ["subject"]
+      }
+    ],
+    "require": ["order_number"],
+    "tests": [
+      {
+        "fixture": "mediamarkt-order.eml",
+        "expect": [
+          {
+            "ruleId": "order-mediamarkt",
+            "total": {
+              "amount": 19.99,
+              "currency": "EUR"
+            },
+            "kind": "order",
+            "event": "order_confirmed",
+            "orderNumbers": ["123456789"],
+            "items": ["EXAMPLE microSD-Karte"]
+          }
+        ]
+      },
+      {
+        "fixture": "mediamarkt-soon.eml",
+        "expect": [
+          {
+            "ruleId": "order-mediamarkt",
+            "event": "order_shipped",
+            "orderNumbers": ["123456789"]
+          },
+          {
+            "ruleId": "parcel-mediamarkt",
+            "carrier": "dhl_deutsche_post",
+            "trackingNumbers": ["340011223348"],
+            "orderNumbers": ["123456789"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "parcel-mediamarkt",
+    "name": "MediaMarkt delivery notices",
+    "kind": "parcel",
+    "senders": {
+      "addresses": ["info@lieferung.mediamarkt.de", "onlineshop@mediamarkt.de"]
+    },
+    "subject": ["bald bei dir|versandbestätigung|zugestellt|unterwegs"],
+    "carrier_from": "carrier",
+    "extractors": ["detect_tracking_numbers"],
+    "extract": {
+      "tracking_number": [
+        {
+          "pattern": "[?&](?:piececode|idc)=(?<tracking_number>[A-Z0-9]{10,30})\\b",
+          "in": ["text", "html"]
+        }
+      ],
+      "carrier": [
+        {
+          "pattern": "(?:durch|mit|von) (?<carrier>DHL|Deutsche Post|Hermes|DPD|GLS|UPS)\\b"
+        }
+      ],
+      "order_number": [
+        {
+          "pattern": "(?:bestellung(?:snummer)?|bestellnr\\.?)\\s*:?\\s*\\(?(?<order_number>\\d{8,9})\\b"
+        }
+      ],
+      "arrival": [
+        {
+          "pattern": "(?<arrival>voraussichtlich am [^\\n]{4,40})",
+          "in": ["text"]
+        }
+      ]
+    },
+    "status_keywords": [
+      {
+        "status": "delivered",
+        "patterns": ["wurde zugestellt"],
+        "in": ["subject"]
+      }
+    ],
+    "default_status": "in_transit",
+    "require": ["tracking_number"],
+    "tests": [
+      {
+        "fixture": "mediamarkt-soon.eml",
+        "expect": [
+          {
+            "ruleId": "order-mediamarkt"
+          },
+          {
+            "ruleId": "parcel-mediamarkt",
+            "status": "in_transit",
+            "trackingNumbers": ["340011223348"]
+          }
+        ]
+      }
+    ]
+  }
+]

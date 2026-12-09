@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "paypal",
+  "name": "PayPal",
+  "countries": ["*"],
+  "provides": {
+    "connections": [],
+    "live": false,
+    "fallback": false
+  },
+  "permissions": {
+    "network": [],
+    "image_hosts": [],
+    "secrets": [],
+    "session": false,
+    "user_agent": false
+  },
+  "email": {
+    "from_domains": [
+      ".paypal.co.uk",
+      ".paypal.com",
+      ".paypal.de",
+      ".paypal.fr",
+      ".paypal.it",
+      ".paypal.pl"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "zalando",
+  "name": "Zalando",
+  "countries": ["DE", "AT"],
+  "provides": {
+    "connections": [],
+    "live": false,
+    "fallback": false
+  },
+  "permissions": {
+    "network": [],
+    "image_hosts": [],
+    "secrets": [],
+    "session": false,
+    "user_agent": false
+  },
+  "email": {
+    "from_domains": [".zalando.at", ".zalando.com", ".zalando.de"]
+  }
+}

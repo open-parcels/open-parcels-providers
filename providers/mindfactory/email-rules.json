@@ -1,0 +1,122 @@
+[
+  {
+    "id": "order-mindfactory",
+    "name": "Mindfactory order confirmations and shipping notices",
+    "kind": "order",
+    "senders": {
+      "addresses": ["info@mindfactory.de"]
+    },
+    "subject": ["bestellbestätigung|versandmitteilung|stornierung"],
+    "extract": {
+      "total": [
+        {
+          "pattern": "\\bsumme:\\s*(?<total>(?:[€$£]|EUR|USD|GBP)?[ \\t]?\\d[\\d.,]*(?:[ \\t]?(?:[€$£]|EUR|USD|GBP)){0,2})"
+        }
+      ],
+      "order_number": [
+        {
+          "pattern": "(?:bestellbestätigung|vorgangsnummer:|bestellung)\\s*(?<order_number>\\d{6,9})\\b"
+        }
+      ],
+      "item": [
+        {
+          "pattern": "^\\d{4,8} (?<item>[^\\n]{2,120}?) \\d+ [\\d.,]+ € [\\d.,]+ €[ \\t]*$",
+          "flags": ["i", "m"]
+        }
+      ]
+    },
+    "event_keywords": [
+      {
+        "event": "order_cancelled",
+        "patterns": ["stornierung"],
+        "in": ["subject"]
+      },
+      {
+        "event": "order_shipped",
+        "patterns": ["versandmitteilung"],
+        "in": ["subject"]
+      },
+      {
+        "event": "order_confirmed",
+        "patterns": ["bestellbestätigung"],
+        "in": ["subject"]
+      }
+    ],
+    "require": ["order_number"],
+    "tests": [
+      {
+        "fixture": "mindfactory-order.eml",
+        "expect": [
+          {
+            "ruleId": "order-mindfactory",
+            "kind": "order",
+            "event": "order_confirmed",
+            "orderNumbers": ["1234567"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "parcel-mindfactory",
+    "name": "Mindfactory shipping notices",
+    "kind": "parcel",
+    "senders": {
+      "addresses": ["info@mindfactory.de"]
+    },
+    "subject": ["versandmitteilung"],
+    "carrier": "dhl_deutsche_post",
+    "carrier_from": "carrier",
+    "extractors": ["detect_tracking_numbers"],
+    "extract": {
+      "tracking_number": [
+        {
+          "pattern": "sendungsverfolgungsnummer:\\s*(?<tracking_number>[A-Z0-9]{8,30})\\b"
+        }
+      ],
+      "carrier": [
+        {
+          "pattern": "versandart:\\s*(?<carrier>DHL|DPD|GLS|UPS|Hermes)\\b"
+        }
+      ],
+      "order_number": [
+        {
+          "pattern": "bestellung\\s*(?<order_number>\\d{6,9})\\b"
+        }
+      ],
+      "item": [
+        {
+          "pattern": "^\\d{4,8} (?<item>[^\\n]{2,120}?) \\d+ [\\d.,]+ € [\\d.,]+ €[ \\t]*$",
+          "flags": ["i", "m"]
+        }
+      ]
+    },
+    "default_status": "in_transit",
+    "require": ["tracking_number"],
+    "tests": [
+      {
+        "fixture": "mindfactory-shipped.eml",
+        "expect": [
+          {
+            "ruleId": "order-mindfactory",
+            "total": {
+              "amount": 262.61,
+              "currency": "EUR"
+            },
+            "event": "order_shipped",
+            "orderNumbers": ["1234567"],
+            "items": ["EXAMPLE Mainboard ATX DDR4", "EXAMPLE CPU 6x 2.90GHz BOX"]
+          },
+          {
+            "ruleId": "parcel-mindfactory",
+            "kind": "parcel",
+            "carrier": "dhl_deutsche_post",
+            "trackingNumbers": ["340011223348"],
+            "orderNumbers": ["1234567"],
+            "status": "in_transit"
+          }
+        ]
+      }
+    ]
+  }
+]

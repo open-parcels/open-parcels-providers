@@ -14,8 +14,15 @@ first: the server defines the provider API, the manifest format and the gate.
   It holds `open-parcels-provider.json`, the code, `email-rules.ts` where the provider reads
   emails, `i18n/<lang>.json` (its own texts, keyed by the English text), the built
   `provider.mjs`, `test/` and `fixtures/<kind>/`. A folder is complete on its own.
+- **Declarative providers** (`kind: "declarative"`): a shop that only reads its own emails is
+  data only: `open-parcels-provider.json` (`provides.connections: []`, no hosts, secrets or
+  actions, `email.from_domains` covering every sender its rules read, with a leading dot since a
+  rule's domain matches its subdomains) and `email-rules.json` (the rules' email rule format, test
+  vectors included), fixtures in `fixtures/email/`. No `index.ts`, no `provider.mjs`. The server
+  runs the rules in the core. Never claim a relay domain (eBay member mail, Shopify,
+  `allegromail.pl`) or a domain another provider reads; the server's tests check both.
 - **Bundles:** `OPENPARCELS_SERVER_DIR=../open-parcels node tools/build-bundles.mjs` builds every
-  `provider.mjs` (never edit one by hand); commit them with the sources. The server installs the
+  code provider's `provider.mjs` (never edit one by hand); commit them with the sources. The server installs the
   bundle, its manifest and its translations, never the sources.
 - **Kit functions newer than the published server** are bundled, not imported: `BACKPORTED` in
   `tools/build-bundles.mjs` lists them, and every bundle reads the server's other API names off
@@ -61,7 +68,8 @@ with `--no-verify`.
   release: `node tools/build-bundles.mjs`, `node tools/package-manifest.mjs X.Y.Z`, then
   `tools/sign-package <key>` (on the NAS: `~/.config/open-parcels-registry/registry-1`), commit.
   The server installs items of this repository as verified only when the signature and every hash
-  match: the providers (manifest, bundle, translations) and the themes.
+  match: the providers (manifest, bundle or a declarative provider's `email-rules.json`,
+  translations) and the themes.
 - **Every change to `main` is released**: bump with `tools/release.sh <version>`, which tags the
   commit and builds the tarball (`git archive`, prefix `open-parcels-providers/`) that is
   attached to the GitHub release and printed with its SHA-256.

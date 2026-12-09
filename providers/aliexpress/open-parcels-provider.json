@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "aliexpress",
+  "name": "AliExpress",
+  "countries": ["*"],
+  "provides": {
+    "connections": [],
+    "live": false,
+    "fallback": false
+  },
+  "permissions": {
+    "network": [],
+    "image_hosts": [],
+    "secrets": [],
+    "session": false,
+    "user_agent": false
+  },
+  "email": {
+    "from_domains": [".aliexpress.com"]
+  }
+}

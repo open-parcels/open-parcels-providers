@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "humble_bundle",
+  "name": "Humble Bundle",
+  "countries": ["*"],
+  "provides": {
+    "connections": [],
+    "live": false,
+    "fallback": false
+  },
+  "permissions": {
+    "network": [],
+    "image_hosts": [],
+    "secrets": [],
+    "session": false,
+    "user_agent": false
+  },
+  "email": {
+    "from_domains": [".humblebundle.com"]
+  }
+}

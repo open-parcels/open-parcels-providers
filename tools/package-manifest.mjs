@@ -29,18 +29,23 @@ function files(folder) {
 
 /**
  * What a provider installs: its manifest, its bundle (tools/build-bundles.mjs) and its
- * translations; never its sources, tests or fixtures.
+ * translations; never its sources, tests or fixtures. A declarative provider has no code: its
+ * manifest and its email rules (email-rules.json), which the server runs itself.
  */
-function providerFiles(folder) {
+function providerFiles(folder, kind) {
   const all = files(folder);
+  const code = kind === "declarative" ? "email-rules.json" : "provider.mjs";
   const runtime = (name) =>
-    name === "open-parcels-provider.json" || name === "provider.mjs" || /^i18n\/[a-z]{2}\.json$/.test(name);
-  if (all["provider.mjs"] === undefined) throw new Error(`${folder} has no provider.mjs (tools/build-bundles.mjs)`);
+    name === "open-parcels-provider.json" || name === code || /^i18n\/[a-z]{2}\.json$/.test(name);
+  if (all[code] === undefined) throw new Error(`${folder} has no ${code}`);
+  if (kind === "declarative" && all["provider.mjs"] !== undefined) {
+    throw new Error(`${folder} is declarative but has a provider.mjs`);
+  }
   return Object.fromEntries(Object.entries(all).filter(([name]) => runtime(name)));
 }
 
 const items = [
-  ...repo.providers.map(({ id, folder }) => ({ kind: "provider", id, folder, files: providerFiles(folder) })),
+  ...repo.providers.map(({ id, kind, folder }) => ({ kind: "provider", id, folder, files: providerFiles(folder, kind) })),
   ...(repo.themes ?? []).map(({ id, folder }) => ({ kind: "theme", id, folder, files: files(folder) })),
 ];
 const manifest = { schema: 1, package: "official", name: "Open Parcels official", version, items };

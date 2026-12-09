@@ -115,7 +115,10 @@ export default objects.length === 1 ? objects[0] : functions[0]();
 const BANNER = "// Built by tools/build-bundles.mjs from this folder's sources; do not edit.";
 
 let stale = 0;
-for (const { id, folder } of repo.providers) {
+// Declarative providers are data only (a manifest and email-rules.json): nothing to build.
+const coded = repo.providers.filter((entry) => entry.kind === "code");
+for (const { id, folder } of coded) {
+  if (!existsSync(path.join(folder, "index.ts"))) throw new Error(`${folder} has no index.ts`);
   const result = await build({
     stdin: { contents: entry(folder), resolveDir: process.cwd(), sourcefile: `${id}.entry.ts`, loader: "ts" },
     bundle: true,
@@ -142,4 +145,4 @@ for (const { id, folder } of repo.providers) {
   }
 }
 if (stale > 0) process.exit(1);
-console.log(`${check ? "checked" : "built"} ${repo.providers.length} provider bundles`);
+console.log(`${check ? "checked" : "built"} ${coded.length} provider bundles`);

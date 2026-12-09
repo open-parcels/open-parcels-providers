@@ -1,0 +1,119 @@
+[
+  {
+    "id": "order-temu",
+    "name": "Temu order confirmations and order updates",
+    "kind": "order",
+    "senders": {
+      "addresses": ["temu@orders.temu.com"]
+    },
+    "subject": ["order|bestellung|paket"],
+    "extract": {
+      "order_number": [
+        {
+          "pattern": "#?(?<order_number>\\bPO-\\d{3}-\\d{14,20})\\b",
+          "in": ["subject", "html"]
+        }
+      ]
+    },
+    "event_keywords": [
+      {
+        "event": "order_cancelled",
+        "patterns": ["cancell?ed|storniert"],
+        "in": ["subject"]
+      },
+      {
+        "event": "order_delivered",
+        "patterns": ["delivered|zugestellt"],
+        "in": ["subject"]
+      },
+      {
+        "event": "order_shipped",
+        "patterns": ["shipped|transferred to|out-for-delivery|out for delivery|versandt|unterwegs"],
+        "in": ["subject"]
+      },
+      {
+        "event": "order_confirmed",
+        "patterns": ["confirm|bestätig"],
+        "in": ["subject"]
+      }
+    ],
+    "require": ["order_number"],
+    "tests": [
+      {
+        "fixture": "temu-order-confirmation.eml",
+        "expect": [
+          {
+            "ruleId": "order-temu",
+            "kind": "order",
+            "event": "order_confirmed",
+            "orderNumbers": ["PO-076-01234567890123456"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "parcel-temu",
+    "name": "Temu shipping notifications",
+    "kind": "parcel",
+    "senders": {
+      "addresses": ["temu@orders.temu.com"]
+    },
+    "subject": ["tracking number|shipped|transferred to|out-for-delivery|delivered"],
+    "carrier_from": "carrier",
+    "extract": {
+      "tracking_number": [
+        {
+          "pattern": "tracking number is (?<tracking_number>[A-Z0-9]{8,30})\\b",
+          "in": ["html"]
+        }
+      ],
+      "carrier": [
+        {
+          "pattern": "(?:the|to) (?<carrier>DHL|Deutsche Post|Hermes|DPD|GLS|UPS)\\b",
+          "in": ["subject", "html"]
+        }
+      ],
+      "order_number": [
+        {
+          "pattern": "#?(?<order_number>\\bPO-\\d{3}-\\d{14,20})\\b",
+          "in": ["subject", "html"]
+        }
+      ]
+    },
+    "status_keywords": [
+      {
+        "status": "delivered",
+        "patterns": ["delivered"],
+        "in": ["subject"]
+      },
+      {
+        "status": "out_for_delivery",
+        "patterns": ["out-for-delivery|out for delivery"],
+        "in": ["subject"]
+      }
+    ],
+    "default_status": "in_transit",
+    "require": ["tracking_number"],
+    "tests": [
+      {
+        "fixture": "temu-shipped.eml",
+        "expect": [
+          {
+            "ruleId": "order-temu",
+            "event": "order_shipped",
+            "orderNumbers": ["PO-076-01234567890123456"]
+          },
+          {
+            "ruleId": "parcel-temu",
+            "kind": "parcel",
+            "carrier": "dhl_deutsche_post",
+            "trackingNumbers": ["00340434123456789012"],
+            "orderNumbers": ["PO-076-01234567890123456"],
+            "status": "in_transit"
+          }
+        ]
+      }
+    ]
+  }
+]
