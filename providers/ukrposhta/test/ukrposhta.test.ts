@@ -94,7 +94,7 @@ describe("Ukrposhta tracking", () => {
   it("treats an empty list as not found", async () => {
     const { fetchImpl } = network({ [STATUSES]: [json([], 200)] });
     const { base } = fakeContext(ukrposhta, fetchImpl);
-    expect(await plugin.track(base, {}, null, [CODE])).toEqual({ snapshots: [], complete: true });
+    expect(await plugin.track(base, {}, null, [CODE])).toEqual({ snapshots: [], complete: false });
   });
 
   it("reports an unknown final code and falls back to the last mapped event", async () => {

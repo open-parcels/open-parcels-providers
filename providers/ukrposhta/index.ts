@@ -10,6 +10,7 @@ import {
   type ParcelSnapshot,
   type ProviderContext,
   type SnapshotEvent,
+  trackEach,
   rulesTrackingUrl,
 } from "../../provider/api.js";
 import {
@@ -142,21 +143,14 @@ function ukrposhtaSnapshot(
   });
 }
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const snapshots: ParcelSnapshot[] = [];
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const report = (code: string): void => {
     context.reportUnknown("event_code", code);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, BARCODE_PATTERN, async (barcode) => {
     const events = await lookUp(context.http, barcode);
-    if (events !== null) {
-      snapshots.push(ukrposhtaSnapshot(events, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return events === null ? null : ukrposhtaSnapshot(events, barcode, report);
+  });
 }
 
 export const ukrposhta = defineCarrier<Config, Secret>({
