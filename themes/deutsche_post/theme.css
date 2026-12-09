@@ -156,6 +156,10 @@ a {
 }
 
 @media (width >= 1400px) {
+  /* Room for the rail, so it never covers the last column ("Last update"). */
+  .app .content {
+    padding-right: calc(104px + 32px);
+  }
   .topbar-tools {
     /* A vertical rail at the right edge: the language list opens beside it (flipped to the left). */
     --menu-placement: side;
@@ -497,6 +501,10 @@ input[type="checkbox"] {
 }
 .search-wrap {
   order: -1;
+}
+/* The page header's badge already gives the number: no second one beside the filters. */
+.content:has(.page-count) .count {
+  display: none;
 }
 .segmented {
   order: 1;
