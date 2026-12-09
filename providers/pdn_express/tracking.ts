@@ -3,6 +3,7 @@ import {
   snapshot,
   TransientError,
   UnexpectedResponseError,
+  readJson,
   type ParcelSnapshot,
   type ProviderHttp,
   type SnapshotEvent,
@@ -21,13 +22,9 @@ import {
   type Json,
 } from "./shared.js";
 
-const BARCODE_PATTERN = carrierPattern("pdn_express");
+export const BARCODE_PATTERN = carrierPattern("pdn_express");
 /** The only failure the service is known to use for a temporary backend problem. */
 const RETRYABLE_ERROR = "upstream";
-
-export function isPlausibleBarcode(barcode: string): boolean {
-  return BARCODE_PATTERN.test(barcode);
-}
 
 function parseBody(body: unknown): Json {
   if (!isObject(body)) {
@@ -60,12 +57,7 @@ export async function lookUp(http: ProviderHttp, barcode: string): Promise<Json 
   if (response.status !== 200) {
     throw new TransientError(`PDN Express tracking answered HTTP ${response.status}.`);
   }
-  let body: unknown;
-  try {
-    body = response.json();
-  } catch {
-    throw new UnexpectedResponseError("PDN Express tracking did not answer with JSON.");
-  }
+  const body = readJson(response, "PDN Express tracking");
   const entry = parseBody(body);
   if (entry["orderNo"] !== barcode) {
     return null;

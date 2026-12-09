@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { defineCarrier, type ParcelSnapshot, type ProviderContext } from "../../provider/api.js";
+import { defineCarrier, type ProviderContext, trackEach } from "../../provider/api.js";
 import { CARRIER_ID, TRACKING_HOST } from "./shared.js";
-import { isPlausibleBarcode, lookUp, trackingSnapshot } from "./tracking.js";
+import { BARCODE_PATTERN, lookUp, trackingSnapshot } from "./tracking.js";
 
 const configSchema = z.looseObject({});
 type Config = z.infer<typeof configSchema>;
@@ -10,22 +10,15 @@ type Config = z.infer<typeof configSchema>;
 const secretSchema = z.null();
 type Secret = z.infer<typeof secretSchema>;
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const snapshots: ParcelSnapshot[] = [];
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const report = (code: string): void => {
     context.reportUnknown("status_code", code);
   };
   // One at a time: the host limiter paces them, and an error stops the run before more go out.
-  for (const barcode of barcodes) {
-    if (!isPlausibleBarcode(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, BARCODE_PATTERN, async (barcode) => {
     const raw = await lookUp(context.http, barcode);
-    if (raw !== null) {
-      snapshots.push(trackingSnapshot(raw, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : trackingSnapshot(raw, barcode, report);
+  });
 }
 
 export const pdnExpress = defineCarrier<Config, Secret>({
