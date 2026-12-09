@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "official",
   "name": "Open Parcels official",
-  "version": "1.0.27",
+  "version": "1.0.28",
   "items": [
     {
       "kind": "provider",
@@ -1620,8 +1620,8 @@
       "files": {
         "open-parcels-theme.json": "b4fc7a22f5acef5378edd38981592a20081840ce870776b9bd8dbc4d76dc71b4",
         "postbox.svg": "f15b72a69d218d182e28dc8426b35b1a1595f937ad698837512145e82089cf73",
-        "preview.webp": "05c78666f21d17760f316fd8c90313ed2b655da3c5bfdf65d1cf87593d402007",
-        "theme.css": "993298e89d11267fe865a81877e0d8156164ec563bb947eed4ab7a9dafc42770"
+        "preview.webp": "4c5865b360b4e0fe1fea92d458e5fb4ab072dcd76d5114fdf6ec5eb12777218c",
+        "theme.css": "999942f17e5676a117c5d0001f316f0514339508a284008afa29a257f0643447"
       }
     },
     {
