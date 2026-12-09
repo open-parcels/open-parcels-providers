@@ -8,6 +8,7 @@ import {
   text,
   TransientError,
   UnexpectedResponseError,
+  readJson,
   type Json,
   type ParcelSnapshot,
   type ProviderHttp,
@@ -25,11 +26,7 @@ import {
 const novaTime = (value: unknown): string | null =>
   isoTime(value, { naive: "utc", keepFraction: true });
 /** Waybill numbers are digits; anything else is never sent. */
-const BARCODE_PATTERN = carrierPattern("nova_post");
-
-export function isPlausibleBarcode(barcode: string): boolean {
-  return BARCODE_PATTERN.test(barcode);
-}
+export const BARCODE_PATTERN = carrierPattern("nova_post");
 
 /** One waybill from the public website tracking. Null when the carrier does not know it (404). */
 export async function lookUp(http: ProviderHttp, barcode: string): Promise<Json | null> {
@@ -43,12 +40,7 @@ export async function lookUp(http: ProviderHttp, barcode: string): Promise<Json 
   if (response.status !== 200) {
     throw new TransientError(`Nova Post tracking answered HTTP ${response.status}.`);
   }
-  let payload: unknown;
-  try {
-    payload = response.json();
-  } catch {
-    throw new UnexpectedResponseError("Nova Post tracking did not answer with JSON.");
-  }
+  const payload = readJson(response, "Nova Post tracking");
   if (!isObject(payload) || !Array.isArray(payload["tracking"])) {
     throw new UnexpectedResponseError("Nova Post tracking answered with an unknown shape.");
   }

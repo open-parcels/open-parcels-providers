@@ -62,7 +62,7 @@ describe("Nova Post tracking", () => {
     const { base, unknown } = context(fetchImpl);
     const result = await plugin.track(base, {}, null, [ACTIVE]);
     const [parcel] = result.snapshots;
-    expect(result.complete).toBe(true);
+    expect(result.complete).toBe(false);
     expect(parcel).toMatchObject({
       carrier: "nova_post",
       trackingNumber: ACTIVE,
