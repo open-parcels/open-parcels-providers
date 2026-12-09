@@ -6,8 +6,8 @@ import {
   SignInRejectedError,
   TransientError,
   UnexpectedResponseError,
-  type ParcelSnapshot,
   type ProviderContext,
+  trackEach,
 } from "../../provider/api.js";
 import { readAccount } from "./account.js";
 import { TokenKeeper } from "./auth.js";
@@ -33,12 +33,8 @@ const reporter =
     context.reportUnknown("status_code", code);
   };
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const snapshots: ParcelSnapshot[] = [];
-  for (const barcode of barcodes) {
-    if (!BARCODE.test(barcode)) {
-      continue;
-    }
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
+  return trackEach(barcodes, BARCODE, async (barcode) => {
     const url = new URL(`${API_BASE}/track/`);
     url.searchParams.set("TrackingNumber", barcode);
     const answer = await getJson(context.http, url);
@@ -47,7 +43,7 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
       text(answer.payload?.["errorCode"]) === "error.not.found" &&
       (text(answer.payload?.["errorMessage"]) ?? "").includes(barcode);
     if (notFound) {
-      continue;
+      return null;
     }
     if (answer.status !== 200) {
       throw new TransientError(`Pošta Slovenije tracking answered HTTP ${answer.status}.`);
@@ -57,21 +53,18 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
     if (answered !== barcode.toUpperCase()) {
       throw new UnexpectedResponseError("Pošta Slovenije answered for a different parcel.");
     }
-    snapshots.push(
-      scanSnapshot(
-        {
-          barcode,
-          statuses: result["statuses"],
-          direction: "receiving",
-          sender: null,
-          receiver: null,
-          raw: answer.payload,
-        },
-        reporter(context),
-      ),
+    return scanSnapshot(
+      {
+        barcode,
+        statuses: result["statuses"],
+        direction: "receiving",
+        sender: null,
+        receiver: null,
+        raw: answer.payload,
+      },
+      reporter(context),
     );
-  }
-  return { snapshots, complete: true };
+  });
 }
 
 async function fetchAccount(context: ProviderContext<Config, Secret>) {
