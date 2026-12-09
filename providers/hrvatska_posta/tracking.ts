@@ -6,7 +6,8 @@ import {
   snapshot,
   text,
   UnexpectedResponseError,
-  zonedIso,
+  weightKg,
+  localDateTime,
   type ParcelSnapshot,
   type ParcelStatus,
   type ProviderHttp,
@@ -84,24 +85,9 @@ export async function lookUp(http: ProviderHttp, barcode: string): Promise<Page 
 }
 
 function rowTime(row: ScanRow): string | null {
-  const date = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(row.date ?? "");
-  const clock = /^(\d{2}):(\d{2}):(\d{2})$/.exec(row.time ?? "");
-  if (date === null || clock === null) {
-    return null;
-  }
   const country = /^([A-Z]{2})[A-Z]{3}[A-Z0-9]\s/.exec(row.location ?? "")?.[1];
   const zone = (country === undefined ? undefined : COUNTRY_ZONES[country]) ?? HOME_ZONE;
-  return zonedIso(
-    {
-      year: Number(date[3]),
-      month: Number(date[2]),
-      day: Number(date[1]),
-      hour: Number(clock[1]),
-      minute: Number(clock[2]),
-      second: Number(clock[3]),
-    },
-    zone,
-  );
+  return localDateTime(row.date, row.time, zone, "DMY");
 }
 
 interface Walked {
@@ -157,9 +143,9 @@ function walkRows(rows: readonly ScanRow[], report: Report): Walked[] {
   return walked;
 }
 
-function weightKg(weight: string | null): number | null {
+function readWeight(weight: string | null): number | null {
   const grams = /^(\d+) g$/.exec(weight ?? "");
-  return grams === null ? null : Number(grams[1]) / 1000;
+  return grams === null ? null : weightKg(Number(grams[1]), "g", { positive: false });
 }
 
 export function trackingSnapshot(page: Page, report: Report): ParcelSnapshot {
@@ -199,7 +185,7 @@ export function trackingSnapshot(page: Page, report: Report): ParcelSnapshot {
     // Office or locker name without its leading postcode.
     pickupPoint: showPoint ? text(atPoint?.location?.replace(/^\d{5}\s+/, "")) : null,
     url: rulesTrackingUrl(CARRIER_ID, page.number),
-    weightKg: weightKg(page.weight),
+    weightKg: readWeight(page.weight),
     history,
     raw: page,
   });
