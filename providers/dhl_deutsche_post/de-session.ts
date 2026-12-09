@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import {
+  BoundSession,
   SignInRejectedError,
   TransientError,
   UnexpectedResponseError,
@@ -26,9 +27,8 @@ type Http = ProviderContext<unknown, unknown>["http"];
 
 const signInStateSchema = z.object({ verifier: z.string(), state: z.string() });
 
-/** What the session store keeps between runs. `base` ties it to the refresh token signed in with. */
+/** What the session store keeps between runs, bound to the refresh token signed in with. */
 const storedSchema = z.object({
-  base: z.string(),
   refreshToken: z.string(),
   idToken: z.string().nullable(),
   expiresAt: z.number(),
@@ -37,10 +37,6 @@ type Stored = z.infer<typeof storedSchema>;
 
 function base64Url(bytes: Buffer): string {
   return bytes.toString("base64url");
-}
-
-function fingerprint(value: string): string {
-  return createHash("sha256").update(value).digest("hex").slice(0, 16);
 }
 
 /** Step 1 of the sign-in: a fresh PKCE verifier, state and nonce for every attempt. */
@@ -173,18 +169,19 @@ type SessionDeps = Pick<ProviderContext<unknown, unknown>, "http" | "clock" | "s
  * expire; a rotated refresh token is saved before it is used for anything else.
  */
 export class DeSession {
+  readonly #session: BoundSession<Stored>;
   #stored: Stored;
 
   constructor(
     private readonly deps: SessionDeps,
     signedInWith: string,
   ) {
-    const parsed = storedSchema.safeParse(deps.session.load());
-    const base = fingerprint(signedInWith);
-    this.#stored =
-      parsed.success && parsed.data.base === base
-        ? parsed.data
-        : { base, refreshToken: signedInWith, idToken: null, expiresAt: 0 };
+    this.#session = new BoundSession(deps.session, storedSchema, signedInWith);
+    this.#stored = this.#session.load() ?? {
+      refreshToken: signedInWith,
+      idToken: null,
+      expiresAt: 0,
+    };
   }
 
   async idToken(): Promise<string> {
@@ -207,7 +204,7 @@ export class DeSession {
       idToken: tokens.idToken,
       expiresAt: this.deps.clock.now().getTime() + tokens.lifetimeMs,
     };
-    await this.deps.session.save(this.#stored);
+    await this.#session.save(this.#stored);
     return tokens.idToken;
   }
 }

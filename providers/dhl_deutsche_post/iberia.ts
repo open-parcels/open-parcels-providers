@@ -2,6 +2,7 @@ import {
   snapshot,
   TransientError,
   UnexpectedResponseError,
+  weightKg,
   type ParcelSnapshot,
   type ProviderContext,
   type SnapshotEvent,
@@ -139,7 +140,7 @@ export function normalizeIberia(deps: Deps, code: string, raw: Json): ParcelSnap
     pickup,
     pickupPoint: pickup ? text(asObject(raw["ServicePoint"])["Name"]) : null,
     url: publicTrackingUrl(code),
-    weightKg: weight === null || weight <= 0 ? null : weight,
+    weightKg: weightKg(weight, "kg"),
     history,
     raw,
   });

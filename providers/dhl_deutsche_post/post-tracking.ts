@@ -5,7 +5,7 @@ import {
   isoTime,
   num,
   objects,
-  parseJsonBody,
+  readObject,
   RateLimitedError,
   snapshot,
   text,
@@ -52,11 +52,8 @@ async function fetchBatch(
   if (response.status !== 200) {
     throw new TransientError(`${LABEL}'s tracking answered HTTP ${response.status}.`);
   }
-  const body = parseJsonBody(response.body);
-  if (!isObject(body)) {
-    // Most likely a bot check or a consent page; stop instead of guessing.
-    throw new UnexpectedResponseError(`${LABEL}'s tracking did not answer with JSON.`);
-  }
+  // Not a JSON object: most likely a bot check or a consent page; stop instead of guessing.
+  const body = readObject(response, `${LABEL}'s tracking`);
   if (body["rateLimited"] === true) {
     throw new RateLimitedError(`${LABEL}'s tracking reported a rate limit.`, undefined);
   }

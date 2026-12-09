@@ -1,6 +1,7 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  BoundSession,
   asArray as asList,
   asObject,
   CookieJar,
@@ -130,9 +131,8 @@ export function plSignIn<Config>(
   };
 }
 
-const storedSchema = z.object({ base: z.string(), jar: z.unknown() });
-const fingerprint = (value: unknown): string =>
-  createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
+/** The cookie jar as the last run left it, bound to the jar the user signed in with. */
+const storedSchema = z.object({ jar: z.unknown() });
 
 /**
  * A bearer for this run. The short-lived access cookies are refreshed; once they have expired,
@@ -197,11 +197,8 @@ export async function fetchPlAccount(
   context: ProviderContext<unknown, unknown>,
   signedIn: PlSignedIn,
 ): Promise<FetchResult> {
-  const stored = storedSchema.safeParse(context.session.load());
-  const base = fingerprint(signedIn.jar);
-  const jar = restoreJar(
-    stored.success && stored.data.base === base ? stored.data.jar : signedIn.jar,
-  );
+  const session = new BoundSession(context.session, storedSchema, JSON.stringify(signedIn.jar));
+  const jar = restoreJar((session.load() ?? signedIn).jar);
   try {
     const token = await bearer(context, signedIn, jar);
     const headers = { authorization: `Bearer ${token}` };
@@ -251,6 +248,6 @@ export async function fetchPlAccount(
     // Only the active lists are read, so a parcel missing from them is not gone.
     return { snapshots, complete: false };
   } finally {
-    await context.session.save({ base, jar: serializeJar(jar) });
+    await session.save({ jar: serializeJar(jar) });
   }
 }

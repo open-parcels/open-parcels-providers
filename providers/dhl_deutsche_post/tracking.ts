@@ -1,7 +1,13 @@
-import type { FetchResult, Json, ParcelSnapshot, ProviderContext } from "../../provider/api.js";
+import {
+  mergeSnapshots,
+  type BackendAnswer,
+  type FetchResult,
+  type Json,
+  type ParcelSnapshot,
+  type ProviderContext,
+} from "../../provider/api.js";
 import { fetchGateway, normalizeGateway } from "./gateway.js";
 import { fetchIberia, iberiaShaped, normalizeIberia } from "./iberia.js";
-import { mergeAnswers, type Answer } from "./merge.js";
 import { lookUpPublic, publicSnapshot } from "./pl-public.js";
 import { fetchSweden, normalizeSweden } from "./sweden.js";
 import { fetchUnified, normalizeUnified } from "./unified.js";
@@ -55,7 +61,7 @@ export async function trackCodes(
   };
   const snapshots: ParcelSnapshot[] = [];
   for (const { code, key } of codes) {
-    const answers: Answer[] = [];
+    const answers: BackendAnswer[] = [];
     const fromGateway = gateway.get(key);
     if (fromGateway !== undefined) {
       answers.push({ backend: "gateway", parcel: normalizeGateway(deps, code, fromGateway) });
@@ -80,7 +86,7 @@ export async function trackCodes(
         answers.push({ backend: "unified", parcel: normalizeUnified(deps, code, shipment) });
       }
     }
-    const merged = mergeAnswers(answers);
+    const merged = mergeSnapshots(answers, ["sender", "receiver", "weightKg"]);
     if (merged !== null) {
       snapshots.push(merged);
     }

@@ -309,6 +309,15 @@ describe("DHL Germany account", () => {
     await expect(fetchAccount(html.context({ refreshToken: REFRESH }))).rejects.toBeInstanceOf(
       UnexpectedResponseError,
     );
+
+    // JSON that is no object (a list, a bare value) is no envelope either.
+    const list = new World();
+    discovery(list);
+    tokens(list, [tokenResponse("first")]);
+    inbox(list, [json([])]);
+    await expect(fetchAccount(list.context({ refreshToken: REFRESH }))).rejects.toThrow(
+      "DHL's tracking endpoint did not answer with a JSON object.",
+    );
   });
 
   it("leaves archived parcels out even when nothing else is left, so they never flip back", async () => {

@@ -5,7 +5,7 @@ import {
   UnexpectedResponseError,
   type ProviderContext,
   objects,
-  parseJsonBody,
+  readObject,
 } from "../../provider/api.js";
 import { DE_COOKIE_NAME, DE_TRACKING_HEADERS, DE_TRACKING_URL } from "./constants.js";
 import { asObject, asString, type Json } from "./util.js";
@@ -47,11 +47,8 @@ export async function fetchEnvelope(
   if (response.status !== 200) {
     throw new TransientError(`DHL's tracking endpoint answered HTTP ${response.status}.`);
   }
-  const body = asObject(parseJsonBody(response.body));
-  if (body === null) {
-    // Most likely a consent or challenge page; stop instead of guessing.
-    throw new UnexpectedResponseError("DHL's tracking endpoint did not answer with JSON.");
-  }
+  // Not JSON is most likely a consent or challenge page: stop instead of guessing.
+  const body = readObject(response, "DHL's tracking endpoint");
   if (body["rateLimited"] === true) {
     throw new RateLimitedError("DHL's tracking endpoint reported a rate limit.", undefined);
   }
