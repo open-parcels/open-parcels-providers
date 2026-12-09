@@ -127,3 +127,10 @@ describe("Paack public tracking", () => {
     ).rejects.toBeInstanceOf(UnexpectedResponseError);
   });
 });
+
+describe("Paack postcode setting", () => {
+  it("trims the postcode and refuses an empty one", () => {
+    expect(paack.configSchema.parse({ postalCode: " 99999 " }).postalCode).toBe("99999");
+    expect(paack.configSchema.safeParse({ postalCode: "   " }).success).toBe(false);
+  });
+});

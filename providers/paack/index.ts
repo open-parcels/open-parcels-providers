@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   defineCarrier,
   InvalidConfigError,
+  postcodeSchema,
   type FetchResult,
   type ParcelSnapshot,
   type ProviderContext,
@@ -12,7 +13,9 @@ import { isPlausible, lookUp, trackingSnapshot } from "./tracking.js";
 /** Paack only answers for a code together with its delivery postcode. */
 const configSchema = z.looseObject({
   /** Postcode used for every code that has no entry in `postalCodes`. */
-  postalCode: z.string().trim().min(1).optional().meta({ title: "Postcode" }),
+  postalCode: postcodeSchema({ pattern: /^[\s\S]+$/ })
+    .optional()
+    .meta({ title: "Postcode" }),
   /** Postcode per tracking code. */
   postalCodes: z
     .record(z.string(), z.string().trim().min(1))
