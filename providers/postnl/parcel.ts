@@ -5,6 +5,7 @@ import {
   objects,
   snapshot,
   text,
+  weightKg,
   type Json,
   type ParcelSnapshot,
   type ParcelStatus,
@@ -164,7 +165,7 @@ export function shipmentSnapshot(
     receiver:
       text(asObject(asObject(details["recipient"])["names"])["personName"], STRINGS) ??
       receiverTitle,
-    weightKg: grams !== null && grams > 0 ? grams / 1000 : null,
+    weightKg: weightKg(grams, "g"),
     history: walked.history,
     externalRef: text(shipment["key"], STRINGS),
     raw: { shipment, colli },

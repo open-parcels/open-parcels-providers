@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import {
+  BoundSession,
   carrierKey,
   isObject,
   num,
@@ -121,20 +122,18 @@ export async function finishSignIn(
 }
 
 const storedSchema = z.object({
-  base: z.string(),
   refreshToken: z.string(),
   accessToken: z.string().nullable(),
   expiresAt: z.number(),
 });
 type Stored = z.infer<typeof storedSchema>;
 
-const fingerprint = (token: string): string =>
-  createHash("sha256").update(token).digest("hex").slice(0, 16);
-
 type SessionDeps = Pick<ProviderContext<unknown, unknown>, "http" | "clock" | "session">;
 
 /** The access token of one account connection. A rotated refresh token is saved before use. */
 export class PostnlSession {
+  /** Bound to the refresh token signed in with. */
+  readonly #session: BoundSession<Stored>;
   #stored: Stored;
   #renewed = false;
 
@@ -142,13 +141,13 @@ export class PostnlSession {
     private readonly deps: SessionDeps,
     signedInWith: string,
   ) {
-    const parsed = storedSchema.safeParse(deps.session.load());
-    const base = fingerprint(signedInWith);
+    this.#session = new BoundSession(deps.session, storedSchema, signedInWith);
     // A new sign-in replaces whatever an earlier one left behind.
-    this.#stored =
-      parsed.success && parsed.data.base === base
-        ? parsed.data
-        : { base, refreshToken: signedInWith, accessToken: null, expiresAt: 0 };
+    this.#stored = this.#session.load() ?? {
+      refreshToken: signedInWith,
+      accessToken: null,
+      expiresAt: 0,
+    };
   }
 
   async accessToken(): Promise<string> {
@@ -173,12 +172,11 @@ export class PostnlSession {
       refresh_token: this.#stored.refreshToken,
     });
     this.#stored = {
-      base: this.#stored.base,
       refreshToken: tokens.refreshToken ?? this.#stored.refreshToken,
       accessToken: tokens.accessToken,
       expiresAt: this.deps.clock.now().getTime() + tokens.lifetimeMs,
     };
-    await this.deps.session.save(this.#stored);
+    await this.#session.save(this.#stored);
     return tokens.accessToken;
   }
 }
