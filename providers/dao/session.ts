@@ -1,17 +1,15 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import {
+  BoundSession,
   SignInRejectedError,
   TransientError,
   UnexpectedResponseError,
   type HttpResponse,
   type ProviderContext,
   type ProviderHttp,
-  asObject,
   carrierKey,
-  num,
-  parseJsonBody,
-  text,
+  oauthToken,
 } from "../../provider/api.js";
 
 export const AUTH_HOST = "auth.dao.as";
@@ -28,8 +26,6 @@ const DEFAULT_LIFETIME_S = 300;
 const MARGIN_MS = 120_000;
 
 const base64Url = (bytes: Buffer): string => bytes.toString("base64url");
-const fingerprint = (value: string): string =>
-  createHash("sha256").update(value).digest("hex").slice(0, 16);
 
 const signInStateSchema = z.object({ verifier: z.string(), state: z.string() });
 
@@ -59,32 +55,18 @@ interface Tokens {
 
 /** Only an explicit refusal of the grant or client is a sign-in problem; the rest is transient. */
 async function postToken(http: ProviderHttp, form: Record<string, string>): Promise<Tokens> {
-  const response = await http.request(new URL(`${REALM}/token`), {
-    method: "POST",
-    headers: { accept: "application/json" },
-    body: new URLSearchParams({ client_id: clientId(), ...form }),
+  const tokens = await oauthToken(http, new URL(`${REALM}/token`), {
+    carrier: "DAO's token endpoint",
+    grant: { client_id: clientId(), ...form },
+    refusedMessage: "DAO refused the sign-in.",
   });
-  // A non-JSON answer is never a refusal: it reads as an empty object and is handled below.
-  const body: Record<string, unknown> = asObject(parseJsonBody(response.body));
-  const error = text(body["error"]);
-  if (
-    (response.status === 400 || response.status === 401) &&
-    (error === "invalid_grant" || error === "invalid_client" || error === "unauthorized_client")
-  ) {
-    throw new SignInRejectedError(`DAO refused the sign-in (${error}).`);
-  }
-  if (response.status !== 200) {
-    throw new TransientError(`DAO's token endpoint answered HTTP ${response.status}.`);
-  }
-  const accessToken = text(body["access_token"]);
-  const refreshToken = text(body["refresh_token"]);
-  if (accessToken === null || refreshToken === null) {
+  if (tokens.refreshToken === null) {
     throw new UnexpectedResponseError("DAO's token response is missing a token.");
   }
   return {
-    accessToken,
-    refreshToken,
-    lifetimeMs: (num(body["expires_in"]) ?? DEFAULT_LIFETIME_S) * 1000,
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+    lifetimeMs: tokens.expiresInMs ?? DEFAULT_LIFETIME_S * 1000,
   };
 }
 
@@ -115,7 +97,6 @@ export async function finishSignIn(
 }
 
 const storedSchema = z.object({
-  base: z.string(),
   refreshToken: z.string().min(1),
   accessToken: z.string().nullable(),
   expiresAt: z.number(),
@@ -130,6 +111,8 @@ type Deps = Pick<ProviderContext<unknown, unknown>, "http" | "clock" | "session"
  * refused right after renewal, means the user has to sign in again.
  */
 export class DaoSession {
+  /** Bound to the refresh token signed in with: a new sign-in starts from that one. */
+  readonly #session: BoundSession<Stored>;
   #stored: Stored;
   #renewed = false;
 
@@ -137,12 +120,12 @@ export class DaoSession {
     private readonly deps: Deps,
     signedInWith: string,
   ) {
-    const parsed = storedSchema.safeParse(deps.session.load());
-    const base = fingerprint(signedInWith);
-    this.#stored =
-      parsed.success && parsed.data.base === base
-        ? parsed.data
-        : { base, refreshToken: signedInWith, accessToken: null, expiresAt: 0 };
+    this.#session = new BoundSession(deps.session, storedSchema, signedInWith);
+    this.#stored = this.#session.load() ?? {
+      refreshToken: signedInWith,
+      accessToken: null,
+      expiresAt: 0,
+    };
   }
 
   /** Renews the bearer at most once per run, across every `get()` of the run. */
@@ -161,7 +144,7 @@ export class DaoSession {
       accessToken: tokens.accessToken,
       expiresAt: this.deps.clock.now().getTime() + tokens.lifetimeMs,
     };
-    await this.deps.session.save(this.#stored);
+    await this.#session.save(this.#stored);
     return tokens.accessToken;
   }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dao } from "../../../src/carriers/dao/index.js";
 import { registerBuiltin } from "../../manifests.js";
+import { bindingOf } from "../../../src/provider/api.js";
 import { SignInRejectedError, TransientError } from "../../../src/provider/errors.js";
 import { FakeClock } from "../../helpers.js";
 import { fakeContext, fakeNetwork, json, routeTable } from "../harness.js";
@@ -119,6 +120,24 @@ describe("DAO account", () => {
     ]);
     const { base } = fakeContext(dao, fetchImpl);
     expect(await plugin.fetchAccount(base, {}, SECRET)).toEqual({ snapshots: [], complete: true });
+  });
+
+  it("renews from the rotated refresh token of this sign-in, never of another one", async () => {
+    for (const [signedInWith, sent] of [
+      ["rt-0", "rt-9"],
+      ["rt-other", "rt-other"],
+    ] as const) {
+      const { fetchImpl, calls } = fakeNetwork([
+        routeTable(
+          { [TOKEN]: [tokens(1)], [LIST]: [json({ items: [] }), json({ items: [] })] },
+          "host",
+        ),
+      ]);
+      const session = { base: bindingOf("rt-0"), refreshToken: "rt-9", accessToken: null };
+      const { base } = fakeContext(dao, fetchImpl, { session: { ...session, expiresAt: 0 } });
+      await plugin.fetchAccount(base, {}, { refreshToken: signedInWith });
+      expect(new URLSearchParams(calls[0]?.body ?? "").get("refresh_token")).toBe(sent);
+    }
   });
 
   it("reports an unknown status type and code", async () => {
