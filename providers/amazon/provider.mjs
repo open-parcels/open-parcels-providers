@@ -666,6 +666,33 @@ function parseTrackPage(page) {
   };
 }
 
+// providers/amazon/storefronts.ts
+var STOREFRONTS = {
+  "amazon.de": { domain: "amazon.de", signInLanguage: "de_DE", timeZone: "Europe/Berlin" },
+  "amazon.co.uk": { domain: "amazon.co.uk", signInLanguage: "en_GB", timeZone: "Europe/London" },
+  "amazon.com": { domain: "amazon.com", signInLanguage: "en_US", timeZone: "America/New_York" },
+  "amazon.ie": { domain: "amazon.ie", signInLanguage: "en_GB", timeZone: "Europe/Dublin" },
+  "amazon.ca": { domain: "amazon.ca", signInLanguage: "en_CA", timeZone: "America/Toronto" },
+  "amazon.com.au": {
+    domain: "amazon.com.au",
+    signInLanguage: "en_AU",
+    timeZone: "Australia/Sydney"
+  },
+  "amazon.in": { domain: "amazon.in", signInLanguage: "en_IN", timeZone: "Asia/Kolkata" }
+};
+var STOREFRONT_IDS = Object.keys(STOREFRONTS);
+function storefrontOrigin(storefront) {
+  return new URL(`https://www.${storefront.domain}/`);
+}
+function orderPageUrl(storefront, orderId) {
+  const url = new URL("/your-orders/order-details", storefrontOrigin(storefront));
+  url.searchParams.set("orderID", orderId);
+  return url.toString();
+}
+function onStorefront(storefront) {
+  return (target) => target.protocol === "https:" && (target.hostname === storefront.domain || target.hostname.endsWith(`.${storefront.domain}`));
+}
+
 // providers/amazon/build.ts
 var AMAZON_ID = "amazon";
 function isSkipped(rules, statusText) {
@@ -803,7 +830,12 @@ function buildSnapshot(input) {
       price: null,
       currency: null
     })),
-    order: { shop: AMAZON_ID, orderNumber: lead.orderId, placedAt: placedAt(input, lead) },
+    order: {
+      shop: AMAZON_ID,
+      orderNumber: lead.orderId,
+      placedAt: placedAt(input, lead),
+      url: orderPageUrl(input.storefront, lead.orderId)
+    },
     externalRef: `${lead.orderId}/${key}`,
     handoff,
     raw: {
@@ -1093,7 +1125,11 @@ function orderReports(rules, storefront, list) {
     const lines = list.tiles.filter((tile) => tile.orderId === order.orderId);
     const day = placedDay(order.placedText);
     return {
-      order: { shop: AMAZON_ID, orderNumber: order.orderId },
+      order: {
+        shop: AMAZON_ID,
+        orderNumber: order.orderId,
+        url: orderPageUrl(storefront, order.orderId)
+      },
       status: orderStatus(rules, lines),
       at: day === null ? null : localIso(day, 0, 0, storefront.timeZone),
       items: lines.map((line) => line.title).filter((title) => title !== ""),
@@ -1191,28 +1227,6 @@ function recallTrack(stored) {
     // Its address has expired by now; the server kept the photo when it first saw it.
     deliveryPhotoUrl: null
   };
-}
-
-// providers/amazon/storefronts.ts
-var STOREFRONTS = {
-  "amazon.de": { domain: "amazon.de", signInLanguage: "de_DE", timeZone: "Europe/Berlin" },
-  "amazon.co.uk": { domain: "amazon.co.uk", signInLanguage: "en_GB", timeZone: "Europe/London" },
-  "amazon.com": { domain: "amazon.com", signInLanguage: "en_US", timeZone: "America/New_York" },
-  "amazon.ie": { domain: "amazon.ie", signInLanguage: "en_GB", timeZone: "Europe/Dublin" },
-  "amazon.ca": { domain: "amazon.ca", signInLanguage: "en_CA", timeZone: "America/Toronto" },
-  "amazon.com.au": {
-    domain: "amazon.com.au",
-    signInLanguage: "en_AU",
-    timeZone: "Australia/Sydney"
-  },
-  "amazon.in": { domain: "amazon.in", signInLanguage: "en_IN", timeZone: "Asia/Kolkata" }
-};
-var STOREFRONT_IDS = Object.keys(STOREFRONTS);
-function storefrontOrigin(storefront) {
-  return new URL(`https://www.${storefront.domain}/`);
-}
-function onStorefront(storefront) {
-  return (target) => target.protocol === "https:" && (target.hostname === storefront.domain || target.hostname.endsWith(`.${storefront.domain}`));
 }
 
 // providers/amazon/account.ts

@@ -154,6 +154,11 @@ describe("Amazon mobile orders list", () => {
       plain(pagingHref(undefined, 1).replaceAll("&amp;", "&")),
     ]);
     expect(result.orders).toHaveLength(2);
+    for (const report of result.orders ?? []) {
+      expect(report.order.url).toBe(
+        `https://www.amazon.de/your-orders/order-details?orderID=${report.order.orderNumber}`,
+      );
+    }
     // Older pages follow that this run did not read.
     expect(result.complete).toBe(false);
   });

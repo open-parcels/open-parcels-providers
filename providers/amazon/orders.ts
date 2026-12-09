@@ -3,7 +3,7 @@ import { AMAZON_ID, isSkipped } from "./build.js";
 import { localIso, placedDay } from "./dates.js";
 import type { OrderList } from "./order-list.js";
 import type { OrderTile } from "./pages.js";
-import type { Storefront } from "./storefronts.js";
+import { orderPageUrl, type Storefront } from "./storefronts.js";
 
 /**
  * Order reports from the orders page: placed date, total, items and where the order stands, as
@@ -66,7 +66,11 @@ export function orderReports(
     const lines = list.tiles.filter((tile) => tile.orderId === order.orderId);
     const day = placedDay(order.placedText);
     return {
-      order: { shop: AMAZON_ID, orderNumber: order.orderId },
+      order: {
+        shop: AMAZON_ID,
+        orderNumber: order.orderId,
+        url: orderPageUrl(storefront, order.orderId),
+      },
       status: orderStatus(rules, lines),
       at: day === null ? null : localIso(day, 0, 0, storefront.timeZone),
       items: lines.map((line) => line.title).filter((title) => title !== ""),

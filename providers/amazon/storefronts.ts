@@ -33,6 +33,17 @@ export function storefrontOrigin(storefront: Storefront): URL {
   return new URL(`https://www.${storefront.domain}/`);
 }
 
+/**
+ * The order's page for its owner, signed in on the storefront: what "Open at Amazon" opens. No
+ * language prefix, so the page shows in the owner's own language (`/gp/your-account/...` only
+ * redirects here).
+ */
+export function orderPageUrl(storefront: Storefront, orderId: string): string {
+  const url = new URL("/your-orders/order-details", storefrontOrigin(storefront));
+  url.searchParams.set("orderID", orderId);
+  return url.toString();
+}
+
 /** HTTPS on the storefront's own domain or a subdomain of it; nothing else may be visited. */
 export function onStorefront(storefront: Storefront): (target: URL) => boolean {
   return (target) =>

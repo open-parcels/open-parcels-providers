@@ -11,7 +11,7 @@ import {
 } from "../../provider/api.js";
 import { arrivalWindow, parseClock, pastDay, placedDay, localIso, type Day } from "./dates.js";
 import { shipmentKey, type OrderTile, type TrackPage } from "./pages.js";
-import type { Storefront } from "./storefronts.js";
+import { orderPageUrl, type Storefront } from "./storefronts.js";
 import { maskDigits } from "./text.js";
 
 export const AMAZON_ID = "amazon";
@@ -204,7 +204,12 @@ function buildSnapshot(input: BuildInput): ParcelSnapshot | null {
       price: null,
       currency: null,
     })),
-    order: { shop: AMAZON_ID, orderNumber: lead.orderId, placedAt: placedAt(input, lead) },
+    order: {
+      shop: AMAZON_ID,
+      orderNumber: lead.orderId,
+      placedAt: placedAt(input, lead),
+      url: orderPageUrl(input.storefront, lead.orderId),
+    },
     externalRef: `${lead.orderId}/${key}`,
     handoff,
     raw: {

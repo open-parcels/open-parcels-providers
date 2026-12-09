@@ -236,7 +236,12 @@ describe("Amazon account", () => {
       handoff: null,
       expectedFrom: "2026-11-18T13:00:00.000Z",
       expectedTo: "2026-11-18T15:30:00.000Z",
-      order: { shop: "amazon", orderNumber: OWN_FLEET.orderId },
+      order: {
+        shop: "amazon",
+        orderNumber: OWN_FLEET.orderId,
+        // The order's page for its owner on the account's storefront, in their own language.
+        url: `https://www.amazon.de/your-orders/order-details?orderID=${OWN_FLEET.orderId}`,
+      },
       externalRef: `${OWN_FLEET.orderId}/SHIPOWN1`,
     });
     expect(own?.items.map((item) => item.title)).toEqual(["Example kettle, blue"]);
