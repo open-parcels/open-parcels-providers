@@ -8,8 +8,10 @@ import {
   ruleStatus,
   snapshot,
   UnexpectedResponseError,
+  postcodeSchema,
   type ParcelSnapshot,
   type ProviderContext,
+  trackEach,
 } from "../../provider/api.js";
 import { carrierPattern, expectStatus } from "../../provider/api.js";
 import { foldWording } from "./page.js";
@@ -44,7 +46,9 @@ const CHALLENGE_MARKERS = ["<title>Just a moment", "cf-browser-verification", "c
 
 const configSchema = z.looseObject({
   /** The delivery postcode. TIPSA only shows a shipment together with it. */
-  postalCode: z.string().min(1).optional().meta({ title: "Postcode" }),
+  postalCode: postcodeSchema({ clean: "none", pattern: /^[\s\S]+$/ })
+    .optional()
+    .meta({ title: "Postcode" }),
 });
 type Config = z.infer<typeof configSchema>;
 const secretSchema = z.null();
@@ -160,20 +164,14 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
   const postcode = recipientPostcode(context, context.config.postalCode, "TIPSA")
     .replace(/\s+/g, "")
     .toUpperCase();
-  const snapshots: ParcelSnapshot[] = [];
   const report = (wording: string): void => {
     context.reportUnknown("status_text", wording);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  // An async function, so a missing setting above rejects rather than throws.
+  return await trackEach(barcodes, BARCODE_PATTERN, async (barcode) => {
     const page = await lookUp(context.http, barcode, postcode);
-    if (page !== null) {
-      snapshots.push(tipsaSnapshot(page, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return page === null ? null : tipsaSnapshot(page, barcode, report);
+  });
 }
 
 export const tipsa = defineCarrier<Config, Secret>({

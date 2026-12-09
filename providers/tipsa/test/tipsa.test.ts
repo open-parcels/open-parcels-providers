@@ -109,7 +109,7 @@ describe("TIPSA tracking", () => {
     const { base } = fakeContext(tipsa, fetchImpl);
     expect(await plugin.track(base, config, null, [CODE])).toEqual({
       snapshots: [],
-      complete: true,
+      complete: false,
     });
     expect(calls).toHaveLength(1);
   });
@@ -159,5 +159,12 @@ describe("TIPSA tracking", () => {
       UnexpectedResponseError,
     );
     await expect(plugin.track(base, config, null, [CODE])).rejects.toBeInstanceOf(CaptchaError);
+  });
+});
+
+describe("TIPSA postcode setting", () => {
+  it("keeps the postcode as entered and refuses an empty one", () => {
+    expect(tipsa.configSchema.parse({ postalCode: " 99 999 " }).postalCode).toBe(" 99 999 ");
+    expect(tipsa.configSchema.safeParse({ postalCode: "" }).success).toBe(false);
   });
 });
