@@ -16,6 +16,7 @@ import {
   trackEach,
   UnexpectedResponseError,
   unknownReporter,
+  weightKg,
   type Json,
   type ParcelSnapshot,
   type ProviderContext,
@@ -101,7 +102,7 @@ function toSnapshot(raw: Json, code: string, report: (c: string) => void): Parce
     pickup: status === "at_pickup_point",
     pickupPoint: status === "at_pickup_point" ? text(raw["nom_codired"]) : null,
     url: rulesTrackingUrl(CARRIER_ID, barcode),
-    weightKg: grams === null || grams <= 0 ? null : grams / 1000,
+    weightKg: weightKg(grams, "g"),
     history: newestFirst(history),
     raw,
   });
