@@ -6,9 +6,9 @@ import {
   TransientError,
   UnexpectedResponseError,
   type Json,
-  type ParcelSnapshot,
   type ProviderContext,
   type ProviderHttp,
+  trackEach,
 } from "../../provider/api.js";
 import { CARRIER_ID, orderSnapshot } from "./parse.js";
 
@@ -51,22 +51,15 @@ async function lookUp(http: ProviderHttp, code: string): Promise<Json | null> {
   return parcel["has"] === true ? parcel : null;
 }
 
-async function track(context: ProviderContext<Config, null>, barcodes: readonly string[]) {
-  const snapshots: ParcelSnapshot[] = [];
+function track(context: ProviderContext<Config, null>, barcodes: readonly string[]) {
   const report = (code: string): void => {
     context.reportUnknown("status_code", code);
   };
   // No batching: a comma-separated list comes back as one unknown code.
-  for (const barcode of barcodes) {
-    if (!CODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, CODE_PATTERN, async (barcode) => {
     const raw = await lookUp(context.http, barcode);
-    if (raw !== null) {
-      snapshots.push(orderSnapshot(raw, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : orderSnapshot(raw, barcode, report);
+  });
 }
 
 export const sunyou = defineCarrier<Config, null>({
