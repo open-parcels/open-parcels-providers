@@ -407,7 +407,9 @@ input[type="checkbox"] {
 .segmented {
   flex: 3 1 420px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* One row of equal tiles, however many choices a page offers (phones wrap them). */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   background: none;
   border: 0;
   border-radius: 0;
@@ -778,6 +780,14 @@ tbody tr:hover {
   }
 }
 @media (width <= 720px) {
+  /* Phones: the tiles take the full width and wrap when the labels do not fit beside each other. */
+  .segmented {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    align-self: stretch;
+    box-sizing: border-box;
+    width: 100%;
+  }
   .content {
     padding: 16px 12px 50px;
   }
