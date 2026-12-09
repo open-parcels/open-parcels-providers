@@ -133,7 +133,13 @@ function openTable(scan, attrs) {
     throw new UnexpectedResponseError(`${scan.carrier} page has a nested table.`);
   }
   const classes = new Set((attrs.get("class") ?? "").split(/\s+/));
-  const table = { classes, id: attrs.get("id") ?? null, heading: scan.heading, rows: [], details: [] };
+  const table = {
+    classes,
+    id: attrs.get("id") ?? null,
+    heading: scan.heading,
+    rows: [],
+    details: []
+  };
   scan.tables.push(table);
   scan.open.push({ table, row: null, cell: null });
 }

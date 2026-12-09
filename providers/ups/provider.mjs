@@ -67,7 +67,9 @@ async function oauthToken(http, url, request) {
     body: request.json === true ? JSON.stringify(request.grant) : new URLSearchParams(request.grant)
   });
   if (request.refused?.includes(response.status) === true || isOAuthRefusal(response)) {
-    throw new SignInRejectedError(request.refusedMessage ?? `${request.carrier} refused the sign-in.`);
+    throw new SignInRejectedError(
+      request.refusedMessage ?? `${request.carrier} refused the sign-in.`
+    );
   }
   if (response.status !== 200) {
     throw new TransientError(`${request.carrier} answered HTTP ${response.status}.`);
