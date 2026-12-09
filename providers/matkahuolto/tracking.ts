@@ -3,6 +3,7 @@ import {
   carrierPattern,
   snapshot,
   UnexpectedResponseError,
+  localDateTime,
   type ParcelSnapshot,
   type SnapshotEvent,
   expectStatus,
@@ -10,7 +11,6 @@ import {
   objects,
   readObject,
   text,
-  zonedIso,
   type Json,
   type ParcelStatus,
   type ProviderHttp,
@@ -68,22 +68,7 @@ function match(description: string | null, report: Report): Matched {
 
 /** `date` is DD.MM.YYYY and `time` HH:MM, Finnish wall-clock time. */
 function eventTime(event: Json): string | null {
-  const date = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(text(event["date"]) ?? "");
-  const clock = /^(\d{2}):(\d{2})$/.exec(text(event["time"]) ?? "");
-  if (date === null || clock === null) {
-    return null;
-  }
-  return zonedIso(
-    {
-      year: Number(date[3]),
-      month: Number(date[2]),
-      day: Number(date[1]),
-      hour: Number(clock[1]),
-      minute: Number(clock[2]),
-      second: 0,
-    },
-    TIME_ZONE,
-  );
+  return localDateTime(text(event["date"]), text(event["time"]), TIME_ZONE, "DMY");
 }
 
 /** The shop name only; the street address after the first comma is more than the field needs. */
