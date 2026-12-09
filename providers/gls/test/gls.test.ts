@@ -109,7 +109,7 @@ describe("gls Netherlands", () => {
     const { fetchImpl } = fake({});
     const { base } = context(fetchImpl);
     const result = await plugin.track(base, nlConfig, null, [CODE]);
-    expect(result).toEqual({ snapshots: [], complete: true });
+    expect(result).toEqual({ snapshots: [], complete: false });
   });
 
   it("reports an unmapped state", async () => {

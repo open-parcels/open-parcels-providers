@@ -1,13 +1,14 @@
 import { z } from "zod";
 import {
-  asTracked,
   carrierPattern,
   defineCarrier,
   InvalidConfigError,
   recipientPostcode,
   unknownReporter,
+  postcodeSchema,
   type ParcelSnapshot,
   type ProviderContext,
+  trackEach,
 } from "../../provider/api.js";
 import { DE_IDENTITY_HOST, DE_PARCEL_HOST, deSnapshot, GlsGermany } from "./de.js";
 import { ES_HOST, esSnapshot, lookUpEs } from "./es.js";
@@ -20,18 +21,11 @@ import { CARRIER_ID, COUNTRIES, GROUP_COUNTRIES, NL_HOST, type NationalCountry }
 /** GLS parcel numbers: digits, or short letter-and-digit references. Anything else is never sent. */
 const BARCODE_PATTERN = carrierPattern("gls");
 
-function isPlausibleBarcode(barcode: string): boolean {
-  return BARCODE_PATTERN.test(barcode);
-}
-
 /**
  * Every GLS lookup is keyed on the delivery country and, for history, the delivery postcode, so
  * a tracking connection covers parcels delivered to one address. Poland and the US never send it.
  */
-const POSTCODE = z
-  .string()
-  .trim()
-  .regex(/^[A-Za-z0-9 -]{3,10}$/);
+const POSTCODE = postcodeSchema({ pattern: /^[A-Za-z0-9 -]{3,10}$/ });
 
 /** Both fall back to Home's (Settings) when not set, for parcels delivered home. */
 const configSchema = z.looseObject({
@@ -126,23 +120,14 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
           const raw = await lookUpGroup(context.http, millis, group, code, postalCode);
           return raw === null ? null : groupSnapshot(raw, code, group, report);
         };
-  const snapshots: ParcelSnapshot[] = [];
   try {
     // One at a time: the host limiter paces them, and an error stops the run before more go out.
-    for (const barcode of barcodes) {
-      if (!isPlausibleBarcode(barcode)) {
-        continue;
-      }
-      const found = await lookUp(barcode);
-      if (found !== null) {
-        // GLS answers with its own parcel number in some networks; the tracked code stays the key.
-        snapshots.push(asTracked(found, barcode));
-      }
-    }
+    // GLS answers with its own parcel number in some networks; trackEach keeps the tracked code as
+    // the key.
+    return await trackEach(barcodes, BARCODE_PATTERN, lookUp);
   } finally {
     await (germany as GlsGermany | null)?.save(context.session);
   }
-  return { snapshots, complete: true };
 }
 
 const paced = { intervalMs: 5_000, burst: 2 };
