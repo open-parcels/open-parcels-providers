@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import {
+  BoundSession,
   carrierKey,
   isOAuthRefusal,
   isObject,
@@ -25,16 +26,12 @@ const signInStateSchema = z.object({
   market: z.enum(["PL", "IT"]),
 });
 
+/** Bound to the refresh token signed in with: a new sign-in starts from that one. */
 const storedSchema = z.object({
-  base: z.string(),
   accessToken: z.string().nullable(),
   refreshToken: z.string(),
 });
 type Stored = z.infer<typeof storedSchema>;
-
-function fingerprint(value: string): string {
-  return createHash("sha256").update(value).digest("hex").slice(0, 16);
-}
 
 /** The sign-in page in the market's language when the user's language matches, else English. */
 function signInLanguage(market: Market, language: string | undefined): string {
@@ -171,6 +168,7 @@ type SessionDeps = Pick<ProviderContext<unknown, unknown>, "http" | "session">;
 
 /** The access token of one account connection; a rotated refresh token is saved before use. */
 export class InPostSession {
+  readonly #session: BoundSession<Stored>;
   #stored: Stored;
   #renewed = false;
 
@@ -178,12 +176,8 @@ export class InPostSession {
     private readonly deps: SessionDeps,
     signedInWith: string,
   ) {
-    const parsed = storedSchema.safeParse(deps.session.load());
-    const base = fingerprint(signedInWith);
-    this.#stored =
-      parsed.success && parsed.data.base === base
-        ? parsed.data
-        : { base, accessToken: null, refreshToken: signedInWith };
+    this.#session = new BoundSession(deps.session, storedSchema, signedInWith);
+    this.#stored = this.#session.load() ?? { accessToken: null, refreshToken: signedInWith };
   }
 
   async accessToken(): Promise<string> {
@@ -208,7 +202,7 @@ export class InPostSession {
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken ?? this.#stored.refreshToken,
     };
-    await this.deps.session.save(this.#stored);
+    await this.#session.save(this.#stored);
     return tokens.accessToken;
   }
 }
