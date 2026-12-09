@@ -19,6 +19,7 @@ import {
   type ProviderHttp,
   type SnapshotEvent,
   rulesTrackingUrl,
+  trackBatches,
 } from "../../provider/api.js";
 
 const CARRIER_ID = "cainiao";
@@ -109,13 +110,11 @@ type Config = z.infer<typeof configSchema>;
 const secretSchema = z.null();
 type Secret = z.infer<typeof secretSchema>;
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const report = unknownReporter(context, "status_code", { once: false });
-  const codes = barcodes.filter((code) => PLAUSIBLE.test(code));
-  const snapshots: ParcelSnapshot[] = [];
-  for (let start = 0; start < codes.length; start += BATCH_SIZE) {
-    const batch = codes.slice(start, start + BATCH_SIZE);
+  return trackBatches(barcodes, PLAUSIBLE, BATCH_SIZE, async (batch) => {
     const found = await readBatch(context.http, batch);
+    const snapshots = new Map<string, ParcelSnapshot>();
     for (const code of batch) {
       const raw = found.get(code);
       // An entry without any events is "not scanned yet"; left out like an unknown code.
@@ -123,11 +122,11 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
         raw !== undefined &&
         (asArray(raw["detailList"]).length > 0 || isObject(raw["latestTrace"]))
       ) {
-        snapshots.push(toSnapshot(raw, code, report));
+        snapshots.set(code, toSnapshot(raw, code, report));
       }
     }
-  }
-  return { snapshots, complete: true };
+    return snapshots;
+  });
 }
 
 export const cainiao = defineCarrier<Config, Secret>({
