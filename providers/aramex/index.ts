@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   carrierPattern,
+  readDate,
   type ProviderHttp,
   asArray,
   asObject,
@@ -73,11 +74,10 @@ function scans(result: Json, zone: string): Scan[] {
 
 /** `DeliveryETADate` is a booking-time estimate as DD/MM/YYYY: the whole local day. */
 function etaWindow(value: unknown, zone: string): { from: string | null; to: string | null } {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text(value) ?? "");
-  if (match === null) {
+  const day = readDate(text(value), "DMY");
+  if (day === null) {
     return { from: null, to: null };
   }
-  const day = { year: Number(match[3]), month: Number(match[2]), day: Number(match[1]) };
   return {
     from: zonedIso(day, zone),
     to: zonedIso({ ...day, hour: 23, minute: 59, second: 59 }, zone),
