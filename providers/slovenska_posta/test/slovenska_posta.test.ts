@@ -70,7 +70,7 @@ describe("Slovenská pošta tracking", () => {
     const { base } = fakeContext(slovenskaPosta, fetchImpl);
     expect(await plugin.track(base, {}, null, [CODE, "../x"])).toEqual({
       snapshots: [],
-      complete: true,
+      complete: false,
     });
   });
 

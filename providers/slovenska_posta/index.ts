@@ -11,6 +11,7 @@ import {
   type ParcelSnapshot,
   type ProviderContext,
   type ProviderHttp,
+  trackBatches,
 } from "../../provider/api.js";
 import { CARRIER_ID, resultSnapshot, STRINGS } from "./parse.js";
 
@@ -52,25 +53,23 @@ async function lookUpBatch(
   return byNumber;
 }
 
-async function track(context: ProviderContext<Config, null>, barcodes: readonly string[]) {
-  const codes = barcodes.filter((code) => CODE_PATTERN.test(code));
-  const snapshots: ParcelSnapshot[] = [];
+function track(context: ProviderContext<Config, null>, barcodes: readonly string[]) {
   const report = (code: string): void => {
     context.reportUnknown("status_code", code);
   };
-  for (let start = 0; start < codes.length; start += BATCH_SIZE) {
-    const chunk = codes.slice(start, start + BATCH_SIZE);
+  return trackBatches(barcodes, CODE_PATTERN, BATCH_SIZE, async (chunk) => {
     const results = await lookUpBatch(context.http, chunk);
+    const found = new Map<string, ParcelSnapshot>();
     for (const code of chunk) {
       const raw = results.get(code.toUpperCase());
       const events = raw?.["events"];
       // No result, or no events yet (or no longer kept): not found.
       if (raw !== undefined && Array.isArray(events) && events.length > 0) {
-        snapshots.push(resultSnapshot(raw, code, report));
+        found.set(code, resultSnapshot(raw, code, report));
       }
     }
-  }
-  return { snapshots, complete: true };
+    return found;
+  });
 }
 
 export const slovenskaPosta = defineCarrier<Config, null>({
