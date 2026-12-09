@@ -9,6 +9,7 @@ import {
   UnexpectedResponseError,
   type ParcelSnapshot,
   type ProviderContext,
+  trackEach,
   type SnapshotEvent,
   rulesTrackingUrl,
 } from "../../provider/api.js";
@@ -114,21 +115,14 @@ function vintedSnapshot(
   });
 }
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
-  const snapshots: ParcelSnapshot[] = [];
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const report = (group: string): void => {
     context.reportUnknown("group", group);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE_PATTERN.test(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, BARCODE_PATTERN, async (barcode) => {
     const events = await lookUp(context.http, barcode);
-    if (events !== null) {
-      snapshots.push(vintedSnapshot(events, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return events === null ? null : vintedSnapshot(events, barcode, report);
+  });
 }
 
 export const vintedGo = defineCarrier<Config, Secret>({

@@ -78,7 +78,7 @@ describe("Vinted Go tracking", () => {
       [EVENTS]: [json({ error_code: "not_found" }, 404)],
     });
     const { base } = fakeContext(vintedGo, fetchImpl);
-    expect(await plugin.track(base, {}, null, [CODE])).toEqual({ snapshots: [], complete: true });
+    expect(await plugin.track(base, {}, null, [CODE])).toEqual({ snapshots: [], complete: false });
   });
 
   it("reports an unknown group", async () => {
