@@ -2,6 +2,7 @@ import {
   asObject,
   carrierKey,
   mayHaveMorePages,
+  oauthToken,
   readObject,
   SignInRejectedError,
   text,
@@ -59,30 +60,18 @@ function backendFailed(body: Json): boolean {
 
 async function signIn(http: ProviderHttp, credentials: Credentials): Promise<Session> {
   const username = credentials.username.trim();
-  const form = new URLSearchParams({
-    grant_type: "password",
-    client_id: carrierKey("seur", "client_id"),
-    username,
-    password: credentials.password,
+  const { accessToken } = await oauthToken(http, new URL(TOKEN_URL), {
+    carrier: "SEUR sign-in",
+    grant: {
+      grant_type: "password",
+      client_id: carrierKey("seur", "client_id"),
+      username,
+      password: credentials.password,
+    },
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    refused: [401],
+    refusedMessage: "SEUR refused the email or password.",
   });
-  const tokenResponse = await http.request(new URL(TOKEN_URL), {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
-    body: form,
-  });
-  if (
-    tokenResponse.status === 401 ||
-    (tokenResponse.status === 400 && tokenResponse.body.includes("invalid_grant"))
-  ) {
-    throw new SignInRejectedError("SEUR refused the email or password.");
-  }
-  if (tokenResponse.status !== 200) {
-    throw new TransientError(`SEUR sign-in answered HTTP ${tokenResponse.status}.`);
-  }
-  const accessToken = text(json(tokenResponse, "sign-in")["access_token"], STRINGS);
-  if (accessToken === null) {
-    throw new UnexpectedResponseError("SEUR sign-in returned no access token.");
-  }
   const profileResponse = await http.request(new URL(`${BACKEND}/consultarDatosUsuario`), {
     method: "POST",
     headers: { ...WEB_HEADERS, authorization: `Bearer ${accessToken}` },
