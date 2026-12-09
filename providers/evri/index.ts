@@ -13,6 +13,7 @@ import {
   text,
   trackEach,
   unknownReporter,
+  postcodeSchema,
   type Json,
   type ParcelSnapshot,
   type ParcelStatus,
@@ -25,10 +26,10 @@ import { EVRI_EMAIL_RULES } from "./email-rules.js";
 const CARRIER_ID = "evri";
 
 /** A UK postcode, cleaned: `SW1A 1AA`. */
-const POSTCODE = z
-  .string()
-  .transform((value) => value.trim().toUpperCase().replace(/\s+/g, " "))
-  .pipe(z.string().regex(/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/));
+const POSTCODE = postcodeSchema({
+  clean: "spaced",
+  pattern: /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/,
+});
 
 const configSchema = z.object({
   /** Evri shows a parcel only together with the recipient's postcode. */

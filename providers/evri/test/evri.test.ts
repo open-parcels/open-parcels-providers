@@ -132,3 +132,11 @@ describe("Evri tracking", () => {
     await expect(plugin.track(base, CONFIG, null, [CODE])).rejects.toBeInstanceOf(TransientError);
   });
 });
+
+describe("Evri postcode setting", () => {
+  it("cleans the postcode to upper case with single spaces and checks it", () => {
+    expect(evri.configSchema.parse({ postalCode: " zz9   9zz " }).postalCode).toBe("ZZ9 9ZZ");
+    expect(evri.configSchema.parse({ postalCode: "zz99zz" }).postalCode).toBe("ZZ99ZZ");
+    expect(evri.configSchema.safeParse({ postalCode: "99999" }).success).toBe(false);
+  });
+});
