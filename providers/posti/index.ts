@@ -3,8 +3,8 @@ import {
   carrierPattern,
   defineCarrier,
   SignInRejectedError,
-  type ParcelSnapshot,
   type ProviderContext,
+  trackEach,
 } from "../../provider/api.js";
 import { fetchPostiAccount } from "./account.js";
 import { deviceSchema } from "./device.js";
@@ -32,22 +32,15 @@ const secretSchema = z
 type Config = z.infer<typeof configSchema>;
 type Secret = z.infer<typeof secretSchema>;
 
-async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
+function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const client = new PostiTracking(context.http);
-  const snapshots: ParcelSnapshot[] = [];
   const report = (kind: string, key: string): void => {
     context.reportUnknown(kind, key);
   };
-  for (const barcode of barcodes) {
-    if (!BARCODE.test(barcode)) {
-      continue;
-    }
+  return trackEach(barcodes, BARCODE, async (barcode) => {
     const raw = await client.lookUp(barcode);
-    if (raw !== null) {
-      snapshots.push(trackingSnapshot(raw, barcode, report));
-    }
-  }
-  return { snapshots, complete: true };
+    return raw === null ? null : trackingSnapshot(raw, barcode, report);
+  });
 }
 
 /** Posti (Finland): public tracking on a throwaway anonymous token, and the OmaPosti account. */
