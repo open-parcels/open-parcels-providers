@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   asObject,
+  BoundSession,
   carrierKey,
   isOAuthRefusal,
   isObject,
@@ -128,14 +129,12 @@ export function accountSignIn<Config>(): InteractiveSignIn<Config, AccountSecret
   });
 }
 
+/** Bound to the refresh token signed in with: a new sign-in starts from that one. */
 const storedSchema = z.object({
-  base: z.string(),
   refreshToken: z.string().min(1),
   idToken: z.string().nullable(),
 });
 type Stored = z.infer<typeof storedSchema>;
-const fingerprint = (value: string): string =>
-  createHash("sha256").update(value).digest("hex").slice(0, 16);
 
 /**
  * The inbox accepts the JWT id token (one hour), not the access token. Refresh tokens rotate and
@@ -145,20 +144,16 @@ async function overview(
   context: ProviderContext<unknown, unknown>,
   secret: AccountSecret,
 ): Promise<Json> {
-  const parsed = storedSchema.safeParse(context.session.load());
-  const base = fingerprint(secret.refreshToken);
-  let stored: Stored =
-    parsed.success && parsed.data.base === base
-      ? parsed.data
-      : { base, refreshToken: secret.refreshToken, idToken: null };
+  const session = new BoundSession(context.session, storedSchema, secret.refreshToken);
+  let stored: Stored = session.load() ?? { refreshToken: secret.refreshToken, idToken: null };
   const renew = async (): Promise<string> => {
     const tokens = await postToken(context.http, {
       grant_type: "refresh_token",
       refresh_token: stored.refreshToken,
       scope: SCOPE,
     });
-    stored = { base, refreshToken: tokens.refresh, idToken: tokens.idToken };
-    await context.session.save(stored);
+    stored = { refreshToken: tokens.refresh, idToken: tokens.idToken };
+    await session.save(stored);
     return tokens.idToken;
   };
   const send = async (token: string): Promise<HttpResponse> =>

@@ -2,15 +2,14 @@ import { z } from "zod";
 import {
   carrierPattern,
   asObject,
-  asTracked,
   defineCarrier,
   RateLimitedError,
   SignInRejectedError,
   readJson,
   type Json,
-  type ParcelSnapshot,
   type ProviderContext,
   type ProviderLogger,
+  trackEach,
 } from "../../provider/api.js";
 import { accountSignIn, APP_HOST, fetchSwissPostAccount, LOGIN_HOST } from "./account.js";
 import { CARRIER_ID, shipmentSnapshot } from "./parse.js";
@@ -94,18 +93,14 @@ async function events(
 async function track(context: ProviderContext<Config, Secret>, barcodes: readonly string[]) {
   const session = TrackerSession.restore(context.http, context.session);
   const withHistory = context.config.eventHistory !== false;
-  const snapshots: ParcelSnapshot[] = [];
   const report = (code: string): void => {
     context.reportUnknown("status_code", code);
   };
   try {
-    for (const barcode of barcodes) {
-      if (!CODE_PATTERN.test(barcode)) {
-        continue;
-      }
+    return await trackEach(barcodes, CODE_PATTERN, async (barcode) => {
       const first: unknown = (await session.lookUp(barcode))[0];
       if (typeof first !== "object" || first === null) {
-        continue;
+        return null;
       }
       const raw = first as Json;
       const identity = raw["identity"];
@@ -117,14 +112,13 @@ async function track(context: ProviderContext<Config, Secret>, barcodes: readonl
         timeline.length > 0
           ? await wordingTable(session, context.clock.now().getTime(), context.logger)
           : new Map<string, string>();
-      // Filed under the code tracked; Swiss Post's shipment number may be missing or spelled
-      // differently, and is kept as the reference.
-      snapshots.push(asTracked(shipmentSnapshot(raw, timeline, texts, report), barcode));
-    }
+      // Filed under the code tracked (trackEach); Swiss Post's shipment number may be missing or
+      // spelled differently, and is kept as the reference.
+      return shipmentSnapshot(raw, timeline, texts, report);
+    });
   } finally {
     await session.save(context.session);
   }
-  return { snapshots, complete: false };
 }
 
 /** Test hook: forget the cached wording table. */

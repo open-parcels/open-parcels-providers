@@ -4,6 +4,7 @@ import {
   isoTime,
   snapshot,
   text,
+  weightKg,
   type Json,
   type ParcelSnapshot,
   type SnapshotEvent,
@@ -74,9 +75,9 @@ function receiver(raw: Json): string | null {
   return place.length === 0 ? null : place.join(" ");
 }
 
-function weightKg(raw: Json): number | null {
+function readWeight(raw: Json): number | null {
   const grams = asObject(raw["physicalProperties"])["weight"];
-  return typeof grams === "number" && Number.isFinite(grams) ? Math.round(grams) / 1000 : null;
+  return typeof grams === "number" ? weightKg(Math.round(grams), "g", { positive: false }) : null;
 }
 
 /** Turns one shipment (plus its events) into a snapshot; `report` receives unmapped statuses. */
@@ -111,7 +112,7 @@ export function shipmentSnapshot(
     url: rulesTrackingUrl(CARRIER_ID, barcode),
     sender: text(raw["sender"]),
     receiver: receiver(raw),
-    weightKg: weightKg(raw),
+    weightKg: readWeight(raw),
     history: history(events, texts),
     raw,
   });
