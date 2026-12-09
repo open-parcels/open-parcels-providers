@@ -14,6 +14,7 @@ import {
   UnexpectedResponseError,
   unknownReporter,
   text,
+  weightKg,
   type Json,
   type ParcelSnapshot,
   type ProviderContext,
@@ -199,7 +200,7 @@ function toSnapshot(
           .find((at) => at !== null) ?? null)
       : null,
     pickup: status === "at_pickup_point",
-    weightKg: grams !== null && grams > 0 ? grams / 1000 : null,
+    weightKg: weightKg(grams, "g"),
     history: history.slice(0, HISTORY_LIMIT),
     // The signer's name stays out of what is stored.
     raw: {
