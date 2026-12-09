@@ -13,7 +13,13 @@ import { accountSnapshot } from "./account-parcels.js";
 import { HermesAccount, readInbox } from "./account.js";
 import { HERMES_EMAIL_RULES } from "./email-rules.js";
 import { ACCOUNT_HOST, CARRIER_ID, TRACKING_HOST } from "./shared.js";
-import { BARCODE_PATTERN, isPlausibleBarcode, lookUp, readForecast, trackingSnapshot } from "./tracking.js";
+import {
+  BARCODE_PATTERN,
+  isPlausibleBarcode,
+  lookUp,
+  readForecast,
+  trackingSnapshot,
+} from "./tracking.js";
 
 /** Public lookups run at most this many at a time while an account run adds forecasts. */
 const FORECAST_CONCURRENCY = 2;
