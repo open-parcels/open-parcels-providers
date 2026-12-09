@@ -5,11 +5,15 @@ import {
   cleanText,
   snapshot,
   UnexpectedResponseError,
+  readTables,
+  type HtmlCell,
   type ParcelSnapshot,
   type SnapshotEvent,
   rulesTrackingUrl,
 } from "../../provider/api.js";
-import { readPage, type Cell } from "./html.js";
+
+/** One table's rows of cells, header cells marked. */
+type Grid = readonly (readonly HtmlCell[])[];
 
 export const CARRIER_ID = "straightship";
 
@@ -38,7 +42,7 @@ const LABELS: Readonly<Record<string, string>> = {
 };
 
 /** The summary is laid out either label-then-value per row, or labels over values. */
-function summary(tables: readonly Cell[][][]): Map<string, string> {
+function summary(tables: readonly Grid[]): Map<string, string> {
   const found = new Map<string, string>();
   for (const rows of tables) {
     rows.forEach((row, index) => {
@@ -64,7 +68,7 @@ interface Row {
   readonly sentence: string;
 }
 
-function history(tables: readonly Cell[][][]): Row[] | null {
+function history(tables: readonly Grid[]): Row[] | null {
   for (const rows of tables) {
     const header = (rows[0] ?? [])
       .filter((cell) => cell.header)
@@ -89,9 +93,12 @@ export function pageSnapshot(
   barcode: string,
   report: (text: string) => void,
 ): ParcelSnapshot | null {
-  const page = readPage(html);
-  const facts = summary(page.tables);
-  const rows = history(page.tables);
+  // Nested tables are read as tables of their own.
+  const tables = readTables(html, "Straightship", { nested: "allow" }).tables.map((table) =>
+    table.details.map((row) => row.cells),
+  );
+  const facts = summary(tables);
+  const rows = history(tables);
   const trackingId = facts.get("trackingId");
   const packageStatus = facts.get("packageStatus");
   if (trackingId === undefined || packageStatus === undefined) {
