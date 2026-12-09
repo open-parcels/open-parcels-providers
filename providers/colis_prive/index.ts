@@ -11,6 +11,7 @@ import {
   TransientError,
   unknownReporter,
   zonedIso,
+  postcodeSchema,
   type ParcelSnapshot,
   type ParcelStatus,
   type ProviderContext,
@@ -129,15 +130,11 @@ async function lookUp(
   return parseResultPage(response.body);
 }
 
-const POSTCODE = z.string().regex(/^[A-Z0-9 -]{3,10}$/i);
+const POSTCODE = postcodeSchema({ clean: "none" });
 
 const configSchema = z.looseObject({
   /** The recipient's postal code; the page only answers for code plus postal code. */
-  postalCode: z
-    .string()
-    .regex(/^[A-Z0-9 -]{3,10}$/i)
-    .optional()
-    .meta({ title: "Postcode" }),
+  postalCode: POSTCODE.optional().meta({ title: "Postcode" }),
   language: z.enum(["fr", "nl", "en"]).optional().meta({ title: "Language" }),
 });
 type Config = z.infer<typeof configSchema>;

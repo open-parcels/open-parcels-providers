@@ -1,4 +1,10 @@
-import { cleanText, unescapeHtml, UnexpectedResponseError } from "../../provider/api.js";
+import {
+  cleanText,
+  readTables,
+  unescapeHtml,
+  UnexpectedResponseError,
+  type HtmlRow,
+} from "../../provider/api.js";
 
 /**
  * A strict reader for the Colis Privé result page. It fails closed: anything it cannot
@@ -65,6 +71,30 @@ function firstElementText(html: string, opening: RegExp): string | null {
   return text === "" ? null : text;
 }
 
+/** The text of a history row's data cell for the column `header` names; empty when it has none. */
+function columnText(row: HtmlRow, header: string): string {
+  return row.cells.find((cell) => !cell.header && cell.attrs.get("headers") === header)?.text ?? "";
+}
+
+/** The history rows (`tr.bandeauText`), in page order. */
+function historyRows(panel: string): Row[] {
+  const rows: Row[] = [];
+  for (const table of readTables(panel, "Colis Privé", { nested: "allow" }).tables) {
+    for (const row of table.details) {
+      if (!(row.attrs.get("class") ?? "").split(/\s+/).includes("bandeauText")) {
+        continue;
+      }
+      const date = columnText(row, "th-date");
+      const text = columnText(row, "th-statut");
+      if (!DATE.test(date) || text === "") {
+        throw new UnexpectedResponseError("Colis Privé page has a malformed history row.");
+      }
+      rows.push({ date, text });
+    }
+  }
+  return rows;
+}
+
 export function parseResultPage(page: string): ResultPage {
   const panelStart = page.search(new RegExp(`id="${PANEL_ID}"`));
   if (panelStart < 0) {
@@ -86,21 +116,5 @@ export function parseResultPage(page: string): ResultPage {
   if (!panel.includes('id="th-date"') || !panel.includes('id="th-statut"')) {
     throw new UnexpectedResponseError("Colis Privé page has no history header.");
   }
-  const rows: Row[] = [];
-  for (const match of panel.matchAll(
-    /<tr\b[^>]*class="[^"]*\bbandeauText\b[^"]*"[^>]*>([\s\S]*?)<\/tr>/gi,
-  )) {
-    const cells = match[1] ?? "";
-    const date = textOf(
-      /<td\b[^>]*headers="th-date"[^>]*>([\s\S]*?)<\/td>/i.exec(cells)?.[1] ?? "",
-    );
-    const text = textOf(
-      /<td\b[^>]*headers="th-statut"[^>]*>([\s\S]*?)<\/td>/i.exec(cells)?.[1] ?? "",
-    );
-    if (!DATE.test(date) || text === "") {
-      throw new UnexpectedResponseError("Colis Privé page has a malformed history row.");
-    }
-    rows.push({ date, text });
-  }
-  return { sender, statusText, rows };
+  return { sender, statusText, rows: historyRows(panel) };
 }
