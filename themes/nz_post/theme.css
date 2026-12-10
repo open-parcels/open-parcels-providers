@@ -749,3 +749,24 @@ tbody tr:hover {
 .topbar .theme-picker select {
   max-width: 12rem;
 }
+
+/* The page header is navy in both modes: its filters and their pictograms are white, the chosen one underlined. */
+.page-header .segmented label,
+.page-header .segmented label.selected {
+  color: #ffffff;
+}
+.page-header .segmented label.selected {
+  box-shadow: inset 0 -3px 0 #ffffff;
+}
+.page-header .segmented label::before {
+  border-color: #ffffff;
+  background:
+    linear-gradient(#ffffff, #ffffff) center / 2.5px 100% no-repeat,
+    linear-gradient(#ffffff, #ffffff) center 12px / 100% 2.5px no-repeat;
+}
+.page-header .segmented label:nth-of-type(2)::before {
+  background: radial-gradient(circle, #ffffff 0 6px, transparent 7px);
+}
+.page-header .segmented label:nth-of-type(3)::before {
+  background: radial-gradient(circle, transparent 0 7px, #ffffff 7.5px 10px, transparent 10.5px);
+}

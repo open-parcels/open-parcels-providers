@@ -747,3 +747,14 @@ tbody tr:hover {
 .topbar .theme-picker select {
   max-width: 12rem;
 }
+
+/* The page header is navy in both modes: its filters are white outlines, the chosen one white with navy text. */
+.page-header .segmented label {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.page-header .segmented label.selected {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--mh-navy);
+}
