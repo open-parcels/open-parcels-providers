@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "official",
   "name": "Open Parcels official",
-  "version": "1.0.31",
+  "version": "1.0.32",
   "items": [
     {
       "kind": "provider",
@@ -47,6 +47,15 @@
         "i18n/pl.json": "391b6838bb83fd190457cfcdc96d890dd3d3d8a62bf1e54ae9c50014befd0c1a",
         "open-parcels-provider.json": "dc93a6853cf89741624c7958768b6f5aa1daa3c85f5dda2542a641f465ffa62a",
         "provider.mjs": "969bf1211a305d26872b8da2eee59b72d57e954a36bcf20555b32a2d1916320f"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "aliexpress",
+      "folder": "providers/aliexpress",
+      "files": {
+        "email-rules.json": "ecdbde486207a15ee9e8bf577a7bb906cd9be5e5357adbf9cf82a67d39afdd8e",
+        "open-parcels-provider.json": "b02767b0537e6b0d4d05c3e5f0438db183bf68b4a70f099723dd8774164b7909"
       }
     },
     {
@@ -141,6 +150,15 @@
     },
     {
       "kind": "provider",
+      "id": "berrybase",
+      "folder": "providers/berrybase",
+      "files": {
+        "email-rules.json": "4ab95986e2816581545bb68bfb530ae581533489f6a479e8340e0ed8c709476f",
+        "open-parcels-provider.json": "0a97cc67ba2c480ed2783034c903688d65cbadc3d5d4fdb110ab9e01b067cf7a"
+      }
+    },
+    {
+      "kind": "provider",
       "id": "better_trucks",
       "folder": "providers/better_trucks",
       "files": {
@@ -167,6 +185,15 @@
         "i18n/pl.json": "eaacfea0e2f8b03ea4be70946170ec0f782e6c7311b1092e051beb065e4d4248",
         "open-parcels-provider.json": "be6a4cb3af41b9e75644c2f1f87eddc7255cdc99814a2016eb370de2822be2de",
         "provider.mjs": "a18a62c5666a50771ec9f112d48368bb250f8c8c0d6420ce5591ec9467135bbf"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "boykisser",
+      "folder": "providers/boykisser",
+      "files": {
+        "email-rules.json": "d438058c240fb00e69bf8488c9a6fc09e96cd9a50f55c445f28208ad16dca580",
+        "open-parcels-provider.json": "0aa09b2fff08b0b938189167a1b655bbf578266771bcec5efa98be7ee721f917"
       }
     },
     {
@@ -516,6 +543,15 @@
     },
     {
       "kind": "provider",
+      "id": "eneba",
+      "folder": "providers/eneba",
+      "files": {
+        "email-rules.json": "42bbebef92177be8355a702166d327e07eb2b3f8b4d39ccacd0769d305a21308",
+        "open-parcels-provider.json": "ecba66482a86beb5572a5f349fb07e772935b483fa5ceaf0c2580c1e4678a401"
+      }
+    },
+    {
+      "kind": "provider",
       "id": "evri",
       "folder": "providers/evri",
       "files": {
@@ -546,6 +582,15 @@
     },
     {
       "kind": "provider",
+      "id": "fanatical",
+      "folder": "providers/fanatical",
+      "files": {
+        "email-rules.json": "d6c4cd3a07c5386c7c5ec5b494b6b26ff0509a7b7f21e1bbcd805a4f68802ef1",
+        "open-parcels-provider.json": "43ab98b40d583dd5765c74f1a16614ece5c8465a25a2df4e2c114eb095d0d68b"
+      }
+    },
+    {
+      "kind": "provider",
       "id": "fedex",
       "folder": "providers/fedex",
       "files": {
@@ -557,6 +602,15 @@
         "i18n/pl.json": "0dbf8550787cdfa4ea09cdf375301942c67d833ad8c337dfb0e85b38e4973996",
         "open-parcels-provider.json": "343ab92dd3aea08d49701540b8cd5bc57268d2a664d85ca0519a7462bdf61cba",
         "provider.mjs": "66039de1849e6fd1445212734f467c564aea10f1a5f1efa26c93412076d81e95"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "gamivo",
+      "folder": "providers/gamivo",
+      "files": {
+        "email-rules.json": "d1c3c19deb4b786bb42697e88e6d28bc49ea915f903379d0c2b2afce42d338d5",
+        "open-parcels-provider.json": "bde60bfb354ff86d4a1e2066294dcced6cb63c02a2994452df7a48ab3e32a9df"
       }
     },
     {
@@ -621,6 +675,15 @@
     },
     {
       "kind": "provider",
+      "id": "gog",
+      "folder": "providers/gog",
+      "files": {
+        "email-rules.json": "f8b7655a3deb580a6a3c88233a8a9072a8f6947b3ef69525d7dddfbeb5e7da0b",
+        "open-parcels-provider.json": "734ac8dcf952cac23effbc7b785a1b771b7addbd5ad16e8fe3bd0199123606c1"
+      }
+    },
+    {
+      "kind": "provider",
       "id": "helthjem",
       "folder": "providers/helthjem",
       "files": {
@@ -666,6 +729,15 @@
     },
     {
       "kind": "provider",
+      "id": "humble_bundle",
+      "folder": "providers/humble_bundle",
+      "files": {
+        "email-rules.json": "c6017a4ad667d1b99866b3b140c353f89ed780b3380cb095d2b756080bd8898a",
+        "open-parcels-provider.json": "391021dfb73ce73e2f422658efca93bcd879b8761b95d464857e042389223e40"
+      }
+    },
+    {
+      "kind": "provider",
       "id": "ics_courier",
       "folder": "providers/ics_courier",
       "files": {
@@ -692,6 +764,24 @@
         "i18n/pl.json": "b85fc2f1aedc1107ea6d20aa5e077dc96b8cd5b221a1001cbc888d2d180b2706",
         "open-parcels-provider.json": "d7e5767d8a6d8a4f61a58d1b8441de1cc9b19ccb7264c44b4dfdc9669cb514f3",
         "provider.mjs": "19736306c329123021d93481f8b5aea43c50a6fc6d964c4f404e11fa89bd8af8"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "instant_gaming",
+      "folder": "providers/instant_gaming",
+      "files": {
+        "email-rules.json": "a5bb763ce41916817e2e4e2a7bf55c71116e7df8270c79683ee62f019c76de86",
+        "open-parcels-provider.json": "65ef4af51e6757da5a9da9b8f8de126d531a957a378526a2e124b34a56275cd4"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "jlcpcb",
+      "folder": "providers/jlcpcb",
+      "files": {
+        "email-rules.json": "8d565ab4568e8819e5d1ac0a57b1c3a58258f4d470e5fc54f2f89b0a0cdbdd59",
+        "open-parcels-provider.json": "e0e431515d4a863ebf9d9550f2529ce35195edb1f82e887c6e8b92390092b167"
       }
     },
     {
@@ -741,6 +831,24 @@
     },
     {
       "kind": "provider",
+      "id": "mediamarkt",
+      "folder": "providers/mediamarkt",
+      "files": {
+        "email-rules.json": "a25791af1b204520dd20e6edfd5a47539f301192da97fede27f8165c5ad727df",
+        "open-parcels-provider.json": "6dc88100c3e0ca8ea145a833ae0960b74b2465abf374e61ac2336f48fa8704e6"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "mindfactory",
+      "folder": "providers/mindfactory",
+      "files": {
+        "email-rules.json": "04062aadc65006101df60ceb259384a632a28d71ec6efea2161d5eb2061e9d82",
+        "open-parcels-provider.json": "bf665d7e46fa532e656260820ddc0b796c5519c81c9c044c2d4b9a3482362c0d"
+      }
+    },
+    {
+      "kind": "provider",
       "id": "mondial_relay",
       "folder": "providers/mondial_relay",
       "files": {
@@ -752,6 +860,15 @@
         "i18n/pl.json": "600d3fa632d12de1680fdd4ebabc2ca86f6dcf4812823e519aee59db42a0ef83",
         "open-parcels-provider.json": "221247679fd9a62f570fc5b5b68d626d89613aed31443bff560eb06e4072f044",
         "provider.mjs": "4f5915072117a09f66c7852a56bebe01232077504127170170a3c3733c036667"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "netto_online",
+      "folder": "providers/netto_online",
+      "files": {
+        "email-rules.json": "59b78733ba8aacdba9eac8cc0115ceeb524398a6a3d8c8cb811cfe2a9132fbfd",
+        "open-parcels-provider.json": "303bca3963251d1fd6f9d6a07aa8970aecf37c065c37035c7eae851e9b7926de"
       }
     },
     {
@@ -831,6 +948,15 @@
     },
     {
       "kind": "provider",
+      "id": "otto",
+      "folder": "providers/otto",
+      "files": {
+        "email-rules.json": "4038835d08907a0fe8af76ef9ef5574f939eb58844f35d2d225fbc5de4e9a2e5",
+        "open-parcels-provider.json": "ab6200e62cd55d11bb8b3f7987e50be8579398ae6fd2e6f03e0d702729fbbb5e"
+      }
+    },
+    {
+      "kind": "provider",
       "id": "paack",
       "folder": "providers/paack",
       "files": {
@@ -857,6 +983,15 @@
         "i18n/pl.json": "f9b35334815dc14206feb88b9ff13d790c98aadbf093b546a521e372596660d0",
         "open-parcels-provider.json": "84371692f3b4a4d71a72c33e49eedca0a2d7926a7c340e1c228b2d80ccbfa353",
         "provider.mjs": "8cce4b7f1dfb78dac03e27cb2145e27a3a2af5446f125572bbb8c73592e547d7"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "paypal",
+      "folder": "providers/paypal",
+      "files": {
+        "email-rules.json": "8cf116d6ea629367c74d6d0069fadd7d7ec83664a10d40cce0d61204eeb3aebc",
+        "open-parcels-provider.json": "2aecc82c61aece65dfc6913e12503a7edb2661ea4d9e6773621bc020d652b91d"
       }
     },
     {
@@ -1056,6 +1191,15 @@
     },
     {
       "kind": "provider",
+      "id": "reichelt",
+      "folder": "providers/reichelt",
+      "files": {
+        "email-rules.json": "8d5755953cdafed488d8e99182eb583449e7cfe282d9f4e4c6f0d2f1642d30e3",
+        "open-parcels-provider.json": "a13773f178488d4d46646438a3fa7fff46a2c1ea8d459cf4a8901b9fb5b184e1"
+      }
+    },
+    {
+      "kind": "provider",
       "id": "sameday",
       "folder": "providers/sameday",
       "files": {
@@ -1176,6 +1320,15 @@
     },
     {
       "kind": "provider",
+      "id": "steam",
+      "folder": "providers/steam",
+      "files": {
+        "email-rules.json": "7e7de2cefc2173bfe460afa890fac250a793a7b1b5a41b85cc76c80e28a0a08a",
+        "open-parcels-provider.json": "9ca737b67bfc93483538fa997dcea74acb5eaaed9c74e860b08f569833f828c8"
+      }
+    },
+    {
+      "kind": "provider",
       "id": "straightship",
       "folder": "providers/straightship",
       "files": {
@@ -1217,6 +1370,15 @@
         "i18n/pl.json": "b91dd8b6034e4ad96715ee0ab47b902f65ff5acd83ca0934d00073288135051a",
         "open-parcels-provider.json": "cbe6fc401a2f4cb385eb8b10651943514ca648175e6f600c4d708632f0f19a6e",
         "provider.mjs": "45f4d407559f1fbfb7243e9ee64a1b399c412d8cc43ad75436032d65ec55c62b"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "temu",
+      "folder": "providers/temu",
+      "files": {
+        "email-rules.json": "7646af1c8ce14568a01cacfed246629f69df99aafeddd597915f5a86357fd6ba",
+        "open-parcels-provider.json": "ac047000bbdc73638357e844964b1ccefe99704c6e95d0d2243eb5246e182746"
       }
     },
     {
@@ -1337,6 +1499,15 @@
         "i18n/pl.json": "04e0088f25697593d2510854acd7f458ad7baca8f3cdd7ad35308ef124ba30ef",
         "open-parcels-provider.json": "5233d67cd038d03691b80a8429a0461628d403847a52dec2e3f8222a28fe5e68",
         "provider.mjs": "5a94f0a9accd521ae2e76eaa97f369b8ce28d109029e2aca63158fde028898b9"
+      }
+    },
+    {
+      "kind": "provider",
+      "id": "zalando",
+      "folder": "providers/zalando",
+      "files": {
+        "email-rules.json": "2690111c1ca4465880d305f81fbc15cf31a8c706f71abf0802800fcc684dbb4a",
+        "open-parcels-provider.json": "ce7fa01f5293d9689de70a878019d099354803a8d435976b600a4dcafe4c5a6d"
       }
     },
     {
