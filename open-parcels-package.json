@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "official",
   "name": "Open Parcels official",
-  "version": "1.0.30",
+  "version": "1.0.31",
   "items": [
     {
       "kind": "provider",
@@ -1748,7 +1748,7 @@
         "open-parcels-theme.json": "26ce83a0c6123dfcb927e6c20cf7e079cc93ad0261b11b1a0ad0f572df968171",
         "preview.webp": "1d045bec6d9ad40e0f8aad614dc6dfe51c3b698f4b9d1aac124c85f1d80f8a49",
         "stripes.svg": "f4ccde4b5d7345f941073d18cad1fe1eef99fcb175b4efae05020bbd55bd1476",
-        "theme.css": "e3ace8b72742e10695e898aa9481255dc371efad127b015f225eb2d88fdf6a24"
+        "theme.css": "08945768fe3627d62eedbfa5eb04e50f81e4f7ae31dbeedb2cfd66b222c85b8c"
       }
     },
     {
@@ -2163,7 +2163,7 @@
         "bridge.svg": "2d01a4c0384aee56f38fbb9899cc978afc2c44351ccaa60be3a0cdcce46d257d",
         "open-parcels-theme.json": "d52cc7aa1d5282bc1b0cb3a200ebf882f487d3afd73eb609df54786fb7b036c2",
         "preview.webp": "b0b774892d486b16984370a5978306bb5a2098a01b13d31aaf43a2832c1775cc",
-        "theme.css": "f143f2a649dc373fcbb9648de8e57e19f55df4bf4cbf2ffd0221494c3c9564ed"
+        "theme.css": "919c523a6679331194a2b3e1c283dbd93e13da69bbe7df9462b24acf90a71f07"
       }
     },
     {
@@ -2275,8 +2275,8 @@
       "files": {
         "mailbox.svg": "9610a35e2c4fe248e1f870325fabc0e9f01710ba826ded935749b45e2c4b43ae",
         "open-parcels-theme.json": "8ae003343b11158e44efd284e7a19063585e0cee90f746f228603f43b200440f",
-        "preview.webp": "58fd25d010aa7264b8c8777808d2b9d1933e4ecf155fa817b662176309fc9722",
-        "theme.css": "f28689d19fa13321b427bf88dac54093d5525999382a3ce0a06844f03954b3a6"
+        "preview.webp": "e03ae1663266d5839fdaf1f6f8f02179d865b7c50f31d2f34de7d3831964d7f5",
+        "theme.css": "ed051410f21495c126d6fad21884c8ec6728ac0a1793b7fa31eb7bf2e648ba13"
       }
     },
     {
