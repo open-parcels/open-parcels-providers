@@ -1557,10 +1557,10 @@ var DEUTSCHE_POST_EMAIL_RULES = [
             ruleId: "parcel-deutsche-post",
             kind: "parcel",
             carrier: "dhl_deutsche_post",
-            trackingNumbers: ["RR123456785DE"],
+            trackingNumbers: ["RR473124829DE"],
             orderNumbers: [],
             status: "registered",
-            trackingUrl: "https://www.deutschepost.de/de/s/sendungsverfolgung/verfolgen.html?piececode=RR123456785DE"
+            trackingUrl: "https://www.deutschepost.de/de/s/sendungsverfolgung/verfolgen.html?piececode=RR473124829DE"
           }
         ]
       }
