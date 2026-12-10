@@ -885,3 +885,15 @@ tbody tr:hover {
     order: 10;
   }
 }
+
+/* The filters in the page header sit on a solid plate: coral on the green drawing was unreadable. */
+.page-header > .segmented {
+  justify-self: start;
+  align-self: start;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  background: var(--panel-solid);
+  padding: 8px 18px;
+  border-radius: 2px;
+}

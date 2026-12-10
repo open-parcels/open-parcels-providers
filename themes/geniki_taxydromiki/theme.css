@@ -762,3 +762,14 @@ tbody tr:hover {
 .topbar .theme-picker select {
   max-width: 12rem;
 }
+
+/* The filters in the page header sit on a solid plate: over the hatched drawing the links were unreadable. */
+.page-header > .segmented {
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  background: var(--panel-solid);
+  padding: 6px 16px;
+  border-radius: 3px;
+}
