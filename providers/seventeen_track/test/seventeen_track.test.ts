@@ -135,6 +135,22 @@ describe("17TRACK", () => {
     expect(w.requests()).toEqual([QUOTA]);
   });
 
+  it("uses the remaining total when the daily cap is unlimited", async () => {
+    const w = world({
+      [QUOTA]: [quota(1, 0, 5)],
+      [REGISTER]: [ok({ accepted: [{ number: CODE }], rejected: [] })],
+    });
+    await w.track([CODE, OTHER], {}, SECRET);
+    expect(w.requests()).toEqual([QUOTA, REGISTER]);
+    expect(JSON.parse(w.calls[1]?.body ?? "null")).toEqual([{ number: CODE }]);
+  });
+
+  it("does not register once a positive daily cap is reached", async () => {
+    const w = world({ [QUOTA]: [quota(50, 10, 10)] });
+    await w.track([CODE], {}, SECRET);
+    expect(w.requests()).toEqual([QUOTA]);
+  });
+
   it("registers only as many numbers as today's cap allows", async () => {
     const w = world({
       [QUOTA]: [quota(50, 10, 9)],
