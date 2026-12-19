@@ -94,7 +94,7 @@ function registrationsLeft(quota) {
   const remain = num(quota["quota_remain"]) ?? 0;
   const daily = num(quota["max_track_daily"]);
   const today = num(quota["today_used"]) ?? 0;
-  return Math.max(0, Math.min(remain, daily === null ? remain : daily - today));
+  return Math.max(0, Math.min(remain, daily === null || daily === 0 ? remain : daily - today));
 }
 
 // providers/seventeen_track/index.ts
