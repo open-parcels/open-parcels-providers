@@ -22,7 +22,7 @@ import {
 import type { AmazonSecret } from "./auth.js";
 import { buildSnapshots, readsAsStatus } from "./build.js";
 import { daysSince, placedDay, today } from "./dates.js";
-import { parseOrderList, type OrderList } from "./order-list.js";
+import { deliveredOrders, parseOrderList, type OrderList } from "./order-list.js";
 import { orderReports } from "./orders.js";
 import { nextOrdersPage, parseOrderYears, shipmentKey, type OrderTile } from "./pages.js";
 import { loadSession, serializeSession, type AmazonSession } from "./session.js";
@@ -283,7 +283,7 @@ class HistoryImport {
       this.context.reportUnknown("page", "history_index_ignored");
       return { ...state, ...this.nextYear(state, year, false) };
     }
-    const tiles = list.tiles;
+    const delivered = deliveredOrders(list);
     if (list.encrypted > 0) {
       // Asked for the page without client-side decryption and still sent encrypted blocks: those
       // orders are not imported.
@@ -295,7 +295,7 @@ class HistoryImport {
       this.context.reportUnknown("page", "history_year_without_lines");
     }
     const now = this.context.clock.now();
-    const follow = [...groupTiles(this.rules, tiles).values()].filter((group) => {
+    const follow = [...groupTiles(this.rules, delivered.tiles).values()].filter((group) => {
       const lead = group[0];
       return lead !== undefined && worthFollowing(this.rules, this.#storefront, lead, now);
     });
@@ -308,7 +308,7 @@ class HistoryImport {
           this.context.reportUnknown(kind, key);
         },
       },
-      list,
+      delivered,
     );
     await this.context.emit({ orders });
     const known = new Set(state.pending.map(keyOf));

@@ -13,7 +13,12 @@ import { mintCookies, type AmazonSecret } from "./auth.js";
 import { AMAZON_ID, buildSnapshots, isSkipped, readsAsStatus } from "./build.js";
 import { pastDay, today, type Day } from "./dates.js";
 import { tileReturns, withReturnUntil } from "./returns.js";
-import { parseOrderList, type OrderHeader, type OrderList } from "./order-list.js";
+import {
+  deliveredOrders,
+  parseOrderList,
+  type OrderHeader,
+  type OrderList,
+} from "./order-list.js";
 import { readOrderDetails, type DetailsInput } from "./order-details.js";
 import { orderReports } from "./orders.js";
 import {
@@ -176,7 +181,7 @@ async function readListing(
     const tiles: OrderTile[] = [];
     const orders: OrderHeader[] = [];
     let encrypted = 0;
-    const read = (): OrderList => ({ tiles, orders, encrypted });
+    const read = (): OrderList => deliveredOrders({ tiles, orders, encrypted });
     for (let pages = 1; ; pages += 1) {
       const list = parseOrderList(page.body, isStatus);
       tiles.push(

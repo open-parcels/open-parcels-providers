@@ -912,6 +912,17 @@ function tileReturns(rules, tiles) {
 }
 
 // providers/amazon/order-list.ts
+var IN_STORE_RE = /^purchased at\b/i;
+function deliveredOrders(list) {
+  const inStore = new Set(
+    list.tiles.filter((tile) => IN_STORE_RE.test(tile.statusText)).map((tile) => tile.orderId)
+  );
+  return {
+    ...list,
+    tiles: list.tiles.filter((tile) => !inStore.has(tile.orderId)),
+    orders: list.orders.filter((order) => !inStore.has(order.orderId))
+  };
+}
 function parseOrderList(page, isStatus) {
   const tiles = parseOrderTiles(page, isStatus);
   const orders = /* @__PURE__ */ new Map();
@@ -1322,7 +1333,7 @@ async function readListing(rules, reader) {
     const tiles = [];
     const orders = [];
     let encrypted = 0;
-    const read = () => ({ tiles, orders, encrypted });
+    const read = () => deliveredOrders({ tiles, orders, encrypted });
     for (let pages = 1; ; pages += 1) {
       const list = parseOrderList(page.body, isStatus);
       tiles.push(
@@ -2169,7 +2180,7 @@ var HistoryImport = class {
       this.context.reportUnknown("page", "history_index_ignored");
       return { ...state, ...this.nextYear(state, year, false) };
     }
-    const tiles = list.tiles;
+    const delivered = deliveredOrders(list);
     if (list.encrypted > 0) {
       this.context.reportUnknown("page", "orders_encrypted");
     }
@@ -2178,7 +2189,7 @@ var HistoryImport = class {
       this.context.reportUnknown("page", "history_year_without_lines");
     }
     const now = this.context.clock.now();
-    const follow = [...groupTiles(this.rules, tiles).values()].filter((group) => {
+    const follow = [...groupTiles(this.rules, delivered.tiles).values()].filter((group) => {
       const lead = group[0];
       return lead !== void 0 && worthFollowing(this.rules, this.#storefront, lead, now);
     });
@@ -2191,7 +2202,7 @@ var HistoryImport = class {
           this.context.reportUnknown(kind, key);
         }
       },
-      list
+      delivered
     );
     await this.context.emit({ orders });
     const known = new Set(state.pending.map(keyOf));

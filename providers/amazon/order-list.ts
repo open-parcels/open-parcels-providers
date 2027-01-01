@@ -23,6 +23,24 @@ export interface OrderList {
   readonly encrypted: number;
 }
 
+/** "Purchased at Whole Foods Market": bought in a shop, so nothing is ever delivered (#30). */
+const IN_STORE_RE = /^purchased at\b/i;
+
+/**
+ * The list without purchases in a shop. Paging counts them, so they are left out only where the
+ * orders are stored.
+ */
+export function deliveredOrders(list: OrderList): OrderList {
+  const inStore = new Set(
+    list.tiles.filter((tile) => IN_STORE_RE.test(tile.statusText)).map((tile) => tile.orderId),
+  );
+  return {
+    ...list,
+    tiles: list.tiles.filter((tile) => !inStore.has(tile.orderId)),
+    orders: list.orders.filter((order) => !inStore.has(order.orderId)),
+  };
+}
+
 /** The order lines of an orders page, and one header per order, in page order. */
 export function parseOrderList(page: string, isStatus: (text: string) => boolean): OrderList {
   const tiles = parseOrderTiles(page, isStatus);

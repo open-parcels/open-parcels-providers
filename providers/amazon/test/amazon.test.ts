@@ -230,6 +230,21 @@ describe("Amazon sign-in", () => {
 });
 
 describe("Amazon account", () => {
+  it("leaves out what was bought in a shop (#30)", async () => {
+    const groceries: TileSpec = {
+      orderId: "000-1111111-0000009",
+      title: "Example apples",
+      status: "Purchased at Whole Foods Market",
+    };
+    const h = harness(storefront([groceries, BY_DHL], PAGES));
+    const result = await readAccount(h.context, rules);
+    expect(result.complete).toBe(true);
+    expect(result.snapshots.map((found) => found.order?.orderNumber)).toEqual([BY_DHL.orderId]);
+    expect((result.orders ?? []).map((found) => found.order)).not.toContainEqual(
+      expect.objectContaining({ orderNumber: groceries.orderId }),
+    );
+  });
+
   it("lists shipments with items, windows, history and hand-offs", async () => {
     const h = harness(storefront([OWN_FLEET, BY_DHL, BY_DPD, CANCELLED], PAGES));
     const result = await readAccount(h.context, rules);
