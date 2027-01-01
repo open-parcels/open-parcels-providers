@@ -124,7 +124,7 @@ var USPS_EMAIL_RULES = [
     name: "USPS tracking notifications",
     kind: "parcel",
     senders: {
-      addresses: ["auto-reply@usps.com"]
+      addresses: ["auto-reply@usps.com", "auto-reply@tracking.usps.com"]
     },
     carrier: "usps",
     extract: {
@@ -174,6 +174,23 @@ var USPS_EMAIL_RULES = [
             arrival: {
               from: "2026-11-18T00:00:00-08:00",
               to: "2026-11-18T21:00:00-08:00",
+              allDay: false
+            }
+          }
+        ]
+      },
+      {
+        fixture: "usps-expected-delivery.eml",
+        time_zone: "America/Los_Angeles",
+        expect: [
+          {
+            ruleId: "parcel-usps",
+            carrier: "usps",
+            trackingNumbers: ["9400111200000001234565"],
+            status: "in_transit",
+            arrival: {
+              from: "2026-12-14T00:00:00-08:00",
+              to: "2026-12-14T21:00:00-08:00",
               allDay: false
             }
           }
@@ -569,6 +586,7 @@ async function postRound(http, state, payload) {
 }
 async function advance(http, state, credentials) {
   let payload = state.payload;
+  let offered = credentials;
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
     const journey = await postRound(http, state, payload);
     const tokenId = text3(journey["tokenId"]);
@@ -592,7 +610,8 @@ async function advance(http, state, credentials) {
         throw new SignInRejectedError3("USPS did not accept that. Check it and try again.");
       }
     }
-    const pending = fill(journey, [], state.deviceId, round === 0 ? credentials : null);
+    const pending = fill(journey, [], state.deviceId, offered);
+    if (callbacks.some((cb) => PASSWORD_CALLBACKS.has(String(cb["type"])))) offered = null;
     if (pending !== null) {
       return { step: stepFor(journey, pending), state: { ...next, pending } };
     }

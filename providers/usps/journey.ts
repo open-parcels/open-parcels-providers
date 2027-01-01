@@ -229,6 +229,9 @@ async function advance(
   credentials: { username: string; password: string } | null,
 ): Promise<{ step: SignInStep; state: JourneyState } | { tokenId: string }> {
   let payload = state.payload;
+  // Offered until a round has taken them: USPS opens with a round that asks for nothing (#35). A
+  // password asked for again after that is a refusal.
+  let offered = credentials;
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
     const journey = await postRound(http, state, payload);
     const tokenId = text(journey["tokenId"]);
@@ -252,7 +255,8 @@ async function advance(
         throw new SignInRejectedError("USPS did not accept that. Check it and try again.");
       }
     }
-    const pending = fill(journey, [], state.deviceId, round === 0 ? credentials : null);
+    const pending = fill(journey, [], state.deviceId, offered);
+    if (callbacks.some((cb) => PASSWORD_CALLBACKS.has(String(cb["type"])))) offered = null;
     if (pending !== null) {
       return { step: stepFor(journey, pending), state: { ...next, pending } };
     }

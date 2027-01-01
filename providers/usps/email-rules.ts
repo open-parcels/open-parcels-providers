@@ -11,7 +11,7 @@ export const USPS_EMAIL_RULES: readonly EmailRuleDefinition[] = [
     name: "USPS tracking notifications",
     kind: "parcel",
     senders: {
-      addresses: ["auto-reply@usps.com"],
+      addresses: ["auto-reply@usps.com", "auto-reply@tracking.usps.com"],
     },
     carrier: "usps",
     extract: {
@@ -61,6 +61,23 @@ export const USPS_EMAIL_RULES: readonly EmailRuleDefinition[] = [
             arrival: {
               from: "2026-11-18T00:00:00-08:00",
               to: "2026-11-18T21:00:00-08:00",
+              allDay: false,
+            },
+          },
+        ],
+      },
+      {
+        fixture: "usps-expected-delivery.eml",
+        time_zone: "America/Los_Angeles",
+        expect: [
+          {
+            ruleId: "parcel-usps",
+            carrier: "usps",
+            trackingNumbers: ["9400111200000001234565"],
+            status: "in_transit",
+            arrival: {
+              from: "2026-12-14T00:00:00-08:00",
+              to: "2026-12-14T21:00:00-08:00",
               allDay: false,
             },
           },

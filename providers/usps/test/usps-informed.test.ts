@@ -139,6 +139,26 @@ describe("USPS Informed Delivery sign-in", () => {
     );
   });
 
+  it("offers the password to a later round when the first asks for nothing (#35)", async () => {
+    const asks = round(
+      { type: "NameCallback", input: [{ name: "IDToken1", value: "" }] },
+      { type: "PasswordCallback", input: [{ name: "IDToken2", value: "" }] },
+    );
+    const empty = round(text("..."), {
+      type: "PollingWaitCallback",
+      output: [{ name: "waitTime", value: "0" }],
+    });
+    const world = new World(usps, [on(SERVER, json({})), on(AUTH, empty, asks, json({ tokenId: "made-up-token-id" }))]);
+    const driver = new SignInDriver(world, "informed_delivery", "account");
+    await driver.start();
+    // The journey finishes; what comes after it is not scripted here.
+    await expect(driver.continue(USER)).rejects.toThrow();
+    const sent = JSON.parse(world.calls.filter((c) => c.key === AUTH)[2]?.body ?? "{}") as {
+      callbacks: { input: { value: unknown }[] }[];
+    };
+    expect(sent.callbacks.map((cb) => cb.input[0]?.value)).toEqual([USER.username, USER.password]);
+  });
+
   it("refuses a bad password outright and treats an outage as transient", async () => {
     const refused = new World(usps, [
       on(SERVER, json({})),
