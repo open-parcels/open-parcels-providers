@@ -57,21 +57,33 @@ export function withReturnUntil(
   });
 }
 
+/** How far a step is along: of an order's returns the one furthest behind is still open. */
+const PROGRESS: Partial<Record<ReturnStatus, number>> = { requested: 0, received: 1 };
+
+interface OrderReturn {
+  readonly status: ReturnStatus;
+  readonly event: string;
+  readonly titles: string[];
+}
+
 /**
  * Returns the orders page shows: lines whose status is a return or refund step ("Return
- * started", "Refund issued"). One report per order, naming its lines; a refund alone may be for a
- * cancelled line, so it only updates a return already known.
+ * started", "Refund issued"). One report per order, about the lines furthest behind and naming
+ * only them: a line already refunded is not part of the return another one just started. (One
+ * report per step would let servers that match returns by order alone refund the open one.) A
+ * refund alone may be for a cancelled line, so it only updates a return already known.
  */
 export function tileReturns(rules: Rules, tiles: readonly OrderTile[]): ReturnSnapshot[] {
-  const byOrder = new Map<string, { status: ReturnStatus; event: string; titles: string[] }>();
+  const progress = (status: ReturnStatus): number => PROGRESS[status] ?? 2;
+  const byOrder = new Map<string, OrderReturn>();
   for (const tile of tiles) {
     const event = ignoredStatus(rules, AMAZON_ID, { text: tile.statusText });
     const status = event === null ? undefined : RETURN_EVENTS[event];
     if (event === null || status === undefined) continue;
     const known = byOrder.get(tile.orderId);
-    if (known === undefined) {
+    if (known === undefined || progress(status) < progress(known.status)) {
       byOrder.set(tile.orderId, { status, event, titles: [tile.title] });
-    } else {
+    } else if (status === known.status) {
       known.titles.push(tile.title);
     }
   }

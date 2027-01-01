@@ -888,16 +888,18 @@ function withReturnUntil(snapshots, days) {
     return until === void 0 || parcel.order === null ? parcel : { ...parcel, order: { ...parcel.order, returnUntil: until } };
   });
 }
+var PROGRESS = { requested: 0, received: 1 };
 function tileReturns(rules, tiles) {
+  const progress = (status) => PROGRESS[status] ?? 2;
   const byOrder2 = /* @__PURE__ */ new Map();
   for (const tile of tiles) {
     const event = ignoredStatus2(rules, AMAZON_ID, { text: tile.statusText });
     const status = event === null ? void 0 : RETURN_EVENTS[event];
     if (event === null || status === void 0) continue;
     const known = byOrder2.get(tile.orderId);
-    if (known === void 0) {
+    if (known === void 0 || progress(status) < progress(known.status)) {
       byOrder2.set(tile.orderId, { status, event, titles: [tile.title] });
-    } else {
+    } else if (status === known.status) {
       known.titles.push(tile.title);
     }
   }

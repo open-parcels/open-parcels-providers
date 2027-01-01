@@ -817,6 +817,31 @@ describe("Amazon unshipped lines", () => {
 });
 
 describe("Amazon returns", () => {
+  it("reports an order's open return with its own lines, not those refunded before", async () => {
+    const line = (title: string, status: string): TileSpec => ({
+      orderId: "000-1111111-0000007",
+      title,
+      status,
+    });
+    const h = harness(
+      storefront(
+        [
+          line("Example cable", "Refund issued"),
+          line("Example lamp", "Return started"),
+          line("Example mug", "Return started"),
+        ],
+        PAGES,
+      ),
+    );
+    expect((await readAccount(h.context, rules)).returns).toEqual([
+      expect.objectContaining({
+        status: "requested",
+        items: ["Example lamp", "Example mug"],
+        mayCreate: true,
+      }),
+    ]);
+  });
+
   it("reports lines that are being returned, and takes no return window from the list", async () => {
     const open: TileSpec = { ...OWN_FLEET, note: "Rückgabe bis 10. Dezember 2026" };
     const closed: TileSpec = {
