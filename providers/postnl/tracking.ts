@@ -84,14 +84,34 @@ function publicShipment(colli: Json, barcode: string, destination: Destination):
   };
 }
 
+/**
+ * Home lies where PostNL's public track & trace knows no delivery address, and the connection names
+ * none: nothing to look up, which is no error (the connection is made by itself for any Home).
+ */
+function outsideItsCountries({ config, home }: ProviderContext<Config, Secret>): boolean {
+  const country = home?.country ?? null;
+  return (
+    config.country === undefined &&
+    country !== null &&
+    !COUNTRIES.some((known) => known === country)
+  );
+}
+
+const OUTSIDE =
+  "PostNL's tracking without an account needs a delivery address in the Netherlands or Belgium: set country and postcode on the connection.";
+
 /** Tracks numbers without an account through PostNL's public track & trace. */
 export async function track(
   context: ProviderContext<Config, Secret>,
   barcodes: readonly string[],
 ): Promise<FetchResult> {
+  if (outsideItsCountries(context)) return { snapshots: [], complete: false, idle: OUTSIDE };
+  const country = deliveryCountry(context);
+  // Home's postcode belongs to Home's country, not to another one set on the connection.
+  const home = context.home?.country === country ? context.home : null;
   const destination = {
-    country: deliveryCountry(context),
-    postalCode: recipientPostcode(context, context.config.postalCode, "PostNL", postcode),
+    country,
+    postalCode: recipientPostcode({ home }, context.config.postalCode, "PostNL", postcode),
   };
   const report = (kind: string, key: string): void => {
     context.reportUnknown(kind, key);

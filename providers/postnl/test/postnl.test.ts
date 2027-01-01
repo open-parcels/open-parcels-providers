@@ -231,9 +231,22 @@ describe("PostNL tracking without an account", () => {
     expect(world.requests()).toEqual([`${TNT}${CODE}-NL-1234AB`]);
   });
 
-  it("asks nothing without a delivery country PostNL serves", async () => {
+  it("has nothing to do for a Home outside its countries, without an error", async () => {
     const world = new World(postnl, [onPrefix(TNT, found())]);
     const home = { postcode: "55120", country: "DE" };
+    const result = await world.provider.track({ ...world.base(), home }, {}, null, [CODE]);
+    expect(result).toMatchObject({ snapshots: [], complete: false });
+    expect(result.idle).toMatch(/Netherlands or Belgium/);
+    // A country on the connection without its postcode: Home's belongs to another country.
+    await expect(
+      world.provider.track({ ...world.base(), home }, { country: "BE" }, null, [CODE]),
+    ).rejects.toThrow(/postcode/);
+    expect(world.requests()).toEqual([]);
+  });
+
+  it("asks for the delivery country while Home names none", async () => {
+    const world = new World(postnl, [onPrefix(TNT, found())]);
+    const home = { postcode: "1234 AB", country: null };
     await expect(world.provider.track({ ...world.base(), home }, {}, null, [CODE])).rejects.toThrow(
       /delivery country/,
     );
