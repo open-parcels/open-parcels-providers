@@ -170,18 +170,25 @@ async function registerBatch(
       batch.map((number) => ({ number })),
     ),
   );
-  const named = first.rejected.flatMap((rejection) => {
-    const carrier = needsCarrier(rejection)
-      ? carrierCodeOf(context.carriers?.[rejection.number])
+  // Named as they were sent: 17TRACK may echo a number in another spelling.
+  const undetected = new Set(
+    first.rejected.filter(needsCarrier).map((rejection) => comparable(rejection.number)),
+  );
+  const named = batch.flatMap((number) => {
+    const carrier = undetected.has(comparable(number))
+      ? carrierCodeOf(context.carriers?.[number])
       : undefined;
-    return carrier === undefined ? [] : [{ number: rejection.number, carrier }];
+    return carrier === undefined ? [] : [{ number, carrier }];
   });
   if (named.length === 0) return first;
   const second = answerOf(await call(context, "register", named));
-  const again = new Set(named.map((entry) => entry.number));
+  const again = new Set(named.map((entry) => comparable(entry.number)));
   return {
     accepted: [...first.accepted, ...second.accepted],
-    rejected: [...first.rejected.filter((entry) => !again.has(entry.number)), ...second.rejected],
+    rejected: [
+      ...first.rejected.filter((entry) => !again.has(comparable(entry.number))),
+      ...second.rejected,
+    ],
   };
 }
 

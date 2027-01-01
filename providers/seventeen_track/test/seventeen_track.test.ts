@@ -203,7 +203,8 @@ describe("17TRACK", () => {
     const w = world({
       [QUOTA]: [quota(10)],
       [REGISTER]: [
-        ok({ accepted: [], rejected: [undetected(CODE), undetected(OTHER)] }),
+        // Echoed in another spelling than it was sent.
+        ok({ accepted: [], rejected: [undetected(` ${CODE.toLowerCase()}`), undetected(OTHER)] }),
         ok({ accepted: [{ number: CODE }], rejected: [] }),
       ],
     });
