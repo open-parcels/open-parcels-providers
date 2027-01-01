@@ -187,6 +187,38 @@ describe("17TRACK", () => {
     ]);
   });
 
+  it("reads a daily cap of 0 as no cap (#39)", async () => {
+    const w = world({
+      [QUOTA]: [quota(200, 0)],
+      [REGISTER]: [ok({ accepted: [{ number: CODE }], rejected: [] })],
+    });
+    expect(await w.track([CODE], {}, SECRET)).toMatchObject({ askAgainInMs: 5 * 60_000 });
+  });
+
+  it("names the parcel's carrier only for a number 17TRACK cannot detect (#40)", async () => {
+    const undetected = (number: string) => ({
+      number,
+      error: { code: -18019903, message: "Carrier cannot be detected." },
+    });
+    const w = world({
+      [QUOTA]: [quota(10)],
+      [REGISTER]: [
+        ok({ accepted: [], rejected: [undetected(CODE), undetected(OTHER)] }),
+        ok({ accepted: [{ number: CODE }], rejected: [] }),
+      ],
+    });
+    const result = await w.track([CODE, OTHER], {}, SECRET, {
+      carriers: { [CODE]: "fedex", [OTHER]: "dhl_deutsche_post" },
+    });
+    const sent = w.calls.filter((call) => call.key === REGISTER).map((call) => call.body ?? "");
+    expect(sent.map((body) => JSON.parse(body) as unknown)).toEqual([
+      [{ number: CODE }, { number: OTHER }],
+      [{ number: CODE, carrier: 100003 }],
+    ]);
+    // No certain code for the other one's carrier: refused, so answered empty.
+    expect(result.asked).toEqual([OTHER]);
+  });
+
   it("refuses a wrong key as a sign-in problem", async () => {
     const w = world({
       [QUOTA]: [

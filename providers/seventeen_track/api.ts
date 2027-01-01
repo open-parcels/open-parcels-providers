@@ -45,6 +45,11 @@ export function isNotRegistered(rejection: Pick<Rejection, "code">): boolean {
   return rejection.code === -18019902;
 }
 
+/** 17TRACK cannot tell the carrier by the number: it takes it once the carrier is named. */
+export function needsCarrier(rejection: Pick<Rejection, "code">): boolean {
+  return rejection.code === -18019903;
+}
+
 /** 17TRACK's codes for a key it refuses: an invalid security key, an unauthorised access. */
 const KEY_REFUSED = new Set([-18010002, -18010005]);
 
@@ -101,10 +106,13 @@ export function answerOf(data: Json): Answer {
   };
 }
 
-/** Numbers the account may still register: the total quota and today's cap, whichever is less. */
+/**
+ * Numbers the account may still register: the total quota and today's cap, whichever is less.
+ * `max_track_daily` 0 is 17TRACK's "no daily cap", not "none today" (#39).
+ */
 export function registrationsLeft(quota: Json): number {
   const remain = num(quota["quota_remain"]) ?? 0;
   const daily = num(quota["max_track_daily"]);
   const today = num(quota["today_used"]) ?? 0;
-  return Math.max(0, Math.min(remain, daily === null ? remain : daily - today));
+  return Math.max(0, Math.min(remain, daily === null || daily === 0 ? remain : daily - today));
 }

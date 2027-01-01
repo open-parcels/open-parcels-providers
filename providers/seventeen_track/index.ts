@@ -19,6 +19,7 @@ import {
   type SnapshotEvent,
 } from "../../provider/api.js";
 
+import { carrierCodeOf } from "./carriers.js";
 import {
   answerOf,
   BATCH,
@@ -27,7 +28,9 @@ import {
   isAlreadyRegistered,
   isNotRegistered,
   isQuotaRejection,
+  needsCarrier,
   registrationsLeft,
+  type Answer,
   type Secret,
 } from "./api.js";
 
@@ -152,6 +155,37 @@ async function allowance(context: ProviderContext<unknown, Secret>, state: State
 }
 
 /**
+ * Registers one batch, 17TRACK detecting the carriers. A number whose carrier it cannot tell is
+ * sent once more with the carrier the parcel is filed under, where that one has a code (#40): a
+ * detected carrier is right more often than ours, so ours comes second.
+ */
+async function registerBatch(
+  context: ProviderContext<unknown, Secret>,
+  batch: readonly string[],
+): Promise<Answer> {
+  const first = answerOf(
+    await call(
+      context,
+      "register",
+      batch.map((number) => ({ number })),
+    ),
+  );
+  const named = first.rejected.flatMap((rejection) => {
+    const carrier = needsCarrier(rejection)
+      ? carrierCodeOf(context.carriers?.[rejection.number])
+      : undefined;
+    return carrier === undefined ? [] : [{ number: rejection.number, carrier }];
+  });
+  if (named.length === 0) return first;
+  const second = answerOf(await call(context, "register", named));
+  const again = new Set(named.map((entry) => entry.number));
+  return {
+    accepted: [...first.accepted, ...second.accepted],
+    rejected: [...first.rejected.filter((entry) => !again.has(entry.number)), ...second.rejected],
+  };
+}
+
+/**
  * Registers what the quota allows, adding the numbers 17TRACK now follows to `state.registered`;
  * returns those it newly accepted (it has no answer for them yet) and those it refused for good
  * (a number it does not take: it never answers about it). A used-up quota refuses nothing for
@@ -175,13 +209,7 @@ async function register(
   const accepted = new Set<string>();
   const refused = new Set<string>();
   for (const batch of chunks(wanted.slice(0, left))) {
-    const answer = answerOf(
-      await call(
-        context,
-        "register",
-        batch.map((number) => ({ number })),
-      ),
-    );
+    const answer = await registerBatch(context, batch);
     for (const entry of answer.accepted) {
       const number = text(entry["number"]);
       if (number !== null) {

@@ -25,6 +25,131 @@ import {
   trackBatches
 } from "open-parcels/provider";
 
+// providers/seventeen_track/carriers.ts
+var CARRIER_CODES = /* @__PURE__ */ new Map([
+  ["4px", 190094],
+  // 4PX
+  ["an_post", 9051],
+  // An Post
+  ["apple_express", 100527],
+  // AppleExpress
+  ["better_trucks", 100473],
+  // Better Trucks
+  ["box_now", 101008],
+  // BOX NOW
+  ["bpost", 2061],
+  // Bpost
+  ["brt", 100026],
+  // BRT Bartolini(DPD)
+  ["budbee", 100609],
+  // Budbee
+  ["canadapost", 3041],
+  // Canada Post
+  ["canpar", 100146],
+  // Canpar Express
+  ["cargus", 100174],
+  // Cargus
+  ["cdl", 100263],
+  // CDL Last Mile
+  ["ceska_posta", 3221],
+  // Czech Post
+  ["colis_prive", 100027],
+  // Colis Prive(Colis Privé)
+  ["correos", 19181],
+  // Correos Spain
+  ["dao", 100148],
+  // dao
+  ["delhivery", 100060],
+  // Delhivery
+  ["dpd", 100007],
+  // DPD (DE)
+  ["early_bird", 100225],
+  // Early Bird
+  ["econt", 100568],
+  // Еконт (Econt)
+  ["ecoscooting", 100435],
+  // Ecoscooting
+  ["elta_courier", 100179],
+  // ELTA Courier
+  ["evri", 100331],
+  // EVRi
+  ["fan_courier", 100629],
+  // FAN Courier
+  ["fedex", 100003],
+  // FedEx
+  ["geniki_taxydromiki", 100224],
+  // Geniki Taxydromiki
+  ["gobolt", 101116],
+  // GoBolt
+  ["helthjem", 100181],
+  // Helthjem
+  ["hermes", 100031],
+  // Hermes (DE)
+  ["hrvatska_posta", 3191],
+  // Croatian Post
+  ["ics_courier", 100638],
+  // ICS Courier
+  ["la_poste", 6051],
+  // La Poste (Colissimo)
+  ["magyar_posta", 8051],
+  // Magyar Posta
+  ["matkahuolto", 100161],
+  // Matkahuolto
+  ["mondial_relay", 100304],
+  // Mondial Relay
+  ["nz_post", 14061],
+  // NZ Post (New Zealand Post)
+  ["oesterreichische_post", 1161],
+  // Austrian Post
+  ["ontrac", 100049],
+  // OnTrac
+  ["orlen_paczka", 100675],
+  // ORLEN Paczka
+  ["packeta", 100132],
+  // Packeta
+  ["planzer", 100734],
+  // Planzer Parcel
+  ["poste_italiane", 9071],
+  // Poste Italiane
+  ["posten_bring", 14081],
+  // Norway Post
+  ["posti", 6041],
+  // Posti
+  ["postnl", 14041],
+  // PostNL
+  ["ppl_cz", 100176],
+  // PPL CZ
+  ["purolator", 100042],
+  // Purolator
+  ["seur", 100438],
+  // Seur
+  ["slovak_parcel_service", 100407],
+  // Slovak Parcel Service
+  ["speedee", 100447],
+  // Spee-Dee Delivery
+  ["speedx", 190844],
+  // SpeedX
+  ["sunyou", 190072],
+  // SUNYOU
+  ["swiss_post", 19251],
+  // Swiss Post
+  ["tipsa", 100185],
+  // TIPSA
+  ["ukrposhta", 21021],
+  // Ukrposhta
+  ["uniuni", 100134],
+  // UniUni
+  ["ups", 100002],
+  // UPS
+  ["usps", 21051],
+  // USPS
+  ["vinted_go", 101020]
+  // Vinted Go
+]);
+function carrierCodeOf(carrier) {
+  return carrier === void 0 ? void 0 : CARRIER_CODES.get(carrier);
+}
+
 // providers/seventeen_track/api.ts
 import {
   isObject,
@@ -46,6 +171,9 @@ function isAlreadyRegistered(rejection) {
 }
 function isNotRegistered(rejection) {
   return rejection.code === -18019902;
+}
+function needsCarrier(rejection) {
+  return rejection.code === -18019903;
 }
 var KEY_REFUSED = /* @__PURE__ */ new Set([-18010002, -18010005]);
 function failure(payload) {
@@ -94,7 +222,7 @@ function registrationsLeft(quota) {
   const remain = num(quota["quota_remain"]) ?? 0;
   const daily = num(quota["max_track_daily"]);
   const today = num(quota["today_used"]) ?? 0;
-  return Math.max(0, Math.min(remain, daily === null ? remain : daily - today));
+  return Math.max(0, Math.min(remain, daily === null || daily === 0 ? remain : daily - today));
 }
 
 // providers/seventeen_track/index.ts
@@ -193,6 +321,26 @@ async function allowance(context, state, now) {
   if (state.quotaLeft <= 0) state.pausedUntil = now + QUOTA_MS;
   return state.quotaLeft;
 }
+async function registerBatch(context, batch) {
+  const first = answerOf(
+    await call(
+      context,
+      "register",
+      batch.map((number) => ({ number }))
+    )
+  );
+  const named = first.rejected.flatMap((rejection) => {
+    const carrier = needsCarrier(rejection) ? carrierCodeOf(context.carriers?.[rejection.number]) : void 0;
+    return carrier === void 0 ? [] : [{ number: rejection.number, carrier }];
+  });
+  if (named.length === 0) return first;
+  const second = answerOf(await call(context, "register", named));
+  const again = new Set(named.map((entry) => entry.number));
+  return {
+    accepted: [...first.accepted, ...second.accepted],
+    rejected: [...first.rejected.filter((entry) => !again.has(entry.number)), ...second.rejected]
+  };
+}
 async function register(context, state, wanted, now) {
   const left = wanted.length === 0 ? 0 : await allowance(context, state, now);
   if (left < wanted.length && state.quotaAt === now) {
@@ -205,13 +353,7 @@ async function register(context, state, wanted, now) {
   const accepted = /* @__PURE__ */ new Set();
   const refused = /* @__PURE__ */ new Set();
   for (const batch of chunks(wanted.slice(0, left))) {
-    const answer = answerOf(
-      await call(
-        context,
-        "register",
-        batch.map((number) => ({ number }))
-      )
-    );
+    const answer = await registerBatch(context, batch);
     for (const entry of answer.accepted) {
       const number = text2(entry["number"]);
       if (number !== null) {
