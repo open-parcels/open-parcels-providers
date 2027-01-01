@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "official",
   "name": "Open Parcels official",
-  "version": "1.0.49",
+  "version": "1.0.50",
   "items": [
     {
       "kind": "provider",
@@ -70,7 +70,7 @@
         "i18n/nl.json": "8e6f746cc622ebff315a55b7ef55bf728c8634ee73ab826c87c7e9cf662277af",
         "i18n/pl.json": "fdfe03ce221a164433d672e4c3b971417b3444907a8de331b488179638dd4485",
         "open-parcels-provider.json": "641615985bee3b41473e3065d4a6f573df596b4cad030687ff8fef55193b7e87",
-        "provider.mjs": "11194618475db427f886a83c2b8475c9d123de62bce8ae6f87803541dba61e17"
+        "provider.mjs": "97f6143d0329c30780878bc6d18009631af2511f938473de680a377cee1296c8"
       }
     },
     {
@@ -1270,7 +1270,7 @@
         "i18n/nl.json": "249f7c3dfd5368482b3a2a88b6a3c6ef70b54c818a76a21e27869512e6ee4fc0",
         "i18n/pl.json": "c3ecdc0a3bdebe6d4579f514413ad0ab8bf0235109d953cea2843a07fa84830c",
         "open-parcels-provider.json": "109f562014ddfa07dc309c35f8e6bd45f089c54c1eda2cc57266d68d9bb73038",
-        "provider.mjs": "5b80f5df1ccb3c4816a2c0b94b35db762a661df0cb5fbde9375949468db4648d"
+        "provider.mjs": "e4288e352b9d0f2117fc05498431226acc69c902ff6db973a26ec829ca9ab5df"
       }
     },
     {
@@ -1513,7 +1513,7 @@
         "i18n/nl.json": "532b11e0b778e4b902abd8f6eae13b86bea5ce52f7464b7f7bcaa8286c704973",
         "i18n/pl.json": "068130573358698442e876612a2bdb74681263f0733147862b658f1dd038b2e9",
         "open-parcels-provider.json": "26f71c669c7c0f264cab79a7872dd5206f5142ae09591b469e91dace2b79d5b5",
-        "provider.mjs": "5bcd87fd5648d432e72aebeaa777649468ab161434908a23ed8df4ff6bd455d6"
+        "provider.mjs": "4cba806a0a5e886b6ebf3553aaee420f703ecc2c81e48e2e079048efe7904be5"
       }
     },
     {
