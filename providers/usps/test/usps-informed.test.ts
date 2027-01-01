@@ -148,7 +148,10 @@ describe("USPS Informed Delivery sign-in", () => {
       type: "PollingWaitCallback",
       output: [{ name: "waitTime", value: "0" }],
     });
-    const world = new World(usps, [on(SERVER, json({})), on(AUTH, empty, asks, json({ tokenId: "made-up-token-id" }))]);
+    const world = new World(usps, [
+      on(SERVER, json({})),
+      on(AUTH, empty, asks, json({ tokenId: "made-up-token-id" })),
+    ]);
     const driver = new SignInDriver(world, "informed_delivery", "account");
     await driver.start();
     // The journey finishes; what comes after it is not scripted here.
