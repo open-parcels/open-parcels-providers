@@ -1,6 +1,5 @@
 import {
   asObject,
-  InvalidConfigError,
   isObject,
   readObject,
   recipientPostcode,
@@ -22,19 +21,6 @@ const PLAUSIBLE = /^(?=(?:.{13}|.{15})$)3S[A-Z]{1,4}[0-9]+$/;
 interface Destination {
   readonly country: Country;
   readonly postalCode: string;
-}
-
-/** The connection's delivery country, else Home's when PostNL delivers there. */
-function deliveryCountry(context: ProviderContext<Config, Secret>): Country {
-  const country =
-    context.config.country ?? COUNTRIES.find((known) => known === context.home?.country);
-  if (country === undefined) {
-    throw new InvalidConfigError(
-      "PostNL's tracking needs the delivery country: set it on the connection, or Home's in Settings.",
-      "country_missing",
-    );
-  }
-  return country;
 }
 
 /** The parcel's colli; null for a number PostNL does not know at this country and postcode. */
@@ -85,16 +71,11 @@ function publicShipment(colli: Json, barcode: string, destination: Destination):
 }
 
 /**
- * Home lies where PostNL's public track & trace knows no delivery address, and the connection names
- * none: nothing to look up, which is no error (the connection is made by itself for any Home).
+ * Neither the connection nor Home names a country PostNL's public track & trace delivers to: nothing
+ * to look up, which is no error (the connection is made by itself for any Home with a postcode).
  */
-function outsideItsCountries({ config, home }: ProviderContext<Config, Secret>): boolean {
-  const country = home?.country ?? null;
-  return (
-    config.country === undefined &&
-    country !== null &&
-    !COUNTRIES.some((known) => known === country)
-  );
+function deliveryCountry({ config, home }: ProviderContext<Config, Secret>): Country | undefined {
+  return config.country ?? COUNTRIES.find((known) => known === home?.country);
 }
 
 const OUTSIDE =
@@ -105,8 +86,8 @@ export async function track(
   context: ProviderContext<Config, Secret>,
   barcodes: readonly string[],
 ): Promise<FetchResult> {
-  if (outsideItsCountries(context)) return { snapshots: [], complete: false, idle: OUTSIDE };
   const country = deliveryCountry(context);
+  if (country === undefined) return { snapshots: [], complete: false, idle: OUTSIDE };
   // Home's postcode belongs to Home's country, not to another one set on the connection.
   const home = context.home?.country === country ? context.home : null;
   const destination = {

@@ -244,12 +244,11 @@ describe("PostNL tracking without an account", () => {
     expect(world.requests()).toEqual([]);
   });
 
-  it("asks for the delivery country while Home names none", async () => {
+  it("has nothing to do while Home names no country, either", async () => {
     const world = new World(postnl, [onPrefix(TNT, found())]);
     const home = { postcode: "1234 AB", country: null };
-    await expect(world.provider.track({ ...world.base(), home }, {}, null, [CODE])).rejects.toThrow(
-      /delivery country/,
-    );
+    const result = await world.provider.track({ ...world.base(), home }, {}, null, [CODE]);
+    expect(result.idle).toMatch(/Netherlands or Belgium/);
     expect(world.requests()).toEqual([]);
   });
 

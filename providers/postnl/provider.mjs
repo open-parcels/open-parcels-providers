@@ -313,7 +313,6 @@ function shipmentSnapshot(input, report) {
 // providers/postnl/tracking.ts
 import {
   asObject as asObject2,
-  InvalidConfigError,
   isObject as isObject2,
   readObject,
   recipientPostcode,
@@ -324,16 +323,6 @@ import {
 } from "open-parcels/provider";
 var STRINGS3 = { numbers: false };
 var PLAUSIBLE = /^(?=(?:.{13}|.{15})$)3S[A-Z]{1,4}[0-9]+$/;
-function deliveryCountry(context) {
-  const country = context.config.country ?? COUNTRIES.find((known) => known === context.home?.country);
-  if (country === void 0) {
-    throw new InvalidConfigError(
-      "PostNL's tracking needs the delivery country: set it on the connection, or Home's in Settings.",
-      "country_missing"
-    );
-  }
-  return country;
-}
 async function lookUp(http, barcode, { country, postalCode }) {
   const key = encodeURIComponent(`${barcode}-${country}-${postalCode}`);
   const url = new URL(`https://${API_HOST}/track-and-trace/api/trackAndTrace/${key}`);
@@ -370,14 +359,13 @@ function publicShipment(colli2, barcode, destination) {
     detailsUrl: trackingPage(barcode, destination)
   };
 }
-function outsideItsCountries({ config, home }) {
-  const country = home?.country ?? null;
-  return config.country === void 0 && country !== null && !COUNTRIES.some((known) => known === country);
+function deliveryCountry({ config, home }) {
+  return config.country ?? COUNTRIES.find((known) => known === home?.country);
 }
 var OUTSIDE = "PostNL's tracking without an account needs a delivery address in the Netherlands or Belgium: set country and postcode on the connection.";
 async function track(context, barcodes) {
-  if (outsideItsCountries(context)) return { snapshots: [], complete: false, idle: OUTSIDE };
   const country = deliveryCountry(context);
+  if (country === void 0) return { snapshots: [], complete: false, idle: OUTSIDE };
   const home = context.home?.country === country ? context.home : null;
   const destination = {
     country,
