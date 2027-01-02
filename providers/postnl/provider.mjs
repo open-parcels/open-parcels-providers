@@ -370,10 +370,18 @@ function publicShipment(colli2, barcode, destination) {
     detailsUrl: trackingPage(barcode, destination)
   };
 }
+function outsideItsCountries({ config, home }) {
+  const country = home?.country ?? null;
+  return config.country === void 0 && country !== null && !COUNTRIES.some((known) => known === country);
+}
+var OUTSIDE = "PostNL's tracking without an account needs a delivery address in the Netherlands or Belgium: set country and postcode on the connection.";
 async function track(context, barcodes) {
+  if (outsideItsCountries(context)) return { snapshots: [], complete: false, idle: OUTSIDE };
+  const country = deliveryCountry(context);
+  const home = context.home?.country === country ? context.home : null;
   const destination = {
-    country: deliveryCountry(context),
-    postalCode: recipientPostcode(context, context.config.postalCode, "PostNL", postcode)
+    country,
+    postalCode: recipientPostcode({ home }, context.config.postalCode, "PostNL", postcode)
   };
   const report = (kind, key) => {
     context.reportUnknown(kind, key);
